@@ -1,0 +1,16 @@
+{{ define "main" }}
+  <section class="page-404">
+    <div class="page-404-num" aria-hidden="true">404</div>
+    <h1>{{ i18n "error_404_title" }}</h1>
+    <p>{{ i18n "error_404_desc" }}</p>
+    <ul>
+      <li><a href="{{ .Site.Home.RelPermalink }}">{{ i18n "nav_back_to_home" }}</a></li>
+      {{- with site.GetPage "/posts" }}
+      <li><a href="{{ .RelPermalink }}">{{ i18n "nav_view_posts" }}</a></li>
+      {{- end }}
+      {{- with site.GetPage "/archive" }}
+      <li><a href="{{ .RelPermalink }}">{{ i18n "nav_view_archive" }}</a></li>
+      {{- end }}
+    </ul>
+  </section>
+{{ end }}

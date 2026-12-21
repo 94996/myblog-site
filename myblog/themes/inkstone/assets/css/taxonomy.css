@@ -1,0 +1,72 @@
+/* ============================================================
+ * Taxonomy + archive — T8
+ * /tags/ tag cloud, /tags/<term>/ reuses posts list,
+ * /archive/ adds inline mini-tags into the existing item grid.
+ * ============================================================ */
+
+/* ---------- /tags/ index — tag cloud ---------- */
+.tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.tag-cloud .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  color: var(--color-fg-muted);
+  /* override base.css dotted underline on links */
+  border-bottom: 1px solid var(--color-border);
+  transition: all var(--duration-fast) var(--ease-out);
+}
+.tag-cloud .tag:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+.tag-count {
+  font-size: var(--text-xs);
+  color: var(--color-fg-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- /tags/<term>/ — back link ---------- */
+.back-link {
+  font-size: var(--text-sm);
+  color: var(--color-fg-muted);
+  border-bottom: 1px dashed var(--color-border-strong);
+}
+.back-link:hover {
+  color: var(--color-accent);
+}
+
+/* ---------- /archive/ — tags wrap under title inside .posts-item ----------
+ * .posts-item base grid is `4rem 1fr`. Tags share column 2 with the title
+ * but get pushed to a new grid row via `grid-column: 2`, so the title is
+ * never compressed by long tag lists. (Pre-05-08 the archive used a 3-col
+ * grid on desktop and only wrapped on mobile; that crowded the title and
+ * was retired.)
+ */
+.posts-item-tags {
+  grid-column: 2;
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-fg-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+}
+.tag-mini {
+  color: var(--color-fg-subtle);
+  border-bottom: none;
+}
+.tag-mini:hover {
+  color: var(--color-accent);
+}

@@ -1,0 +1,10 @@
+{{- $label := .Get "label" }}
+
+{{- $parent := .Parent }}
+{{- if not ($parent.Page.Store.Get "shortcode-tab-items") }}
+  {{- $parent.Page.Store.Set "shortcode-tab-items" slice }}
+{{- end }}
+
+{{- with .Inner }}
+  {{- $parent.Page.Store.Add "shortcode-tab-items" (dict "label" $label "content" . ) }}
+{{- end }}

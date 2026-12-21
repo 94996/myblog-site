@@ -1,0 +1,9 @@
+{{- $url := .Destination -}}
+{{- $isExternal := or (hasPrefix $url "http://") (hasPrefix $url "https://") -}}
+{{- /* Root-relative Markdown links must retain a baseURL subpath. Trim the
+       leading slash before relURL; language prefixes in the source stay intact. */ -}}
+{{- $url = partial "local-url.html" $url -}}
+<a href="{{ $url }}"
+   {{- if $isExternal }} target="_blank" rel="noopener"{{ end }}
+   {{- with .Title }} title="{{ . }}"{{ end -}}
+>{{ .Text | safeHTML }}{{ if $isExternal }}<span class="external-mark" aria-hidden="true">↗</span>{{ end }}</a>

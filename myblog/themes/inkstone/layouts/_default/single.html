@@ -1,0 +1,35 @@
+{{/* Generic single pages opt into the right-edge TOC with `toc: true`.
+     The body flag and the partial must use the same ≥2-heading guard:
+     `toc.html` emits no DOM below that threshold, so a page must not
+     reserve the extra shell gutter for a panel that will not exist. */}}
+{{ define "body-class" -}}
+  {{- $count := 0 -}}
+  {{- range .Fragments.Headings -}}
+    {{- range .Headings -}}
+      {{- $count = add $count 1 -}}
+      {{- range .Headings -}}
+        {{- $count = add $count 1 -}}
+        {{- range .Headings -}}{{- $count = add $count 1 -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{ if and .Params.toc (ge $count 2) }}has-toc{{ end }}
+{{- end }}
+
+{{ define "main" }}
+  <article class="page">
+    <header class="page-header">
+      <h1 class="page-title">{{ .Title }}</h1>
+      {{ with .Description }}<p class="page-desc">{{ . }}</p>{{ end }}
+    </header>
+    <div class="prose">
+      {{ .Content }}
+    </div>
+  </article>
+
+  {{/* Standalone longform pages can request the same heading index as
+       posts by setting `toc: true` in front matter. */}}
+  {{ if .Params.toc }}
+    {{ partial "toc.html" . }}
+  {{ end }}
+{{ end }}
