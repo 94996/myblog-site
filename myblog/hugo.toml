@@ -1,7 +1,7 @@
 baseURL = "https://yangqiankun.com/"
 defaultContentLanguage = "en"
 defaultContentLanguageInSubdir = false
-title = "Yang.Qiankun"
+title = "Yang"
 theme = "inkstone"
 enableEmoji = true
 enableRobotsTXT = true
