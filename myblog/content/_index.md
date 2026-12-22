@@ -1,5 +1,5 @@
 ---
-title: ""
+title: " "
 description: "A minimal bilingual Hugo theme for longreads."
 ---
 
