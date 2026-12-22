@@ -1,5 +1,5 @@
 ---
-title: "Inkstone"
+title: " "
 description: "极简双语 Hugo 写作模板，为长读、慢写而生。"
 ---
 
