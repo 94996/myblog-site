@@ -124,3 +124,37 @@
 
 {{/* T11a: MathJax CDN injected when post content uses math delimiters. */}}
 {{ partial "mathjax.html" . }}
+
+{{/* 把左上角站点标题替换为 Logo 图片 */}}
+<style>
+  .inkstone-logo-img {
+    height: 1.15em;
+    max-height: 52px;
+    width: auto;
+    vertical-align: middle;
+    display: inline-block;
+    object-fit: contain;
+  }
+</style>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var siteTitle = {{ .Site.Title | jsonify | safeJS }};
+    var logoUrl = {{ "logo.png" | relURL | jsonify | safeJS }};
+    var els = document.querySelectorAll("a, h1, h2, span, div, p");
+    els.forEach(function (el) {
+      if (el.closest("main") || el.closest("article") || el.closest("footer") || el.closest(".prose") || el.closest(".post-content")) return;
+      if (el.children.length === 0 && el.textContent.trim() === siteTitle) {
+        var oldText = el.textContent;
+        var img = document.createElement("img");
+        img.src = logoUrl;
+        img.alt = siteTitle;
+        img.className = "inkstone-logo-img";
+        img.onerror = function () {
+          el.textContent = oldText;
+        };
+        el.textContent = "";
+        el.appendChild(img);
+      }
+    });
+  });
+</script>
