@@ -135,6 +135,18 @@
     display: inline-block;
     object-fit: contain;
   }
+
+  /* 手动/保存为夜间模式时反白 */
+  html[data-theme="dark"] .inkstone-logo-img {
+    filter: invert(1);
+  }
+
+  /* 跟随系统夜间模式、且用户没手动切回白天时反白 */
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) .inkstone-logo-img {
+      filter: invert(1);
+    }
+  }
 </style>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
