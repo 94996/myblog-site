@@ -86,6 +86,9 @@ hasCJKLanguage = true
 
 [params]
   author = "Inkstone Author"
+  logo = "/logo.png"   # 指向 static 根目录下的图片
+  show_title = false
+  
 
   # CDN versions for shortcode integrations
   jsdelivrMirror   = "https://cdn.jsdmirror.com"
