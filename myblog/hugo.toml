@@ -3,7 +3,7 @@ defaultContentLanguage = "zh-cn"
 
 
 
-disableLanguages = ["en"]   暂时关闭英文功能
+disableLanguages = ["en"]   # 暂时关闭英文功能
 
 
 
