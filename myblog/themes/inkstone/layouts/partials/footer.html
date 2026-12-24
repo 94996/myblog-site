@@ -1,3 +1,7 @@
+
 <footer class="footer">
-  <p>© {{ now.Format "2006" }} Yang Qiangkun</p>
+  {{- $startYear := 2026 -}}
+  {{- $currentYear := now.Year -}}
+  {{- $yearText := cond (eq $startYear $currentYear) (printf "%d" $startYear) (printf "%d–%d" $startYear $currentYear) -}}
+  <p>© {{ $yearText }} <a href="{{ "/" | relURL }}" style="color: inherit; text-decoration: none;">Yang.Qiankun</a> 保留所有权利</p>
 </footer>
