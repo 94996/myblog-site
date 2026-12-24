@@ -1,12 +1,3 @@
 <footer class="footer">
-  {{- $themeVersion := "" -}}
-  {{- $data := false -}}
-    {{- if lt hugo.Version "0.156.0" -}}{{- $data = site.Data -}}{{- else -}}{{- $data = hugo.Data -}}{{- end -}}
-  {{- with index $data "inkstone" -}}
-    {{- with .version -}}{{- $themeVersion = . -}}{{- end -}}
-  {{- end -}}
-  <p>
-    © {{ now.Format "2006" }} {{ .Site.Params.author | default "Author" }} ·
-    Powered by <a href="https://github.com/BerBai/inkstone">Inkstone</a>{{ with $themeVersion }} v{{ . }}{{ end }}
-  </p>
+  <p>© {{ now.Format "2006" }} Yang Qiangkun</p>
 </footer>
