@@ -48,8 +48,8 @@ hasCJKLanguage = true
     weight = 2
     [languages.zh-cn.params]
       label = "中文"
-      description = "极简双语 Hugo 写作模板，为长读、慢写而生。"
-      tagline = "一方极简的写字处。笔记、思考、长读。"
+      description = " "
+      tagline = " "
       ogLocale = "zh_CN"
     [languages.zh-cn.menu]
       [[languages.zh-cn.menu.main]]
