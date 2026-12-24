@@ -9,8 +9,6 @@
     </div>
 
     <nav class="apple-footer-links" aria-label="页脚导航">
-      <a href="{{ "sitemap.xml" | relURL }}">网站地图</a>
-      <span>|</span>
       <a href="https://github.com/BerBai/inkstone" target="_blank" rel="noopener noreferrer">主题来源</a>
     </nav>
   </div>
@@ -56,11 +54,7 @@
   }
 
   .apple-footer-links a {
-    padding: 0 8px;
-  }
-
-  .apple-footer-links span {
-    color: #d2d2d7;
+    padding: 0;
   }
 
   /* 夜间模式适配 */
@@ -73,18 +67,10 @@
     color: #d2d2d7;
   }
 
-  html[data-theme="dark"] .apple-footer-links span {
-    color: rgba(255, 255, 255, 0.2);
-  }
-
   @media (max-width: 734px) {
     .apple-footer-inner {
       flex-direction: column;
       align-items: flex-start;
-    }
-
-    .apple-footer-links a:first-child {
-      padding-left: 0;
     }
   }
 </style>
