@@ -96,14 +96,12 @@
 <link rel="preload" as="image" href="{{ "logo.png" | relURL }}">
 <style>
   .inkstone-logo-img {
-    height: 1.15em;
+    height: 28px;
     max-height: 52px;
     width: auto;
     vertical-align: middle;
     display: inline-block;
     object-fit: contain;
-    color: transparent;
-    font-size: 0;
   }
 
   /* 夜间模式反白 */
@@ -121,43 +119,35 @@
   (function () {
     var siteTitle = {{ .Site.Title | jsonify | safeJS }};
     var logoUrl = {{ "logo.png" | relURL | jsonify | safeJS }};
-    var replacing = false;
     var observer;
 
     function replaceSiteTitle() {
-      if (replacing) return;
-      replacing = true;
+      var els = document.querySelectorAll("a, h1, h2, span, div, p");
+      els.forEach(function (el) {
+        if (
+          el.closest("main") ||
+          el.closest("article") ||
+          el.closest("footer") ||
+          el.closest(".prose") ||
+          el.closest(".post-content")
+        ) return;
 
-      try {
-        var els = document.querySelectorAll("a, h1, h2, span, div, p");
-        els.forEach(function (el) {
-          if (
-            el.closest("main") ||
-            el.closest("article") ||
-            el.closest("footer") ||
-            el.closest(".prose") ||
-            el.closest(".post-content")
-          ) return;
-
-          if (
-            el.children.length === 0 &&
-            el.textContent.trim() === siteTitle
-          ) {
-            var oldText = el.textContent;
-            var img = document.createElement("img");
-            img.src = logoUrl;
-            img.alt = siteTitle;
-            img.className = "inkstone-logo-img";
-            img.onerror = function () {
-              el.textContent = oldText;
-            };
-            el.textContent = "";
-            el.appendChild(img);
-          }
-        });
-      } finally {
-        replacing = false;
-      }
+        if (
+          el.children.length === 0 &&
+          el.textContent.trim() === siteTitle
+        ) {
+          var oldText = el.textContent;
+          var img = document.createElement("img");
+          img.src = logoUrl;
+          img.alt = siteTitle;
+          img.className = "inkstone-logo-img";
+          img.onerror = function () {
+            el.textContent = oldText;
+          };
+          el.textContent = "";
+          el.appendChild(img);
+        }
+      });
     }
 
     function startObserver() {
@@ -173,7 +163,7 @@
           observer.disconnect();
           observer = null;
         }
-      }, 4000);
+      }, 10000);
     }
 
     replaceSiteTitle();
