@@ -1,7 +1,90 @@
-
-<footer class="footer">
+<footer class="footer apple-footer">
   {{- $startYear := 2026 -}}
   {{- $currentYear := now.Year -}}
   {{- $yearText := cond (eq $startYear $currentYear) (printf "%d" $startYear) (printf "%d–%d" $startYear $currentYear) -}}
-  <p>© {{ $yearText }} <a href="{{ "/" | relURL }}" style="color: inherit; text-decoration: none;">Yang.Qiankun</a> 保留所有权利</p>
+
+  <div class="apple-footer-inner">
+    <div class="apple-footer-copy">
+      Copyright © {{ $yearText }} <a href="{{ "/" | relURL }}">Yang.Qiankun</a> 保留所有权利。
+    </div>
+
+    <nav class="apple-footer-links" aria-label="页脚导航">
+      <a href="{{ "sitemap.xml" | relURL }}">网站地图</a>
+      <span>|</span>
+      <a href="https://github.com/BerBai/inkstone" target="_blank" rel="noopener noreferrer">主题来源</a>
+    </nav>
+  </div>
 </footer>
+
+<style>
+  .apple-footer {
+    margin-top: 48px;
+    padding: 17px 16px;
+    border-top: 1px solid #d2d2d7;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro SC", "SF Pro Text",
+      "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 12px;
+    line-height: 1.33337;
+    letter-spacing: -0.01em;
+    color: #86868b;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .apple-footer-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+
+  .apple-footer a {
+    color: #424245;
+    text-decoration: none;
+  }
+
+  .apple-footer a:hover {
+    text-decoration: underline;
+  }
+
+  .apple-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .apple-footer-links a {
+    padding: 0 8px;
+  }
+
+  .apple-footer-links span {
+    color: #d2d2d7;
+  }
+
+  /* 夜间模式适配 */
+  html[data-theme="dark"] .apple-footer {
+    border-top-color: rgba(255, 255, 255, 0.15);
+    color: #86868b;
+  }
+
+  html[data-theme="dark"] .apple-footer a {
+    color: #d2d2d7;
+  }
+
+  html[data-theme="dark"] .apple-footer-links span {
+    color: rgba(255, 255, 255, 0.2);
+  }
+
+  @media (max-width: 734px) {
+    .apple-footer-inner {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .apple-footer-links a:first-child {
+      padding-left: 0;
+    }
+  }
+</style>
