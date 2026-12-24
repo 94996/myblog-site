@@ -1,5 +1,5 @@
 baseURL = "https://yangqiankun.com/"
-defaultContentLanguage = "zh-cn"
+defaultContentLanguage = "en"
 defaultContentLanguageInSubdir = false
 title = "Kinsink"
 theme = "inkstone"
