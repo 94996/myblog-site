@@ -3,20 +3,13 @@ title: " "
 description: "极简双语 Hugo 写作模板，为长读、慢写而生。"
 ---
 
-欢迎来到 **Inkstone（砚）**——一方为长文阅读、慢速写作、中英排版而生的极简 Hugo 主题。
+欢迎来到 **Yang's Blog**这里是我的互联网个人数字空间，用来对抗碎片化信息，沉淀长期有价值的内容。。
 
-这是一个完全运行在主题 `exampleSite/` 目录里的演示站点。可以浏览[文章](/zh-cn/posts/)、查看[归档](/zh-cn/archive/)，或探索完整的 [shortcodes 参考](/zh-cn/shortcodes-demo/)。
+## 这里写什么
 
-## 主要特性
+- **长文与思考** — 对技术、生活与阅读的深度梳理
+- **阅读笔记** — 读过的好书与摘录，对抗遗忘
+- **日常随笔** — 一些不成体系的碎碎念与瞬间灵感
+- **独立构建** — 折腾博客、工具与数字花园的记录
 
-- **双语 i18n** — 中文 / 英文开箱即用，UI 字符串全部翻译
-- **中文排版** — 自动检测 CJK，按字符数计算阅读时间，针对中英混排优化行高
-- **25+ 内容 shortcodes** — admonition、callout、画廊、视频嵌入、Tab、mermaid/markmap 等
-- **Tailwind v4** — 借助 Hugo 0.128+ 内建 `css.TailwindCSS`，无需独立构建步骤
-- **Pagefind 搜索** — 可选，通过你自己的构建流水线启用（`⌘K` modal 已内置）
-- **深色模式** — 尊重 `prefers-color-scheme`，切换状态持久化到 `localStorage`
 
-## 项目源
-
-- 主题仓库：[github.com/BerBai/inkstone](https://github.com/BerBai/inkstone)
-- License: MIT
