@@ -95,7 +95,7 @@
 {{/* 把左上角站点标题替换为 Logo 图片（防首屏闪烁） */}}
 <link rel="preload" as="image" href="{{ "logo.png" | relURL }}">
 <style>
-  /* Logo 尺寸沿用之前设定 */
+  /* Logo 尺寸沿用之前设定，白天默认黑色 */
   .inkstone-logo-img {
     height: 28px !important;
     max-height: 52px !important;
@@ -103,6 +103,7 @@
     vertical-align: middle;
     display: inline-block;
     object-fit: contain;
+    filter: none !important;
   }
 
   /* 夜晚模式：Logo 反白 */
@@ -121,17 +122,23 @@
     }
   }
 
-  /* 白天模式：暖米白点阵纸背景 */
+  @media (prefers-color-scheme: light) {
+    html:not([data-theme="dark"]) .inkstone-logo-img {
+      filter: none !important;
+    }
+  }
+
+  /* 白天模式：古书宣纸色，纯色无点阵 */
+  html[data-theme="light"],
   html[data-theme="light"] body,
   html[data-theme="light"] main,
   html[data-theme="light"] .site {
-    background-color: #f4f1ea !important;
-    background-image: radial-gradient(#ded9cd 1px, transparent 1px) !important;
-    background-size: 16px 16px !important;
-    background-attachment: fixed !important;
+    background-color: #f2e8cf !important;
+    background-image: none !important;
   }
 
-  /* 夜晚模式：暖深炭黑（不带点阵） */
+  /* 夜晚模式：暖深炭黑，纯色 */
+  html[data-theme="dark"],
   html[data-theme="dark"] body,
   html[data-theme="dark"] main,
   html[data-theme="dark"] .site {
@@ -139,34 +146,60 @@
     background-image: none !important;
   }
 
-  /* 内部容器保持透明，避免盖住背景 */
+  /* 内部容器保持透明，避免盖住纸张色/夜间底色 */
   html[data-theme="light"] article,
   html[data-theme="light"] .container,
   html[data-theme="light"] .main,
+  html[data-theme="light"] .sidebar,
+  html[data-theme="light"] aside,
+  html[data-theme="light"] header,
+  html[data-theme="light"] footer,
   html[data-theme="dark"] article,
   html[data-theme="dark"] .container,
-  html[data-theme="dark"] .main {
+  html[data-theme="dark"] .main,
+  html[data-theme="dark"] .sidebar,
+  html[data-theme="dark"] aside,
+  html[data-theme="dark"] header,
+  html[data-theme="dark"] footer {
     background-color: transparent !important;
   }
 
-  /* 跟随系统（未手动切换时） */
+  /* 未手动切换时跟随系统 */
   @media (prefers-color-scheme: light) {
+    html:not([data-theme="dark"]),
     html:not([data-theme="dark"]) body,
     html:not([data-theme="dark"]) main,
     html:not([data-theme="dark"]) .site {
-      background-color: #f4f1ea !important;
-      background-image: radial-gradient(#ded9cd 1px, transparent 1px) !important;
-      background-size: 16px 16px !important;
-      background-attachment: fixed !important;
+      background-color: #f2e8cf !important;
+      background-image: none !important;
+    }
+    html:not([data-theme="dark"]) article,
+    html:not([data-theme="dark"]) .container,
+    html:not([data-theme="dark"]) .main,
+    html:not([data-theme="dark"]) .sidebar,
+    html:not([data-theme="dark"]) aside,
+    html:not([data-theme="dark"]) header,
+    html:not([data-theme="dark"]) footer {
+      background-color: transparent !important;
     }
   }
 
   @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]),
     html:not([data-theme="light"]) body,
     html:not([data-theme="light"]) main,
     html:not([data-theme="light"]) .site {
       background-color: #1e1b18 !important;
       background-image: none !important;
+    }
+    html:not([data-theme="light"]) article,
+    html:not([data-theme="light"]) .container,
+    html:not([data-theme="light"]) .main,
+    html:not([data-theme="light"]) .sidebar,
+    html:not([data-theme="light"]) aside,
+    html:not([data-theme="light"]) header,
+    html:not([data-theme="light"]) footer {
+      background-color: transparent !important;
     }
   }
 </style>
