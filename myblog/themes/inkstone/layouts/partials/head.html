@@ -42,6 +42,27 @@
     {{- end -}}
   {{- end -}}
 {{- end }}
+
+{{/* 统计文章数和字数（供 /topics/ 页面读取） */}}
+{{- $pc := 0 -}}
+{{- $wc := 0 -}}
+{{- $posts := where .Site.RegularPages "Section" "posts" -}}
+{{- if eq (len $posts) 0 -}}
+  {{- $allSites := false -}}
+  {{- if lt hugo.Version "0.156.0" -}}{{- $allSites = site.Sites -}}{{- else -}}{{- $allSites = hugo.Sites -}}{{- end -}}
+  {{- range $allSites -}}
+    {{- range where .RegularPages "Section" "posts" -}}
+      {{- $pc = add $pc 1 -}}
+      {{- $wc = add $wc (strings.RuneCount (replaceRE `\s+` "" .Plain)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- else -}}
+  {{- range $posts -}}
+    {{- $pc = add $pc 1 -}}
+    {{- $wc = add $wc (strings.RuneCount (replaceRE `\s+` "" .Plain)) -}}
+  {{- end -}}
+{{- end -}}
+
 <script>
   (function () {
     try {
@@ -65,7 +86,10 @@
     codeExpand: {{ i18n "code_expand" | jsonify | safeJS }},
     codeCollapse: {{ i18n "code_collapse" | jsonify | safeJS }}
   });
+  window.__SITE_POST_COUNT__ = {{ $pc }};
+  window.__SITE_WORD_COUNT__ = {{ $wc }};
 </script>
+
 {{- $fontPreloads := slice
   (dict "href" "fonts/noto-serif-sc-400-latin.woff2" "weight" "400")
   (dict "href" "fonts/noto-serif-sc-400-cjk-common.woff2" "weight" "400")
@@ -138,7 +162,7 @@
     background-image: none !important;
   }
 
-  /* 各内部容器白天透明，让整页雅白色连贯 */
+  /* 内部容器白天透明，让整页雅白色连贯 */
   html[data-theme="light"] article,
   html[data-theme="light"] .container,
   html[data-theme="light"] .main,
@@ -153,7 +177,6 @@
     background-image: none !important;
   }
 
-  /* 白天侧栏分割线淡一点 */
   html[data-theme="light"] .sidebar,
   html[data-theme="light"] aside,
   html[data-theme="light"] .site-sidebar {
