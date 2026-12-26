@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Markdown 编辑器</title>
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1f2937;
+      --text-strong: #111827;
+      --text-muted: #4b5563;
+      --border: #e5e7eb;
+      --border-btn: #d1d5db;
+      --btn-bg: #ffffff;
+      --btn-text: #374151;
+      --btn-hover-bg: #f3f4f6;
+      --btn-hover-border: #9ca3af;
+      --code-bg: #f3f4f6;
+      --pre-bg: #f6f8fa;
+      --pre-text: #24292f;
+      --quote-bg: #f9fafb;
+      --quote-border: #10b981;
+      --th-bg: #f9fafb;
+      --link: #2563eb;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #161616;
+      --text: #d1d5db;
+      --text-strong: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: #303030;
+      --border-btn: #3f3f46;
+      --btn-bg: #1f1f1f;
+      --btn-text: #e5e7eb;
+      --btn-hover-bg: #2a2a2a;
+      --btn-hover-border: #52525b;
+      --code-bg: #2a2a2a;
+      --pre-bg: #1e1e1e;
+      --pre-text: #e5e7eb;
+      --quote-bg: #1f1f1f;
+      --quote-border: #34d399;
+      --th-bg: #222222;
+      --link: #60a5fa;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html:not([data-theme="light"]) {
+        --bg: #161616;
+        --text: #d1d5db;
+        --text-strong: #f3f4f6;
+        --text-muted: #9ca3af;
+        --border: #303030;
+        --border-btn: #3f3f46;
+        --btn-bg: #1f1f1f;
+        --btn-text: #e5e7eb;
+        --btn-hover-bg: #2a2a2a;
+        --btn-hover-border: #52525b;
+        --code-bg: #2a2a2a;
+        --pre-bg: #1e1e1e;
+        --pre-text: #e5e7eb;
+        --quote-bg: #1f1f1f;
+        --quote-border: #34d399;
+        --th-bg: #222222;
+        --link: #60a5fa;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .toolbar {
+      height: 56px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      user-select: none;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin-right: 4px;
+    }
+
+    .brand svg {
+      width: 16px;
+      height: 16px;
+      color: #e11d48;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border-btn);
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .workspace {
+      display: flex;
+      height: calc(100vh - 56px);
+      width: 100%;
+    }
+
+    .editor-pane {
+      width: 50%;
+      height: 100%;
+      background: var(--bg);
+    }
+
+    #editor {
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 16px 20px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        "Liberation Mono", "Courier New", monospace;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+      tab-size: 2;
+    }
+
+    .divider {
+      width: 1px;
+      height: 100%;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .preview-pane {
+      flex: 1;
+      height: 100%;
+      overflow-y: auto;
+      padding: 20px 32px 80px;
+      background: var(--bg);
+    }
+
+    .markdown-body {
+      max-width: 820px;
+      color: var(--text);
+      font-size: 15.5px;
+      line-height: 1.75;
+      word-wrap: break-word;
+    }
+
+    .markdown-body h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 14px 0 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-strong);
+    }
+
+    .markdown-body h2 {
+      font-size: 19px;
+      font-weight: 700;
+      margin: 26px 0 14px;
+      color: var(--text-strong);
+    }
+
+    .markdown-body h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 22px 0 12px;
+      color: var(--text-strong);
+    }
+
+    .markdown-body p {
+      margin: 12px 0;
+    }
+
+    .markdown-body ul,
+    .markdown-body ol {
+      margin: 12px 0;
+      padding-left: 26px;
+    }
+
+    .markdown-body li {
+      margin: 6px 0;
+    }
+
+    .markdown-body strong {
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+
+    .markdown-body em {
+      font-style: italic;
+    }
+
+    .markdown-body a {
+      color: var(--link);
+      text-decoration: underline;
+    }
+
+    .markdown-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .markdown-body pre {
+      background: var(--pre-bg);
+      padding: 14px 16px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 14px 0;
+      line-height: 1.55;
+    }
+
+    .markdown-body pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13.5px;
+      color: var(--pre-text);
+    }
+
+    .markdown-body blockquote {
+      margin: 14px 0;
+      padding: 12px 16px;
+      background: var(--quote-bg);
+      border-left: 4px solid var(--quote-border);
+      color: var(--text-muted);
+      border-radius: 0 4px 4px 0;
+    }
+
+    .markdown-body blockquote p {
+      margin: 0;
+    }
+
+    .markdown-body img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 14px 0;
+      border-radius: 4px;
+    }
+
+    .markdown-body table {
+      border-collapse: collapse;
+      margin: 16px 0;
+      width: auto;
+      min-width: 50%;
+      font-size: 14.5px;
+    }
+
+    .markdown-body th,
+    .markdown-body td {
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+    }
+
+    .markdown-body th {
+      background: var(--th-bg);
+      font-weight: 600;
+    }
+
+    .markdown-body hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 20px 0;
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(17, 24, 39, 0.9);
+      color: #fff;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 6px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 9999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      .workspace {
+        flex-direction: column;
+      }
+      .editor-pane,
+      .preview-pane {
+        width: 100%;
+        height: 50%;
+      }
+      .divider {
+        width: 100%;
+        height: 1px;
+      }
+      .toolbar {
+        padding: 0 10px;
+      }
+      .toolbar-right {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="toolbar">
+    <div class="toolbar-left">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"/>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+        <span>Markdown</span>
+      </div>
+
+      <button class="btn" id="btn-copy-html" type="button">
+        <span>复制 HTML</span>
+      </button>
+
+      <button class="btn" id="btn-clear" type="button">
+        <span>清空</span>
+      </button>
+
+      <button class="btn" id="btn-import" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>导入文件</span>
+      </button>
+      <input type="file" id="file-input" accept=".md,.markdown,.txt" hidden />
+    </div>
+
+    <div class="toolbar-right">
+      <span id="word-count">字数: 0 (不含空格: 0)</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="editor-pane">
+      <textarea id="editor" spellcheck="false"></textarea>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="preview-pane">
+      <article id="preview" class="markdown-body"></article>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const editor = document.getElementById("editor");
+    const preview = document.getElementById("preview");
+    const wordCountEl = document.getElementById("word-count");
+    const toastEl = document.getElementById("toast");
+    const fileInput = document.getElementById("file-input");
+
+    const defaultMarkdown = `# 你好，Markdown!
+
+这是一段**示例文本**，展示了 Markdown 的常用语法。
+
+## 列表
+
+- 项目一
+- 项目二
+- 项目三
+
+## 代码
+
+\`\`\`javascript
+console.log('Hello World');
+\`\`\`
+
+## 引用
+
+> 这是一个引用段落。
+
+## 图片
+
+![莱特兄弟](https://www.pandecheng.com/images/2026/wright-brothers.webp)
+
+## 2. Table
+| 表头 | 表头 | 表头 |
+| :--- | :---: | ---: |
+| 默认左对齐 | 居中对齐 | 右对齐 |
+| 默认左对齐 | 居中对齐 | 右对齐 |
+
+## 链接
+
+[访问潘德成博客](https://www.pandecheng.com)`;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function parseInline(text) {
+      let html = escapeHtml(text);
+
+      html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+
+      html = html.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g, (_, alt, url) => {
+        const safeUrl = url.replace(/javascript:/gi, "");
+        return `<img src="${safeUrl}" alt="${alt}" />`;
+      });
+
+      html = html.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g, (_, label, url) => {
+        const safeUrl = url.replace(/javascript:/gi, "");
+        return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+      });
+
+      html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      html = html.replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>");
+
+      return html;
+    }
+
+    function isTableSeparator(line) {
+      return /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
+    }
+
+    function splitTableRow(line) {
+      let s = line.trim();
+      if (s.startsWith("|")) s = s.slice(1);
+      if (s.endsWith("|")) s = s.slice(0, -1);
+      return s.split("|").map(c => c.trim());
+    }
+
+    function parseMarkdown(md) {
+      const lines = md.replace(/\r\n/g, "\n").split("\n");
+      const out = [];
+      let i = 0;
+
+      while (i < lines.length) {
+        const line = lines[i];
+
+        if (/^\s*$/.test(line)) {
+          i++;
+          continue;
+        }
+
+        if (/^```/.test(line.trim())) {
+          const lang = line.trim().slice(3).trim();
+          const codeLines = [];
+          i++;
+          while (i < lines.length && !/^```/.test(lines[i].trim())) {
+            codeLines.push(lines[i]);
+            i++;
+          }
+          i++;
+          out.push(
+            `<pre><code${lang ? ` class="language-${escapeHtml(lang)}"` : ""}>` +
+              escapeHtml(codeLines.join("\n")) +
+            `</code></pre>`
+          );
+          continue;
+        }
+
+        const headingMatch = line.match(/^(#{1,6})\s+(.*)$/);
+        if (headingMatch) {
+          const level = headingMatch[1].length;
+          out.push(`<h${level}>${parseInline(headingMatch[2])}</h${level}>`);
+          i++;
+          continue;
+        }
+
+        if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
+          out.push("<hr />");
+          i++;
+          continue;
+        }
+
+        if (/^\s*>\s?/.test(line)) {
+          const quoteLines = [];
+          while (i < lines.length && /^\s*>\s?/.test(lines[i])) {
+            quoteLines.push(lines[i].replace(/^\s*>\s?/, ""));
+            i++;
+          }
+          out.push(`<blockquote><p>${quoteLines.map(parseInline).join("<br />")}</p></blockquote>`);
+          continue;
+        }
+
+        if (line.includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+          const headers = splitTableRow(line);
+          const sepCells = splitTableRow(lines[i + 1]);
+          const alignments = sepCells.map(cell => {
+            const left = cell.startsWith(":");
+            const right = cell.endsWith(":");
+            if (left && right) return "center";
+            if (right) return "right";
+            return "left";
+          });
+
+          let tableHtml = "<table><thead><tr>";
+          headers.forEach((h, idx) => {
+            const align = alignments[idx] || "left";
+            tableHtml += `<th style="text-align:${align}">${parseInline(h)}</th>`;
+          });
+          tableHtml += "</tr></thead><tbody>";
+
+          i += 2;
+          while (i < lines.length && lines[i].includes("|") && lines[i].trim() !== "") {
+            const cells = splitTableRow(lines[i]);
+            tableHtml += "<tr>";
+            headers.forEach((_, idx) => {
+              const align = alignments[idx] || "left";
+              tableHtml += `<td style="text-align:${align}">${parseInline(cells[idx] || "")}</td>`;
+            });
+            tableHtml += "</tr>";
+            i++;
+          }
+          tableHtml += "</tbody></table>";
+          out.push(tableHtml);
+          continue;
+        }
+
+        if (/^\s*[-*+]\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+            items.push(lines[i].replace(/^\s*[-*+]\s+/, ""));
+            i++;
+          }
+          out.push("<ul>" + items.map(it => `<li>${parseInline(it)}</li>`).join("") + "</ul>");
+          continue;
+        }
+
+        if (/^\s*\d+\.\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+            items.push(lines[i].replace(/^\s*\d+\.\s+/, ""));
+            i++;
+          }
+          out.push("<ol>" + items.map(it => `<li>${parseInline(it)}</li>`).join("") + "</ol>");
+          continue;
+        }
+
+        const paraLines = [];
+        while (
+          i < lines.length &&
+          !/^\s*$/.test(lines[i]) &&
+          !/^```/.test(lines[i].trim()) &&
+          !/^(#{1,6})\s+/.test(lines[i]) &&
+          !/^\s*>\s?/.test(lines[i]) &&
+          !/^\s*[-*+]\s+/.test(lines[i]) &&
+          !/^\s*\d+\.\s+/.test(lines[i]) &&
+          !(lines[i].includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1]))
+        ) {
+          paraLines.push(lines[i]);
+          i++;
+        }
+        out.push(`<p>${paraLines.map(parseInline).join("<br />")}</p>`);
+      }
+
+      return out.join("\n");
+    }
+
+    function updateWordCount(text) {
+      const total = text.length;
+      const noSpace = text.replace(/\s/g, "").length;
+      wordCountEl.textContent = `字数: ${total} (不含空格: ${noSpace})`;
+    }
+
+    function render() {
+      const md = editor.value;
+      preview.innerHTML = parseMarkdown(md);
+      updateWordCount(md);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("show");
+      }, 1800);
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      }
+    }
+
+    window.addEventListener("storage", function (e) {
+      if (e.key === "theme") {
+        if (e.newValue === "dark" || e.newValue === "light") {
+          document.documentElement.dataset.theme = e.newValue;
+        } else {
+          delete document.documentElement.dataset.theme;
+        }
+      }
+    });
+
+    editor.addEventListener("input", render);
+
+    document.getElementById("btn-copy-html").addEventListener("click", async () => {
+      const ok = await copyText(preview.innerHTML);
+      showToast(ok ? "已复制 HTML 源码" : "复制失败");
+    });
+
+    document.getElementById("btn-clear").addEventListener("click", () => {
+      editor.value = "";
+      render();
+      editor.focus();
+      showToast("已清空");
+    });
+
+    document.getElementById("btn-import").addEventListener("click", () => {
+      fileInput.click();
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        editor.value = String(reader.result || "");
+        render();
+        showToast(`已导入：${file.name}`);
+      };
+      reader.readAsText(file, "utf-8");
+      fileInput.value = "";
+    });
+
+    editor.value = defaultMarkdown;
+    render();
+  </script>
+</body>
+</html>
