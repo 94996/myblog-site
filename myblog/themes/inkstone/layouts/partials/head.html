@@ -95,6 +95,15 @@
 {{/* 把左上角站点标题替换为 Logo 图片（防首屏闪烁） */}}
 <link rel="preload" as="image" href="{{ "logo.png" | relURL }}">
 <style>
+  /* 定义纸质书背景：古书宣纸色 + 轻微暗角 + 极细纸纤维噪点 */
+  :root {
+    --paper-bg-color: #efe4c8;
+    --paper-bg-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='0.045'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse at 50% 35%, #f7efdc 0%, #efe4c8 58%, #e4d5b2 100%);
+    --paper-bg-size: 240px 240px, cover;
+  }
+
   /* Logo 尺寸沿用之前设定，白天默认黑色 */
   .inkstone-logo-img {
     height: 28px !important;
@@ -110,34 +119,23 @@
   html[data-theme="dark"] .inkstone-logo-img,
   body[data-theme="dark"] .inkstone-logo-img,
   [data-theme="dark"] .inkstone-logo-img,
-  html.dark .inkstone-logo-img,
-  body.dark .inkstone-logo-img {
+  html.dark .inkstone-logo-img {
     filter: invert(1) !important;
   }
 
-  @media (prefers-color-scheme: dark) {
-    html:not([data-theme="light"]) .inkstone-logo-img,
-    html:not(.light) .inkstone-logo-img {
-      filter: invert(1) !important;
-    }
-  }
-
-  @media (prefers-color-scheme: light) {
-    html:not([data-theme="dark"]) .inkstone-logo-img {
-      filter: none !important;
-    }
-  }
-
-  /* 白天模式：古书宣纸色，纯色无点阵 */
+  /* 白天模式：古书纸质感背景 */
   html[data-theme="light"],
   html[data-theme="light"] body,
   html[data-theme="light"] main,
   html[data-theme="light"] .site {
-    background-color: #f2e8cf !important;
-    background-image: none !important;
+    background-color: var(--paper-bg-color) !important;
+    background-image: var(--paper-bg-image) !important;
+    background-size: var(--paper-bg-size) !important;
+    background-repeat: repeat, no-repeat !important;
+    background-attachment: fixed !important;
   }
 
-  /* 夜晚模式：暖深炭黑，纯色 */
+  /* 夜晚模式：暖深炭黑纯色 */
   html[data-theme="dark"],
   html[data-theme="dark"] body,
   html[data-theme="dark"] main,
@@ -146,7 +144,7 @@
     background-image: none !important;
   }
 
-  /* 内部容器保持透明，避免盖住纸张色/夜间底色 */
+  /* 各内部容器白天透明，让整页纸纹连贯；侧栏也不要白块 */
   html[data-theme="light"] article,
   html[data-theme="light"] .container,
   html[data-theme="light"] .main,
@@ -154,24 +152,49 @@
   html[data-theme="light"] aside,
   html[data-theme="light"] header,
   html[data-theme="light"] footer,
+  html[data-theme="light"] nav,
+  html[data-theme="light"] .site-header,
+  html[data-theme="light"] .site-sidebar {
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+
+  /* 白天侧栏分割线调成淡茶色，更像古书页边 */
+  html[data-theme="light"] .sidebar,
+  html[data-theme="light"] aside,
+  html[data-theme="light"] .site-sidebar {
+    border-color: rgba(110, 85, 50, 0.16) !important;
+  }
+
+  /* 夜晚内部容器透明 */
   html[data-theme="dark"] article,
   html[data-theme="dark"] .container,
   html[data-theme="dark"] .main,
   html[data-theme="dark"] .sidebar,
   html[data-theme="dark"] aside,
   html[data-theme="dark"] header,
-  html[data-theme="dark"] footer {
+  html[data-theme="dark"] footer,
+  html[data-theme="dark"] nav,
+  html[data-theme="dark"] .site-header,
+  html[data-theme="dark"] .site-sidebar {
     background-color: transparent !important;
+    background-image: none !important;
   }
 
-  /* 未手动切换时跟随系统 */
+  /* 未手动切换时跟随系统：浅色模式 */
   @media (prefers-color-scheme: light) {
     html:not([data-theme="dark"]),
     html:not([data-theme="dark"]) body,
     html:not([data-theme="dark"]) main,
     html:not([data-theme="dark"]) .site {
-      background-color: #f2e8cf !important;
-      background-image: none !important;
+      background-color: var(--paper-bg-color) !important;
+      background-image: var(--paper-bg-image) !important;
+      background-size: var(--paper-bg-size) !important;
+      background-repeat: repeat, no-repeat !important;
+      background-attachment: fixed !important;
+    }
+    html:not([data-theme="dark"]) .inkstone-logo-img {
+      filter: none !important;
     }
     html:not([data-theme="dark"]) article,
     html:not([data-theme="dark"]) .container,
@@ -179,11 +202,16 @@
     html:not([data-theme="dark"]) .sidebar,
     html:not([data-theme="dark"]) aside,
     html:not([data-theme="dark"]) header,
-    html:not([data-theme="dark"]) footer {
+    html:not([data-theme="dark"]) footer,
+    html:not([data-theme="dark"]) nav,
+    html:not([data-theme="dark"]) .site-header,
+    html:not([data-theme="dark"]) .site-sidebar {
       background-color: transparent !important;
+      background-image: none !important;
     }
   }
 
+  /* 未手动切换时跟随系统：深色模式 */
   @media (prefers-color-scheme: dark) {
     html:not([data-theme="light"]),
     html:not([data-theme="light"]) body,
@@ -192,14 +220,21 @@
       background-color: #1e1b18 !important;
       background-image: none !important;
     }
+    html:not([data-theme="light"]) .inkstone-logo-img {
+      filter: invert(1) !important;
+    }
     html:not([data-theme="light"]) article,
     html:not([data-theme="light"]) .container,
     html:not([data-theme="light"]) .main,
     html:not([data-theme="light"]) .sidebar,
     html:not([data-theme="light"]) aside,
     html:not([data-theme="light"]) header,
-    html:not([data-theme="light"]) footer {
+    html:not([data-theme="light"]) footer,
+    html:not([data-theme="light"]) nav,
+    html:not([data-theme="light"]) .site-header,
+    html:not([data-theme="light"]) .site-sidebar {
       background-color: transparent !important;
+      background-image: none !important;
     }
   }
 </style>
