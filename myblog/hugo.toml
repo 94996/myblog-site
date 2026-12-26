@@ -65,7 +65,7 @@ hasCJKLanguage = true
         url  = "/about/"
         weight = 3
       [[languages.zh-cn.menu.main]]
-        name = "Markdown"
+        name = "模板"
         url  = "/markdown/"
         weight = 4
       [[languages.zh-cn.menu.main]]
