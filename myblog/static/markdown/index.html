@@ -103,12 +103,20 @@
       justify-content: space-between;
       background: var(--bg);
       user-select: none;
+      gap: 12px;
     }
 
     .toolbar-left {
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .toolbar-left::-webkit-scrollbar {
+      display: none;
     }
 
     .brand {
@@ -119,6 +127,7 @@
       font-weight: 700;
       color: var(--text-strong);
       margin-right: 4px;
+      flex-shrink: 0;
     }
 
     .brand svg {
@@ -130,18 +139,25 @@
     .btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       height: 34px;
       padding: 0 12px;
       border-radius: 6px;
+      font-family: inherit;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 700;
+      line-height: 1;
       cursor: pointer;
       border: 1px solid var(--border-btn);
       background: var(--btn-bg);
       color: var(--btn-text);
       transition: all 0.15s ease;
       white-space: nowrap;
+      text-decoration: none;
+      flex-shrink: 0;
+      appearance: none;
+      -webkit-appearance: none;
     }
 
     .btn:hover {
@@ -165,6 +181,7 @@
       gap: 6px;
       font-size: 13px;
       color: var(--text-muted);
+      flex-shrink: 0;
     }
 
     .workspace {
@@ -395,7 +412,7 @@
       </div>
 
       <button class="btn" id="btn-copy-html" type="button">
-        <span>复制 HTML</span>
+        <span>复制</span>
       </button>
 
       <button class="btn" id="btn-clear" type="button">
@@ -409,6 +426,10 @@
         <span>导入文件</span>
       </button>
       <input type="file" id="file-input" accept=".md,.markdown,.txt" hidden />
+
+      <button class="btn" id="btn-exit" type="button" title="返回博客主页">
+        <span>退出</span>
+      </button>
     </div>
 
     <div class="toolbar-right">
@@ -705,6 +726,10 @@ console.log('Hello World');
 
     document.getElementById("btn-import").addEventListener("click", () => {
       fileInput.click();
+    });
+
+    document.getElementById("btn-exit").addEventListener("click", () => {
+      window.location.href = "https://yangqiankun.com/";
     });
 
     fileInput.addEventListener("change", (e) => {
