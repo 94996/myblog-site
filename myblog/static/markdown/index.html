@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Markdown 编辑器</title>
 
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261223">
+  <link rel="shortcut icon" href="/favicon-32.png?v=20261223">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon-32.png?v=20261223">
+
   <script>
     (function () {
       try {
@@ -546,7 +550,6 @@ console.log('Hello World');
       const out = [];
       let i = 0;
 
-      // 跳过顶部 YAML Front Matter，避免预览区把 title/date/tags 当正文显示
       if (lines[0] && lines[0].trim() === "---") {
         i = 1;
         while (i < lines.length && lines[i].trim() !== "---") {
