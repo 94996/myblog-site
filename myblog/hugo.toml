@@ -72,6 +72,10 @@ hasCJKLanguage = true
         name = "演示"
         url  = "/shortcodes-demo/"
         weight = 5
+      [[languages.zh-cn.menu.main]]
+        name = "专题"
+        url  = "/topics/"
+        weight = 6
 
 [markup]
   [markup.goldmark]
