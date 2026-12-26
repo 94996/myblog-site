@@ -95,13 +95,10 @@
 {{/* 把左上角站点标题替换为 Logo 图片（防首屏闪烁） */}}
 <link rel="preload" as="image" href="{{ "logo.png" | relURL }}">
 <style>
-  /* 定义纸质书背景：古书宣纸色 + 轻微暗角 + 极细纸纤维噪点 */
   :root {
-    --paper-bg-color: #efe4c8;
-    --paper-bg-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='0.045'/%3E%3C/svg%3E"),
-      radial-gradient(ellipse at 50% 35%, #f7efdc 0%, #efe4c8 58%, #e4d5b2 100%);
-    --paper-bg-size: 240px 240px, cover;
+    /* 白天：雅白色 */
+    --paper-bg-color: #f8f6f1;
+    --paper-bg-image: none;
   }
 
   /* Logo 尺寸沿用之前设定，白天默认黑色 */
@@ -123,16 +120,13 @@
     filter: invert(1) !important;
   }
 
-  /* 白天模式：古书纸质感背景 */
+  /* 白天模式：雅白纯色背景 */
   html[data-theme="light"],
   html[data-theme="light"] body,
   html[data-theme="light"] main,
   html[data-theme="light"] .site {
     background-color: var(--paper-bg-color) !important;
     background-image: var(--paper-bg-image) !important;
-    background-size: var(--paper-bg-size) !important;
-    background-repeat: repeat, no-repeat !important;
-    background-attachment: fixed !important;
   }
 
   /* 夜晚模式：暖深炭黑纯色 */
@@ -144,7 +138,7 @@
     background-image: none !important;
   }
 
-  /* 各内部容器白天透明，让整页纸纹连贯；侧栏也不要白块 */
+  /* 各内部容器白天透明，让整页雅白色连贯 */
   html[data-theme="light"] article,
   html[data-theme="light"] .container,
   html[data-theme="light"] .main,
@@ -159,11 +153,11 @@
     background-image: none !important;
   }
 
-  /* 白天侧栏分割线调成淡茶色，更像古书页边 */
+  /* 白天侧栏分割线淡一点 */
   html[data-theme="light"] .sidebar,
   html[data-theme="light"] aside,
   html[data-theme="light"] .site-sidebar {
-    border-color: rgba(110, 85, 50, 0.16) !important;
+    border-color: rgba(90, 80, 65, 0.14) !important;
   }
 
   /* 夜晚内部容器透明 */
@@ -181,17 +175,14 @@
     background-image: none !important;
   }
 
-  /* 未手动切换时跟随系统：浅色模式 */
+  /* 跟随系统：浅色 */
   @media (prefers-color-scheme: light) {
     html:not([data-theme="dark"]),
     html:not([data-theme="dark"]) body,
     html:not([data-theme="dark"]) main,
     html:not([data-theme="dark"]) .site {
       background-color: var(--paper-bg-color) !important;
-      background-image: var(--paper-bg-image) !important;
-      background-size: var(--paper-bg-size) !important;
-      background-repeat: repeat, no-repeat !important;
-      background-attachment: fixed !important;
+      background-image: none !important;
     }
     html:not([data-theme="dark"]) .inkstone-logo-img {
       filter: none !important;
@@ -211,7 +202,7 @@
     }
   }
 
-  /* 未手动切换时跟随系统：深色模式 */
+  /* 跟随系统：深色 */
   @media (prefers-color-scheme: dark) {
     html:not([data-theme="light"]),
     html:not([data-theme="light"]) body,
