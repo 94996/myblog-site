@@ -65,9 +65,13 @@ hasCJKLanguage = true
         url  = "/about/"
         weight = 3
       [[languages.zh-cn.menu.main]]
-        name = "Shortcodes"
-        url  = "/shortcodes-demo/"
+        name = "Markdown"
+        url  = "/markdown/"
         weight = 4
+      [[languages.zh-cn.menu.main]]
+        name = "演示"
+        url  = "/shortcodes-demo/"
+        weight = 5
 
 [markup]
   [markup.goldmark]
