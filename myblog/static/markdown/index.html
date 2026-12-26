@@ -458,7 +458,15 @@
     const toastEl = document.getElementById("toast");
     const fileInput = document.getElementById("file-input");
 
-    const defaultMarkdown = `# 你好，Markdown!
+    const defaultMarkdown = `---
+title: "搜索与排版测试：秋日读书笔记"
+date: 2026-12-26
+draft: false
+tags: ["测试", "随笔", "阅读"]
+categories: ["测试"]
+---
+
+# 你好，Markdown!
 
 这是一段**示例文本**，展示了 Markdown 的常用语法。
 
@@ -537,6 +545,15 @@ console.log('Hello World');
       const lines = md.replace(/\r\n/g, "\n").split("\n");
       const out = [];
       let i = 0;
+
+      // 跳过顶部 YAML Front Matter，避免预览区把 title/date/tags 当正文显示
+      if (lines[0] && lines[0].trim() === "---") {
+        i = 1;
+        while (i < lines.length && lines[i].trim() !== "---") {
+          i++;
+        }
+        if (i < lines.length) i++;
+      }
 
       while (i < lines.length) {
         const line = lines[i];
