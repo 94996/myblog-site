@@ -116,7 +116,7 @@
 
 {{ partial "mathjax.html" . }}
 
-{{/* Logo 替换 + 主题背景 + GitHub 经典图标 + 替换无障碍小人图标 */}}
+{{/* Logo 替换 + 主题背景 + GitHub 经典图标 + 替换小人图标为 Aa */}}
 <link rel="preload" as="image" href="{{ "logo.png" | relURL }}">
 <style>
   :root {
@@ -202,7 +202,7 @@
     stroke: none !important;
   }
 
-  .inkstone-a11y-svg {
+  svg[data-inkstone-a11y="1"] {
     display: block !important;
     fill: none !important;
     stroke: currentColor !important;
@@ -268,7 +268,6 @@
     var logoUrl = {{ "logo.png" | relURL | jsonify | safeJS }};
     var githubUrl = "https://github.com/94996/myblog-site";
     var observer;
-    var githubObserver;
 
     function replaceSiteTitle() {
       var els = document.querySelectorAll("a, h1, h2, span, div, p");
@@ -308,18 +307,18 @@
     function getIconItems(container) {
       var items = [];
       if (!container) return items;
-      var nodes = container.querySelectorAll("a, button");
+      var nodes = container.querySelectorAll("a, button, [role='button']");
       for (var i = 0; i < nodes.length; i++) {
         var el = nodes[i];
         if (!isToolbarIcon(el)) continue;
-        if (el.parentElement && el.parentElement.closest("a, button")) continue;
+        if (el.parentElement && el.parentElement.closest("a, button, [role='button']")) continue;
         items.push(el);
       }
       return items;
     }
 
     function findToolbarContainer() {
-      var all = document.querySelectorAll("a, button");
+      var all = document.querySelectorAll("a, button, [role='button']");
       var candidates = [];
 
       for (var i = 0; i < all.length; i++) {
@@ -363,6 +362,98 @@
       return null;
     }
 
+    function classifyIcon(el) {
+      if (!el) return "other";
+      if (el.id === "inkstone-github-link") return "github";
+
+      var href = (el.getAttribute("href") || "").toLowerCase();
+      var aria = (el.getAttribute("aria-label") || "").toLowerCase();
+      var title = (el.getAttribute("title") || "").toLowerCase();
+      var cls = String(el.className || "").toLowerCase();
+      var id = (el.id || "").toLowerCase();
+      var text = href + " " + aria + " " + title + " " + cls + " " + id;
+
+      if (text.indexOf("rss") !== -1 || text.indexOf("feed") !== -1 || text.indexOf("index.xml") !== -1 || text.indexOf("订阅") !== -1) {
+        return "rss";
+      }
+      if (text.indexOf("theme") !== -1 || text.indexOf("dark") !== -1 || text.indexOf("light") !== -1 || text.indexOf("主题") !== -1 || text.indexOf("夜间") !== -1 || text.indexOf("白天") !== -1) {
+        return "theme";
+      }
+      if (text.indexOf("search") !== -1 || text.indexOf("搜索") !== -1 || text.indexOf("查找") !== -1) {
+        return "search";
+      }
+      if (
+        text.indexOf("accessibility") !== -1 ||
+        text.indexOf("a11y") !== -1 ||
+        text.indexOf("无障碍") !== -1 ||
+        text.indexOf("font") !== -1 ||
+        text.indexOf("字号") !== -1 ||
+        text.indexOf("字体") !== -1 ||
+        text.indexOf("阅读") !== -1
+      ) {
+        return "a11y";
+      }
+
+      // 通过 svg 特征兜底：放大镜是 circle + 斜线
+      var svg = el.querySelector("svg");
+      if (svg) {
+        var html = svg.innerHTML || "";
+        if (html.indexOf("<circle") !== -1 && (html.indexOf("line") !== -1 || html.indexOf("path") !== -1)) {
+          var ariaAll = text;
+          if (ariaAll.indexOf("search") !== -1 || ariaAll.indexOf("搜索") !== -1) return "search";
+        }
+      }
+      return "other";
+    }
+
+    function makeFontAaSvg(refSvg) {
+      var ns = "http://www.w3.org/2000/svg";
+      var svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("data-inkstone-a11y", "1");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+
+      var w = refSvg ? refSvg.getAttribute("width") : "18";
+      var h = refSvg ? refSvg.getAttribute("height") : "18";
+      var sw = refSvg ? refSvg.getAttribute("stroke-width") : "1.8";
+      svg.setAttribute("width", w || "18");
+      svg.setAttribute("height", h || "18");
+      svg.setAttribute("stroke-width", sw || "1.8");
+
+      if (refSvg && refSvg.getAttribute("class")) {
+        svg.setAttribute("class", refSvg.getAttribute("class"));
+      }
+
+      // 大 A
+      var pA = document.createElementNS(ns, "path");
+      pA.setAttribute("d", "M3.8 18.2 L8.5 5.8 L13.2 18.2");
+      svg.appendChild(pA);
+
+      // A 的横杠
+      var pBar = document.createElementNS(ns, "path");
+      pBar.setAttribute("d", "M5.6 13.8 H11.4");
+      svg.appendChild(pBar);
+
+      // 小 a 圆圈
+      var pCircle = document.createElementNS(ns, "circle");
+      pCircle.setAttribute("cx", "17.3");
+      pCircle.setAttribute("cy", "15.3");
+      pCircle.setAttribute("r", "2.3");
+      svg.appendChild(pCircle);
+
+      // 小 a 竖线
+      var pStem = document.createElementNS(ns, "path");
+      pStem.setAttribute("d", "M19.6 12.8 V18.2");
+      svg.appendChild(pStem);
+
+      return svg;
+    }
+
     function makeGithubClassicSvg(refSvg) {
       var ns = "http://www.w3.org/2000/svg";
       var svg = document.createElementNS(ns, "svg");
@@ -394,78 +485,41 @@
       return svg;
     }
 
-    function makeModernA11ySvg(refSvg) {
-      var ns = "http://www.w3.org/2000/svg";
-      var svg = document.createElementNS(ns, "svg");
-      svg.setAttribute("viewBox", "0 0 24 24");
-      svg.setAttribute("class", "inkstone-a11y-svg");
-      svg.setAttribute("aria-hidden", "true");
-      svg.setAttribute("focusable", "false");
-
-      var w = refSvg ? refSvg.getAttribute("width") : "18";
-      var h = refSvg ? refSvg.getAttribute("height") : "18";
-      var sw = refSvg ? refSvg.getAttribute("stroke-width") : "1.8";
-      svg.setAttribute("width", w || "18");
-      svg.setAttribute("height", h || "18");
-      svg.setAttribute("stroke-width", sw || "1.8");
-
-      // 圆头
-      var head = document.createElementNS(ns, "circle");
-      head.setAttribute("cx", "12");
-      head.setAttribute("cy", "4.6");
-      head.setAttribute("r", "1.7");
-      svg.appendChild(head);
-
-      // 张开的双臂（弧线）
-      var arms = document.createElementNS(ns, "path");
-      arms.setAttribute(
-        "d",
-        "M5.5 8.2c2.1 1.2 4.3 1.8 6.5 1.8s4.4-.6 6.5-1.8"
-      );
-      svg.appendChild(arms);
-
-      // 身体与双腿
-      var body = document.createElementNS(ns, "path");
-      body.setAttribute("d", "M12 10v4.2");
-      svg.appendChild(body);
-
-      var legLeft = document.createElementNS(ns, "path");
-      legLeft.setAttribute("d", "M12 14.2l-2.6 5");
-      svg.appendChild(legLeft);
-
-      var legRight = document.createElementNS(ns, "path");
-      legRight.setAttribute("d", "M12 14.2l2.6 5");
-      svg.appendChild(legRight);
-
-      return svg;
-    }
-
     function replaceA11yIcon() {
-      var all = document.querySelectorAll("button, a");
-      for (var i = 0; i < all.length; i++) {
-        var el = all[i];
-        if (!el.querySelector("svg")) continue;
-        if (el.closest("main") || el.closest("article") || el.closest(".prose")) continue;
+      var found = findToolbarContainer();
+      var targets = [];
 
-        var aria = (el.getAttribute("aria-label") || "").toLowerCase();
-        var title = (el.getAttribute("title") || "").toLowerCase();
-        var cls = String(el.className || "").toLowerCase();
-        var id = (el.id || "").toLowerCase();
-        var text = aria + " " + title + " " + cls + " " + id;
-
-        if (
-          text.indexOf("accessibility") !== -1 ||
-          text.indexOf("a11y") !== -1 ||
-          text.indexOf("无障碍") !== -1 ||
-          text.indexOf("font") !== -1
-        ) {
-          var oldSvg = el.querySelector("svg");
-          if (!oldSvg || oldSvg.classList.contains("inkstone-a11y-svg")) continue;
-
-          var newSvg = makeModernA11ySvg(oldSvg);
-          oldSvg.parentNode.replaceChild(newSvg, oldSvg);
+      if (found && found.items && found.items.length) {
+        for (var i = 0; i < found.items.length; i++) {
+          var el = found.items[i];
+          var type = classifyIcon(el);
+          if (type === "other") {
+            targets.push(el);
+          }
         }
       }
+
+      // 如果排除法没找到，再用宽松关键词兜底
+      if (!targets.length) {
+        var all = document.querySelectorAll("button, a, [role='button']");
+        for (var j = 0; j < all.length; j++) {
+          var el2 = all[j];
+          if (!el2.querySelector("svg")) continue;
+          if (el2.closest("main") || el2.closest("article") || el2.closest(".prose")) continue;
+          var t = classifyIcon(el2);
+          if (t === "a11y") targets.push(el2);
+        }
+      }
+
+      targets.forEach(function (btn) {
+        if (btn.id === "inkstone-github-link") return;
+        var oldSvg = btn.querySelector("svg");
+        if (!oldSvg) return;
+        if (oldSvg.getAttribute("data-inkstone-a11y") === "1") return;
+
+        var newSvg = makeFontAaSvg(oldSvg);
+        oldSvg.parentNode.replaceChild(newSvg, oldSvg);
+      });
     }
 
     function injectGithubIcon() {
@@ -560,9 +614,9 @@
     }
 
     function runEnhancements() {
-      replaceSiteTitle();
-      replaceA11yIcon();
-      injectGithubIcon();
+      try { replaceSiteTitle(); } catch (e) {}
+      try { replaceA11yIcon(); } catch (e) {}
+      try { injectGithubIcon(); } catch (e) {}
     }
 
     function startObservers() {
@@ -580,24 +634,9 @@
           }
         }, 10000);
       }
-
-      if (!githubObserver && document.documentElement) {
-        githubObserver = new MutationObserver(runEnhancements);
-        githubObserver.observe(document.documentElement, {
-          childList: true,
-          subtree: true
-        });
-        setTimeout(function () {
-          if (githubObserver) {
-            githubObserver.disconnect();
-            githubObserver = null;
-          }
-        }, 10000);
-      }
     }
 
     runEnhancements();
-
     if (document.documentElement) {
       startObservers();
     } else {
@@ -606,5 +645,9 @@
         startObservers();
       });
     }
+
+    // 额外补几次，防止 font-gate.js 延迟重绘按钮
+    setTimeout(runEnhancements, 300);
+    setTimeout(runEnhancements, 1000);
   })();
 </script>
