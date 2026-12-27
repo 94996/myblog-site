@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }}{{ end }}">
 <meta name="twitter:description" content="{{ $description }}">
 
-{{/* Favicon：统一指向 favicon-32.png 并加版本号强制刷新缓存 */}}
+{{/* Favicon */}}
 <link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon-32.png" | relURL }}?v=20261223">
 <link rel="shortcut icon" href="{{ "favicon-32.png" | relURL }}?v=20261223">
 <link rel="apple-touch-icon" sizes="180x180" href="{{ "favicon-32.png" | relURL }}?v=20261223">
@@ -116,7 +116,7 @@
 
 {{ partial "mathjax.html" . }}
 
-{{/* 把左上角站点标题替换为 Logo 图片（防首屏闪烁） */}}
+{{/* Logo 替换 + 主题背景 + GitHub 图标 */}}
 <link rel="preload" as="image" href="{{ "logo.png" | relURL }}">
 <style>
   :root {
@@ -162,7 +162,7 @@
     background-image: none !important;
   }
 
-  /* 内部容器白天透明，让整页雅白色连贯 */
+  /* 内部容器白天透明 */
   html[data-theme="light"] article,
   html[data-theme="light"] .container,
   html[data-theme="light"] .main,
@@ -198,7 +198,6 @@
     background-image: none !important;
   }
 
-  /* GitHub 图标：不额外改盒子尺寸和内边距，只处理 hover 透明度 */
   #inkstone-github-link {
     color: inherit !important;
     text-decoration: none !important;
@@ -206,8 +205,6 @@
 
   #inkstone-github-link svg {
     display: block !important;
-    fill: none !important;
-    stroke: currentColor !important;
   }
 
   /* 跟随系统：浅色 */
@@ -365,12 +362,10 @@
       return null;
     }
 
-    function makeGithubStrokeSvg(refSvg) {
+    function makeGithubCircleSvg(refSvg) {
       var ns = "http://www.w3.org/2000/svg";
       var svg = document.createElementNS(ns, "svg");
       svg.setAttribute("viewBox", "0 0 24 24");
-      svg.setAttribute("fill", "none");
-      svg.setAttribute("stroke", "currentColor");
       svg.setAttribute("aria-hidden", "true");
       svg.setAttribute("focusable", "false");
       svg.setAttribute("shape-rendering", "geometricPrecision");
@@ -380,31 +375,35 @@
       var sw = refSvg ? refSvg.getAttribute("stroke-width") : "1.8";
       svg.setAttribute("width", w || "18");
       svg.setAttribute("height", h || "18");
-      svg.setAttribute("stroke-width", sw || "1.8");
-      svg.setAttribute("stroke-linecap", "round");
-      svg.setAttribute("stroke-linejoin", "round");
 
       if (refSvg && refSvg.getAttribute("class")) {
         svg.setAttribute("class", refSvg.getAttribute("class"));
       }
 
-      var g = document.createElementNS(ns, "g");
-      // 视觉缩到与前面细线图标同大；+0.25 / -0.15 做光学居中
-      g.setAttribute("transform", "translate(12.25 11.85) scale(0.84) translate(-12 -12)");
+      // 外圈
+      var circle = document.createElementNS(ns, "circle");
+      circle.setAttribute("cx", "12");
+      circle.setAttribute("cy", "12");
+      circle.setAttribute("r", "9.2");
+      circle.setAttribute("fill", "none");
+      circle.setAttribute("stroke", "currentColor");
+      circle.setAttribute("stroke-width", sw || "1.8");
+      circle.setAttribute("vector-effect", "non-scaling-stroke");
+      svg.appendChild(circle);
 
-      var p1 = document.createElementNS(ns, "path");
-      p1.setAttribute("vector-effect", "non-scaling-stroke");
-      p1.setAttribute(
+      // 内部 GitHub 猫头剪影
+      var g = document.createElementNS(ns, "g");
+      g.setAttribute("transform", "translate(12 12) scale(0.60) translate(-12 -12)");
+
+      var path = document.createElementNS(ns, "path");
+      path.setAttribute("fill", "currentColor");
+      path.setAttribute("stroke", "none");
+      path.setAttribute(
         "d",
-        "M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"
+        "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
       );
 
-      var p2 = document.createElementNS(ns, "path");
-      p2.setAttribute("vector-effect", "non-scaling-stroke");
-      p2.setAttribute("d", "M9 18c-4.51 2-5-2-7-2");
-
-      g.appendChild(p1);
-      g.appendChild(p2);
+      g.appendChild(path);
       svg.appendChild(g);
       return svg;
     }
@@ -421,7 +420,6 @@
       var lastItem = items[items.length - 1];
       var refSvg = lastItem.querySelector("svg");
 
-      // 读取原有图标的透明度和颜色，保持和前面一致
       var computed = window.getComputedStyle(firstItem);
       var svgComputed = firstItem.querySelector("svg")
         ? window.getComputedStyle(firstItem.querySelector("svg"))
@@ -432,13 +430,11 @@
       }
       if (!baseOpacity || baseOpacity === "1") baseOpacity = "0.68";
 
-      // 找到最后一个图标在工具栏里的直接子元素插槽
       var appendSlot = lastItem;
       while (appendSlot.parentElement && appendSlot.parentElement !== container) {
         appendSlot = appendSlot.parentElement;
       }
 
-      // 直接克隆最后一个图标节点，完全沿用宽高、内边距、flex 间距
       var link = lastItem.cloneNode(false);
       link.id = "inkstone-github-link";
       link.removeAttribute("href");
@@ -453,7 +449,6 @@
       link.removeAttribute("data-theme-toggle");
       link.removeAttribute("onclick");
 
-      // 去掉可能触发主题脚本切换逻辑的类
       var cleanClass = String(lastItem.className || "")
         .replace(/\b(theme-toggle|search-toggle|accessibility-toggle|a11y-toggle|rss-link|is-open|active)\b/g, "")
         .trim();
@@ -469,38 +464,30 @@
       while (link.firstChild) {
         link.removeChild(link.firstChild);
       }
-      link.appendChild(makeGithubStrokeSvg(refSvg));
+      link.appendChild(makeGithubCircleSvg(refSvg));
 
-      // 统一视觉透明度和颜色
       link.style.opacity = baseOpacity;
       link.style.color = computed.color;
 
-      // 如果原来是 button，就用点击跳转；避免默认 submit
       if (link.tagName.toLowerCase() === "button") {
         link.setAttribute("type", "button");
         link.addEventListener("click", function (e) {
           e.preventDefault();
           window.open(githubUrl, "_blank", "noopener");
         });
-        link.addEventListener("mouseenter", function () {
-          link.style.opacity = "1";
-        });
-        link.addEventListener("mouseleave", function () {
-          link.style.opacity = baseOpacity;
-        });
       } else {
         link.href = githubUrl;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        link.addEventListener("mouseenter", function () {
-          link.style.opacity = "1";
-        });
-        link.addEventListener("mouseleave", function () {
-          link.style.opacity = baseOpacity;
-        });
       }
 
-      // 放到工具栏最后一位，保持与前面一致的 DOM 层级
+      link.addEventListener("mouseenter", function () {
+        link.style.opacity = "1";
+      });
+      link.addEventListener("mouseleave", function () {
+        link.style.opacity = baseOpacity;
+      });
+
       if (appendSlot !== lastItem && appendSlot.parentElement === container) {
         var cloneSlot = appendSlot.cloneNode(false);
         cloneSlot.appendChild(link);
