@@ -93,6 +93,7 @@ hasCJKLanguage = true
 
 [taxonomies]
   tag = "tags"
+  category = "categories"
 
 [params]
   author = "Inkstone Author"
