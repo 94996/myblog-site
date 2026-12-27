@@ -71,6 +71,11 @@ hasCJKLanguage = true
         url  = "/topics/"
         weight = 4
 
+      [[languages.zh-cn.menu.main]]
+        name = "导航"
+        url  = "/nav/"
+        weight = 5 
+
 [markup]
   [markup.goldmark]
     [markup.goldmark.renderer]
