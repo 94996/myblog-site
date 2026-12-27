@@ -205,6 +205,7 @@
 
   #inkstone-github-link svg {
     display: block !important;
+    fill: currentColor !important;
   }
 
   /* 跟随系统：浅色 */
@@ -362,7 +363,7 @@
       return null;
     }
 
-    function makeGithubCircleSvg(refSvg) {
+    function makeGithubOwlSvg(refSvg) {
       var ns = "http://www.w3.org/2000/svg";
       var svg = document.createElementNS(ns, "svg");
       svg.setAttribute("viewBox", "0 0 24 24");
@@ -372,7 +373,6 @@
 
       var w = refSvg ? refSvg.getAttribute("width") : "18";
       var h = refSvg ? refSvg.getAttribute("height") : "18";
-      var sw = refSvg ? refSvg.getAttribute("stroke-width") : "1.8";
       svg.setAttribute("width", w || "18");
       svg.setAttribute("height", h || "18");
 
@@ -380,30 +380,43 @@
         svg.setAttribute("class", refSvg.getAttribute("class"));
       }
 
-      // 外圈
-      var circle = document.createElementNS(ns, "circle");
-      circle.setAttribute("cx", "12");
-      circle.setAttribute("cy", "12");
-      circle.setAttribute("r", "9.2");
-      circle.setAttribute("fill", "none");
-      circle.setAttribute("stroke", "currentColor");
-      circle.setAttribute("stroke-width", sw || "1.8");
-      circle.setAttribute("vector-effect", "non-scaling-stroke");
-      svg.appendChild(circle);
-
-      // 内部 GitHub 猫头剪影
       var g = document.createElementNS(ns, "g");
-      g.setAttribute("transform", "translate(12 12) scale(0.60) translate(-12 -12)");
+      // 视觉缩到和太阳/小人一致，并略作光学居中
+      g.setAttribute("transform", "translate(12 12.1) scale(0.88) translate(-12 -12)");
 
-      var path = document.createElementNS(ns, "path");
-      path.setAttribute("fill", "currentColor");
-      path.setAttribute("stroke", "none");
-      path.setAttribute(
+      // 主体兜帽 + 镂空双眼 + 镂空下脸 + 镂空鼻桥
+      var main = document.createElementNS(ns, "path");
+      main.setAttribute("fill", "currentColor");
+      main.setAttribute("fill-rule", "evenodd");
+      main.setAttribute(
         "d",
-        "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
+        "M12 3 C7.8 3 4.6 6 4.2 10 C4.1 10.8 2.6 11.3 2.6 12.6 C2.6 13.7 3.7 14.1 4.2 14.9 C5.7 18.1 8.5 20.8 12 20.8 C15.5 20.8 18.3 18.1 19.8 14.9 C20.3 14.1 21.4 13.7 21.4 12.6 C21.4 11.3 19.9 10.8 19.8 10 C19.4 6 16.2 3 12 3 Z " +
+        "M8.4 6.2 A2.6 2.6 0 1 0 8.4 11.4 A2.6 2.6 0 1 0 8.4 6.2 Z " +
+        "M15.6 6.2 A2.6 2.6 0 1 0 15.6 11.4 A2.6 2.6 0 1 0 15.6 6.2 Z " +
+        "M7.2 12.3 H16.8 C17.4 12.3 17.8 12.8 17.7 13.4 C17.2 16.5 14.9 18.8 12 18.8 C9.1 18.8 6.8 16.5 6.3 13.4 C6.2 12.8 6.6 12.3 7.2 12.3 Z " +
+        "M11.2 9.95 H12.8 C13.1 9.95 13.3 10.15 13.3 10.45 C13.3 10.75 13.1 10.95 12.8 10.95 H11.2 C10.9 10.95 10.7 10.75 10.7 10.45 C10.7 10.15 10.9 9.95 11.2 9.95 Z"
       );
+      g.appendChild(main);
 
-      g.appendChild(path);
+      // 下脸内两条竖条
+      var barL = document.createElementNS(ns, "rect");
+      barL.setAttribute("x", "9.3");
+      barL.setAttribute("y", "13.6");
+      barL.setAttribute("width", "1.3");
+      barL.setAttribute("height", "2.7");
+      barL.setAttribute("rx", "0.65");
+      barL.setAttribute("fill", "currentColor");
+
+      var barR = document.createElementNS(ns, "rect");
+      barR.setAttribute("x", "13.4");
+      barR.setAttribute("y", "13.6");
+      barR.setAttribute("width", "1.3");
+      barR.setAttribute("height", "2.7");
+      barR.setAttribute("rx", "0.65");
+      barR.setAttribute("fill", "currentColor");
+
+      g.appendChild(barL);
+      g.appendChild(barR);
       svg.appendChild(g);
       return svg;
     }
@@ -464,7 +477,7 @@
       while (link.firstChild) {
         link.removeChild(link.firstChild);
       }
-      link.appendChild(makeGithubCircleSvg(refSvg));
+      link.appendChild(makeGithubOwlSvg(refSvg));
 
       link.style.opacity = baseOpacity;
       link.style.color = computed.color;
