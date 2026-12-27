@@ -6,7 +6,7 @@
   }
 
   .nav-hero {
-    margin-bottom: 28px;
+    margin-bottom: 24px;
   }
 
   .nav-hero h1 {
@@ -24,33 +24,166 @@
     opacity: 0.78;
   }
 
-  .nav-search-wrap {
-    position: relative;
-    margin: 22px 0 34px;
+  .nav-search-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: 22px 0 14px;
   }
 
-  .nav-search-input {
+  .nav-search-tab {
+    padding: 7px 18px;
+    border: 1px solid transparent;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: 14px;
+    opacity: 0.58;
+    cursor: pointer;
+    transition: opacity 0.15s ease, border-color 0.15s ease;
+  }
+
+  .nav-search-tab:hover {
+    opacity: 0.85;
+  }
+
+  .nav-search-tab.active {
+    opacity: 1;
+    font-weight: 600;
+    border-bottom-color: currentColor;
+  }
+
+  .nav-search-wrap {
+    margin: 0 0 28px;
+  }
+
+  .nav-search-box {
+    display: flex;
+    align-items: stretch;
     width: 100%;
-    height: 46px;
-    padding: 0 16px;
+    max-width: 720px;
+    margin: 0 auto;
     border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
     border-radius: 10px;
     background: color-mix(in srgb, currentColor 3.5%, transparent);
-    color: inherit;
-    font-family: inherit;
-    font-size: 15px;
-    outline: none;
+    overflow: hidden;
     transition: border-color 0.15s ease, background 0.15s ease;
   }
 
-  .nav-search-input:focus {
+  .nav-search-box:focus-within {
     border-color: color-mix(in srgb, currentColor 42%, transparent);
     background: color-mix(in srgb, currentColor 6%, transparent);
+  }
+
+  .nav-search-input {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    padding: 0 16px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: 15px;
   }
 
   .nav-search-input::placeholder {
     color: inherit;
     opacity: 0.45;
+  }
+
+  .nav-search-btn {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    border: none;
+    border-left: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    opacity: 0.75;
+    transition: opacity 0.15s ease, background 0.15s ease;
+  }
+
+  .nav-search-btn:hover {
+    opacity: 1;
+    background: color-mix(in srgb, currentColor 5%, transparent);
+  }
+
+  .nav-search-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .nav-engines {
+    display: none;
+    max-width: 720px;
+    margin: 12px auto 0;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+    opacity: 0.85;
+  }
+
+  .nav-engines.show {
+    display: flex;
+  }
+
+  .nav-engines-label {
+    opacity: 0.65;
+    margin-right: 2px;
+  }
+
+  .nav-engine-btn {
+    padding: 4px 12px;
+    border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+    opacity: 0.72;
+    transition: all 0.15s ease;
+  }
+
+  .nav-engine-btn:hover {
+    opacity: 1;
+    border-color: color-mix(in srgb, currentColor 42%, transparent);
+  }
+
+  .nav-engine-btn.active {
+    opacity: 1;
+    font-weight: 600;
+    border-color: currentColor;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+  }
+
+  .nav-direct-card {
+    display: none;
+    max-width: 720px;
+    margin: 0 auto 20px;
+    padding: 10px 14px;
+    border: 1px dashed color-mix(in srgb, currentColor 32%, transparent);
+    border-radius: 8px;
+    background: color-mix(in srgb, currentColor 3%, transparent);
+    font-size: 13.5px;
+  }
+
+  .nav-direct-card.show {
+    display: block;
+  }
+
+  .nav-direct-card a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .nav-section {
@@ -128,50 +261,6 @@
     opacity: 0.6;
   }
 
-  .nav-direct-card {
-    display: none;
-    margin-bottom: 20px;
-    padding: 12px 14px;
-    border: 1px dashed color-mix(in srgb, currentColor 32%, transparent);
-    border-radius: 9px;
-    background: color-mix(in srgb, currentColor 3%, transparent);
-    font-size: 13.5px;
-  }
-
-  .nav-direct-card.show {
-    display: block;
-  }
-
-  .nav-direct-card a {
-    color: inherit;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .nav-search-engines {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 10px;
-  }
-
-  .nav-engine-btn {
-    padding: 4px 10px;
-    border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
-    border-radius: 999px;
-    background: transparent;
-    color: inherit;
-    font-family: inherit;
-    font-size: 12px;
-    opacity: 0.75;
-    cursor: pointer;
-  }
-
-  .nav-engine-btn:hover {
-    opacity: 1;
-    border-color: color-mix(in srgb, currentColor 40%, transparent);
-  }
-
   @media (max-width: 640px) {
     .nav-grid {
       grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
@@ -180,34 +269,55 @@
     .nav-hero h1 {
       font-size: 24px;
     }
+
+    .nav-search-btn {
+      width: 46px;
+    }
   }
 </style>
 
 <div class="site-nav-page">
   <header class="nav-hero">
     <h1>导航</h1>
-    <p>站内入口与常用工具整理。上方输入关键词可过滤；输入网址后回车可直接打开，或点击下方引擎搜索。</p>
+    <p>整理站内入口与常用外部工具。可切换站内/站外搜索；输入完整网址时可直接打开。</p>
   </header>
 
+  <div class="nav-search-tabs" role="tablist">
+    <button class="nav-search-tab active" type="button" role="tab" aria-selected="true" data-mode="internal">站内搜索</button>
+    <button class="nav-search-tab" type="button" role="tab" aria-selected="false" data-mode="external">站外搜索</button>
+  </div>
+
   <div class="nav-search-wrap">
-    <input
-      id="site-nav-search"
-      class="nav-search-input"
-      type="text"
-      placeholder="搜索站内页面、工具名称或输入网址…"
-      autocomplete="off"
-      spellcheck="false"
-    />
-    <div class="nav-search-engines">
-      <button class="nav-engine-btn" type="button" data-engine="bing">Bing 搜索</button>
-      <button class="nav-engine-btn" type="button" data-engine="baidu">百度搜索</button>
-      <button class="nav-engine-btn" type="button" data-engine="google">Google 搜索</button>
+    <div class="nav-search-box">
+      <input
+        id="site-nav-search"
+        class="nav-search-input"
+        type="text"
+        placeholder="搜索站内页面、工具名称…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="搜索关键词"
+      />
+      <button id="nav-search-submit" class="nav-search-btn" type="button" aria-label="搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div id="nav-engines" class="nav-engines">
+      <span class="nav-engines-label">搜索引擎：</span>
+      <button class="nav-engine-btn active" type="button" data-engine="bing">Bing</button>
+      <button class="nav-engine-btn" type="button" data-engine="baidu">百度</button>
+      <button class="nav-engine-btn" type="button" data-engine="google">Google</button>
+      <button class="nav-engine-btn" type="button" data-engine="duckduckgo">DuckDuckGo</button>
     </div>
   </div>
 
   <div id="nav-direct-card" class="nav-direct-card"></div>
 
-  <section class="nav-section" data-group="站内">
+  <section class="nav-section" id="nav-internal-section">
     <h2 class="nav-section-title">
       <span>站内</span>
       <small>Yang.Qiankun</small>
@@ -277,11 +387,26 @@
     }
   ];
 
+  var ENGINES = {
+    bing: { url: "https://www.bing.com/search?q=", name: "Bing" },
+    baidu: { url: "https://www.baidu.com/s?wd=", name: "百度" },
+    google: { url: "https://www.google.com/search?q=", name: "Google" },
+    duckduckgo: { url: "https://duckduckgo.com/?q=", name: "DuckDuckGo" }
+  };
+
   var searchInput = document.getElementById("site-nav-search");
+  var searchBtn = document.getElementById("nav-search-submit");
+  var tabs = document.querySelectorAll(".nav-search-tab");
+  var enginesBox = document.getElementById("nav-engines");
+  var engineBtns = document.querySelectorAll(".nav-engine-btn");
   var internalGrid = document.getElementById("nav-internal-grid");
+  var internalSection = document.getElementById("nav-internal-section");
   var externalRoot = document.getElementById("nav-external-root");
   var emptyEl = document.getElementById("nav-empty");
   var directCard = document.getElementById("nav-direct-card");
+
+  var mode = "internal";
+  var currentEngine = "bing";
 
   function escapeHtml(str) {
     return String(str)
@@ -292,6 +417,15 @@
       .replace(/'/g, "&#39;");
   }
 
+  function isUrlLike(val) {
+    return /^https?:\/\//i.test(val) || /^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(val);
+  }
+
+  function normalizeUrl(val) {
+    if (/^https?:\/\//i.test(val)) return val;
+    return "https://" + val;
+  }
+
   function makeCard(item, isInternal) {
     var a = document.createElement("a");
     a.className = "nav-card";
@@ -300,14 +434,14 @@
       a.target = "_blank";
       a.rel = "noopener noreferrer";
     }
-    a.title = item.name + " - " + item.desc;
+    a.title = item.name + (item.desc ? " - " + item.desc : "");
     a.innerHTML =
       '<span class="nav-card-name">' + escapeHtml(item.name) + "</span>" +
       '<span class="nav-card-desc">' + escapeHtml(item.desc || "") + "</span>";
     return a;
   }
 
-  function renderAll(keyword) {
+  function renderCards(keyword) {
     var q = (keyword || "").trim().toLowerCase();
     internalGrid.innerHTML = "";
     externalRoot.innerHTML = "";
@@ -315,7 +449,6 @@
 
     var total = 0;
 
-    // 站内
     var matchedInternal = internalLinks.filter(function (item) {
       if (!q) return true;
       return (
@@ -330,12 +463,8 @@
       total++;
     });
 
-    var internalSection = internalGrid.closest(".nav-section");
-    if (internalSection) {
-      internalSection.style.display = matchedInternal.length ? "" : "none";
-    }
+    internalSection.style.display = matchedInternal.length ? "" : "none";
 
-    // 外部
     externalGroups.forEach(function (group) {
       var matched = group.items.filter(function (item) {
         if (!q) return true;
@@ -354,7 +483,8 @@
 
       var title = document.createElement("h2");
       title.className = "nav-section-title";
-      title.innerHTML = "<span>" + escapeHtml(group.title) + "</span><small>" + matched.length + " 项</small>";
+      title.innerHTML =
+        "<span>" + escapeHtml(group.title) + "</span><small>" + matched.length + " 项</small>";
       section.appendChild(title);
 
       var grid = document.createElement("div");
@@ -377,68 +507,114 @@
     directCard.classList.remove("show");
     directCard.innerHTML = "";
 
-    if (/^https?:\/\//i.test(val)) {
+    if (mode === "internal" && isUrlLike(val)) {
+      var url = normalizeUrl(val);
       var link = document.createElement("a");
-      link.href = val;
+      link.href = url;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.textContent = val;
+      link.textContent = url;
       directCard.innerHTML = "直接打开：";
       directCard.appendChild(link);
-      directCard.classList.add("show");
-    } else if (/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(val)) {
-      var url = "https://" + val;
-      var link2 = document.createElement("a");
-      link2.href = url;
-      link2.target = "_blank";
-      link2.rel = "noopener noreferrer";
-      link2.textContent = url;
-      directCard.innerHTML = "直接打开：";
-      directCard.appendChild(link2);
       directCard.classList.add("show");
     }
   }
 
-  function openExternalSearch(engine, query) {
-    var q = (query || "").trim();
-    if (!q) return;
-    var map = {
-      bing: "https://www.bing.com/search?q=",
-      baidu: "https://www.baidu.com/s?wd=",
-      google: "https://www.google.com/search?q="
-    };
-    window.open((map[engine] || map.bing) + encodeURIComponent(q), "_blank", "noopener");
+  function runExternalSearch() {
+    var q = searchInput.value.trim();
+    if (!q) {
+      searchInput.focus();
+      return;
+    }
+    if (isUrlLike(q)) {
+      window.open(normalizeUrl(q), "_blank", "noopener");
+      return;
+    }
+    var engine = ENGINES[currentEngine] || ENGINES.bing;
+    window.open(engine.url + encodeURIComponent(q), "_blank", "noopener");
   }
 
+  function submitSearch() {
+    var val = searchInput.value.trim();
+    if (!val) return;
+
+    if (mode === "internal") {
+      if (isUrlLike(val)) {
+        window.open(normalizeUrl(val), "_blank", "noopener");
+      } else {
+        renderCards(val);
+      }
+      return;
+    }
+
+    runExternalSearch();
+  }
+
+  function setMode(nextMode) {
+    mode = nextMode;
+
+    tabs.forEach(function (tab) {
+      var active = tab.dataset.mode === mode;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+
+    if (mode === "external") {
+      enginesBox.classList.add("show");
+      searchInput.placeholder = "输入关键词，回车用 " + (ENGINES[currentEngine].name) + " 搜索…";
+      // 站外模式下保留全部导航卡片，方便点击
+      renderCards("");
+      searchInput.focus();
+    } else {
+      enginesBox.classList.remove("show");
+      searchInput.placeholder = "搜索站内页面、工具名称…";
+      renderCards(searchInput.value);
+    }
+
+    updateDirectCard();
+  }
+
+  function setEngine(engineKey) {
+    if (!ENGINES[engineKey]) return;
+    currentEngine = engineKey;
+    engineBtns.forEach(function (btn) {
+      btn.classList.toggle("active", btn.dataset.engine === engineKey);
+    });
+    if (mode === "external") {
+      searchInput.placeholder = "输入关键词，回车用 " + ENGINES[engineKey].name + " 搜索…";
+    }
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      setMode(tab.dataset.mode);
+    });
+  });
+
+  engineBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setEngine(btn.dataset.engine);
+      searchInput.focus();
+    });
+  });
+
   searchInput.addEventListener("input", function () {
-    renderAll(searchInput.value);
+    if (mode === "internal") {
+      renderCards(searchInput.value);
+    }
     updateDirectCard();
   });
 
   searchInput.addEventListener("keydown", function (e) {
     if (e.key !== "Enter") return;
     e.preventDefault();
-    var val = searchInput.value.trim();
-    if (!val) return;
-
-    if (/^https?:\/\//i.test(val)) {
-      window.open(val, "_blank", "noopener");
-      return;
-    }
-    if (/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(val)) {
-      window.open("https://" + val, "_blank", "noopener");
-      return;
-    }
-    openExternalSearch("bing", val);
+    submitSearch();
   });
 
-  document.querySelectorAll(".nav-engine-btn").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      openExternalSearch(btn.dataset.engine, searchInput.value);
-    });
-  });
+  searchBtn.addEventListener("click", submitSearch);
 
-  renderAll("");
+  // 初始化
+  setMode("internal");
 })();
 </script>
 {{ end }}
