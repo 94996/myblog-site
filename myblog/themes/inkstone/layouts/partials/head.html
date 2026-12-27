@@ -116,7 +116,7 @@
 
 {{ partial "mathjax.html" . }}
 
-{{/* Logo 替换 + 主题背景 + GitHub 经典图标 + 替换小人图标为 Aa */}}
+{{/* Logo 替换 + 主题背景 + GitHub 经典图标 + 替换无障碍小人图标 */}}
 <link rel="preload" as="image" href="{{ "logo.png" | relURL }}">
 <style>
   :root {
@@ -393,20 +393,10 @@
       ) {
         return "a11y";
       }
-
-      // 通过 svg 特征兜底：放大镜是 circle + 斜线
-      var svg = el.querySelector("svg");
-      if (svg) {
-        var html = svg.innerHTML || "";
-        if (html.indexOf("<circle") !== -1 && (html.indexOf("line") !== -1 || html.indexOf("path") !== -1)) {
-          var ariaAll = text;
-          if (ariaAll.indexOf("search") !== -1 || ariaAll.indexOf("搜索") !== -1) return "search";
-        }
-      }
       return "other";
     }
 
-    function makeFontAaSvg(refSvg) {
+    function makeModernPersonSvg(refSvg) {
       var ns = "http://www.w3.org/2000/svg";
       var svg = document.createElementNS(ns, "svg");
       svg.setAttribute("viewBox", "0 0 24 24");
@@ -420,36 +410,43 @@
 
       var w = refSvg ? refSvg.getAttribute("width") : "18";
       var h = refSvg ? refSvg.getAttribute("height") : "18";
-      var sw = refSvg ? refSvg.getAttribute("stroke-width") : "1.8";
+      var sw = refSvg ? refSvg.getAttribute("stroke-width") : "1.9";
       svg.setAttribute("width", w || "18");
       svg.setAttribute("height", h || "18");
-      svg.setAttribute("stroke-width", sw || "1.8");
+      svg.setAttribute("stroke-width", sw || "1.9");
 
       if (refSvg && refSvg.getAttribute("class")) {
         svg.setAttribute("class", refSvg.getAttribute("class"));
       }
 
-      // 大 A
-      var pA = document.createElementNS(ns, "path");
-      pA.setAttribute("d", "M3.8 18.2 L8.5 5.8 L13.2 18.2");
-      svg.appendChild(pA);
+      // 圆头
+      var head = document.createElementNS(ns, "circle");
+      head.setAttribute("cx", "12");
+      head.setAttribute("cy", "4.8");
+      head.setAttribute("r", "2.5");
+      svg.appendChild(head);
 
-      // A 的横杠
-      var pBar = document.createElementNS(ns, "path");
-      pBar.setAttribute("d", "M5.6 13.8 H11.4");
-      svg.appendChild(pBar);
-
-      // 小 a 圆圈
-      var pCircle = document.createElementNS(ns, "circle");
-      pCircle.setAttribute("cx", "17.3");
-      pCircle.setAttribute("cy", "15.3");
-      pCircle.setAttribute("r", "2.3");
-      svg.appendChild(pCircle);
-
-      // 小 a 竖线
-      var pStem = document.createElementNS(ns, "path");
-      pStem.setAttribute("d", "M19.6 12.8 V18.2");
-      svg.appendChild(pStem);
+      // 圆肩 + 内收腰 + 圆底柱身（单线闭合轮廓）
+      var body = document.createElementNS(ns, "path");
+      body.setAttribute(
+        "d",
+        "M7.2 9.6 H16.8 " +
+        "C17.8 9.6 18.5 10.3 18.5 11.3 " +
+        "V12.8 " +
+        "C18.5 13.8 17.8 14.5 16.8 14.7 " +
+        "C16 14.9 15.8 15.3 15.8 16.1 " +
+        "V18.2 " +
+        "C15.8 19.4 15 20.2 13.8 20.2 " +
+        "H10.2 " +
+        "C9 20.2 8.2 19.4 8.2 18.2 " +
+        "V16.1 " +
+        "C8.2 15.3 8 14.9 7.2 14.7 " +
+        "C6.2 14.5 5.5 13.8 5.5 12.8 " +
+        "V11.3 " +
+        "C5.5 10.3 6.2 9.6 7.2 9.6 Z"
+      );
+      body.setAttribute("vector-effect", "non-scaling-stroke");
+      svg.appendChild(body);
 
       return svg;
     }
@@ -499,15 +496,13 @@
         }
       }
 
-      // 如果排除法没找到，再用宽松关键词兜底
       if (!targets.length) {
         var all = document.querySelectorAll("button, a, [role='button']");
         for (var j = 0; j < all.length; j++) {
           var el2 = all[j];
           if (!el2.querySelector("svg")) continue;
           if (el2.closest("main") || el2.closest("article") || el2.closest(".prose")) continue;
-          var t = classifyIcon(el2);
-          if (t === "a11y") targets.push(el2);
+          if (classifyIcon(el2) === "a11y") targets.push(el2);
         }
       }
 
@@ -517,7 +512,7 @@
         if (!oldSvg) return;
         if (oldSvg.getAttribute("data-inkstone-a11y") === "1") return;
 
-        var newSvg = makeFontAaSvg(oldSvg);
+        var newSvg = makeModernPersonSvg(oldSvg);
         oldSvg.parentNode.replaceChild(newSvg, oldSvg);
       });
     }
@@ -646,7 +641,6 @@
       });
     }
 
-    // 额外补几次，防止 font-gate.js 延迟重绘按钮
     setTimeout(runEnhancements, 300);
     setTimeout(runEnhancements, 1000);
   })();
