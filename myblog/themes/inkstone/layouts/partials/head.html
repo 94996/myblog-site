@@ -116,7 +116,7 @@
 
 {{ partial "mathjax.html" . }}
 
-{{/* Logo 替换 + 主题背景 + GitHub 图标 */}}
+{{/* Logo 替换 + 主题背景 + GitHub 经典图标 */}}
 <link rel="preload" as="image" href="{{ "logo.png" | relURL }}">
 <style>
   :root {
@@ -205,6 +205,8 @@
 
   #inkstone-github-link svg {
     display: block !important;
+    fill: currentColor !important;
+    stroke: none !important;
   }
 
   /* 跟随系统：浅色 */
@@ -362,7 +364,7 @@
       return null;
     }
 
-    function makeGithubGSvg(refSvg) {
+    function makeGithubClassicSvg(refSvg) {
       var ns = "http://www.w3.org/2000/svg";
       var svg = document.createElementNS(ns, "svg");
       svg.setAttribute("viewBox", "0 0 24 24");
@@ -380,41 +382,16 @@
       }
 
       var g = document.createElementNS(ns, "g");
-      g.setAttribute("transform", "translate(12 12) scale(0.90) translate(-12 -12)");
+      // 实心图标视觉偏重，内缩到 0.84 并略微上移做光学居中
+      g.setAttribute("transform", "translate(12 11.9) scale(0.84) translate(-12 -12)");
 
-      // 外圈淡描边（还原浅色圆环底）
-      var circle = document.createElementNS(ns, "circle");
-      circle.setAttribute("cx", "12");
-      circle.setAttribute("cy", "12");
-      circle.setAttribute("r", "10.2");
-      circle.setAttribute("fill", "none");
-      circle.setAttribute("stroke", "currentColor");
-      circle.setAttribute("stroke-width", "1.4");
-      circle.setAttribute("opacity", "0.42");
-      circle.setAttribute("vector-effect", "non-scaling-stroke");
-      g.appendChild(circle);
-
-      // 中心小写 g 图标
       var path = document.createElementNS(ns, "path");
       path.setAttribute("fill", "currentColor");
-      path.setAttribute("fill-rule", "evenodd");
       path.setAttribute(
         "d",
-        "M 12 5.9 " +
-        "C 14.2 5.9 15.6 7.2 15.6 9.1 " +
-        "C 15.6 10.2 15.1 11.0 14.3 11.5 " +
-        "C 15.1 12.0 15.6 12.8 15.6 13.9 " +
-        "C 15.6 15.9 14.0 17.4 11.9 17.4 " +
-        "C 9.8 17.4 8.2 15.9 8.2 13.9 " +
-        "C 8.2 12.8 8.7 12.0 9.5 11.5 " +
-        "C 8.7 11.0 8.2 10.2 8.2 9.1 " +
-        "C 8.2 7.2 9.8 5.9 12 5.9 Z " +
-        "M 13.3 5.8 H 15.7 V 7.5 H 14.0 Z " +
-        "M 12 7.45 A 1.15 1.15 0 1 0 12 9.75 A 1.15 1.15 0 1 0 12 7.45 Z " +
-        "M 11.9 12.65 A 1.28 0.92 0 1 0 11.9 14.49 A 1.28 0.92 0 1 0 11.9 12.65 Z"
+        "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
       );
       g.appendChild(path);
-
       svg.appendChild(g);
       return svg;
     }
@@ -439,7 +416,7 @@
       if (baseOpacity === "1" && svgComputed.opacity !== "1") {
         baseOpacity = svgComputed.opacity;
       }
-      if (!baseOpacity || baseOpacity === "1") baseOpacity = "0.68";
+      if (!baseOpacity || baseOpacity === "1") baseOpacity = "0.72";
 
       var appendSlot = lastItem;
       while (appendSlot.parentElement && appendSlot.parentElement !== container) {
@@ -475,7 +452,7 @@
       while (link.firstChild) {
         link.removeChild(link.firstChild);
       }
-      link.appendChild(makeGithubGSvg(refSvg));
+      link.appendChild(makeGithubClassicSvg(refSvg));
 
       link.style.opacity = baseOpacity;
       link.style.color = computed.color;
