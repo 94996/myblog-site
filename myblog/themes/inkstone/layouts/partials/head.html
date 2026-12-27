@@ -198,28 +198,16 @@
     background-image: none !important;
   }
 
-  /* GitHub 图标继承工具栏结构，只做对齐与光学缩放 */
+  /* GitHub 图标只修正 SVG 内部渲染，不改外部盒子尺寸、内边距、外边距 */
   #inkstone-github-link {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    line-height: 1 !important;
-    box-sizing: border-box !important;
-    text-decoration: none !important;
-    color: inherit !important;
-    vertical-align: middle !important;
-    flex: none;
+    color: inherit;
+    text-decoration: none;
   }
 
   #inkstone-github-link svg {
-    display: block !important;
-    width: 1em !important;
-    height: 1em !important;
-    fill: currentColor !important;
-    transform: scale(0.92);
-    transform-origin: center;
+    display: block;
+    fill: currentColor;
+    stroke: none;
   }
 
   /* 跟随系统：浅色 */
@@ -313,100 +301,130 @@
       });
     }
 
-    function makeGithubSvg(referenceSvg) {
+    function isToolbarIcon(el) {
+      if (!el || !el.querySelector) return false;
+      if (el.closest("main") || el.closest("article") || el.closest(".prose") || el.closest(".post-content")) return false;
+      return !!el.querySelector("svg");
+    }
+
+    function getIconItems(container) {
+      var items = [];
+      if (!container) return items;
+      var nodes = container.querySelectorAll("a, button");
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes[i];
+        if (!isToolbarIcon(el)) continue;
+        // 只取最顶层的图标交互元素，避免嵌套重复
+        if (el.parentElement && el.parentElement.closest("a, button")) continue;
+        items.push(el);
+      }
+      return items;
+    }
+
+    function findToolbarContainer() {
+      var all = document.querySelectorAll("a, button");
+      var candidates = [];
+
+      for (var i = 0; i < all.length; i++) {
+        var el = all[i];
+        if (!isToolbarIcon(el)) continue;
+
+        var href = (el.getAttribute("href") || "").toLowerCase();
+        var aria = (el.getAttribute("aria-label") || "").toLowerCase();
+        var title = (el.getAttribute("title") || "").toLowerCase();
+        var cls = String(el.className || "").toLowerCase();
+        var text = href + " " + aria + " " + title + " " + cls;
+
+        if (
+          text.indexOf("rss") !== -1 ||
+          text.indexOf("feed") !== -1 ||
+          text.indexOf("index.xml") !== -1 ||
+          text.indexOf("theme") !== -1 ||
+          text.indexOf("dark") !== -1 ||
+          text.indexOf("light") !== -1 ||
+          text.indexOf("search") !== -1 ||
+          text.indexOf("accessibility") !== -1 ||
+          text.indexOf("a11y") !== -1 ||
+          text.indexOf("无障碍") !== -1 ||
+          text.indexOf("主题") !== -1 ||
+          text.indexOf("搜索") !== -1
+        ) {
+          candidates.push(el);
+        }
+      }
+
+      for (var c = 0; c < candidates.length; c++) {
+        var cur = candidates[c].parentElement;
+        for (var up = 0; up < 6 && cur; up++) {
+          var items = getIconItems(cur);
+          if (items.length >= 3) {
+            return { container: cur, items: items };
+          }
+          cur = cur.parentElement;
+        }
+      }
+      return null;
+    }
+
+    function makeGithubSvg(refSvg) {
       var ns = "http://www.w3.org/2000/svg";
       var svg = document.createElementNS(ns, "svg");
       svg.setAttribute("viewBox", "0 0 24 24");
       svg.setAttribute("aria-hidden", "true");
       svg.setAttribute("focusable", "false");
+      svg.setAttribute("shape-rendering", "geometricPrecision");
 
-      // 如果相邻图标有明确宽高，尽量沿用，保证完全同尺寸
-      if (referenceSvg) {
-        var w = referenceSvg.getAttribute("width");
-        var h = referenceSvg.getAttribute("height");
+      if (refSvg) {
+        var cls = refSvg.getAttribute("class");
+        var w = refSvg.getAttribute("width");
+        var h = refSvg.getAttribute("height");
+        var style = refSvg.getAttribute("style");
+        if (cls) svg.setAttribute("class", cls);
         if (w) svg.setAttribute("width", w);
         if (h) svg.setAttribute("height", h);
+        if (style) svg.setAttribute("style", style);
       }
+
+      var g = document.createElementNS(ns, "g");
+      // 外框尺寸和相邻图标一致，只缩小内部路径，避免实心图标显得偏大
+      g.setAttribute("transform", "translate(12 12) scale(0.84) translate(-12 -12)");
 
       var path = document.createElementNS(ns, "path");
       path.setAttribute(
         "d",
         "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
       );
-      svg.appendChild(path);
+      path.setAttribute("fill", "currentColor");
+      path.setAttribute("stroke", "none");
+
+      g.appendChild(path);
+      svg.appendChild(g);
       return svg;
-    }
-
-    function findBottomToolbarAnchor() {
-      var all = document.querySelectorAll("a, button");
-      var rssAnchor = null;
-      var otherAnchor = null;
-
-      for (var i = 0; i < all.length; i++) {
-        var el = all[i];
-        if (el.closest("main") || el.closest("article") || el.closest(".prose")) continue;
-        if (!el.parentElement) continue;
-
-        // 只考虑包含图标 svg 的按钮/链接
-        if (!el.querySelector("svg")) continue;
-
-        var href = (el.getAttribute("href") || "").toLowerCase();
-        var label = (
-          el.getAttribute("aria-label") ||
-          el.getAttribute("title") ||
-          el.className ||
-          ""
-        ).toLowerCase();
-
-        if (
-          href.indexOf("index.xml") !== -1 ||
-          href.indexOf("rss") !== -1 ||
-          label.indexOf("rss") !== -1 ||
-          label.indexOf("feed") !== -1
-        ) {
-          rssAnchor = el;
-          break;
-        }
-
-        if (
-          label.indexOf("theme") !== -1 ||
-          label.indexOf("主题") !== -1 ||
-          label.indexOf("search") !== -1 ||
-          label.indexOf("搜索") !== -1 ||
-          label.indexOf("accessibility") !== -1 ||
-          label.indexOf("无障碍") !== -1
-        ) {
-          if (el.parentElement.children.length >= 2) {
-            otherAnchor = el;
-          }
-        }
-      }
-
-      return rssAnchor || otherAnchor;
     }
 
     function injectGithubIcon() {
       if (document.getElementById("inkstone-github-link")) return;
 
-      var anchor = findBottomToolbarAnchor();
-      if (!anchor || !anchor.parentElement) return;
+      var found = findToolbarContainer();
+      if (!found || !found.container || !found.items.length) return;
 
-      var container = anchor.parentElement;
-      var refSvg = anchor.querySelector("svg");
+      var container = found.container;
+      var items = found.items;
+      var lastItem = items[items.length - 1];
+      var refSvg = lastItem.querySelector("svg");
 
-      // 优先克隆同类型标签，完全继承主题的 class、宽高、间距
-      var link;
-      if (anchor.tagName.toLowerCase() === "a") {
-        link = anchor.cloneNode(false);
-        link.removeAttribute("download");
-        link.removeAttribute("hreflang");
-        link.removeAttribute("media");
-        link.removeAttribute("ping");
-        link.removeAttribute("referrerpolicy");
-      } else {
-        link = document.createElement("a");
-        link.className = anchor.className || "";
+      // 兼容最后一项被 li 包裹的情况
+      var appendSlot = lastItem;
+      while (appendSlot.parentElement && appendSlot.parentElement !== container) {
+        appendSlot = appendSlot.parentElement;
       }
+
+      var link = document.createElement("a");
+      // 完整沿用最后一个工具栏图标的 class，尺寸、padding、间距、hover 全部一致
+      var cleanClass = String(lastItem.className || "")
+        .replace(/\b(theme-toggle|search-toggle|accessibility-toggle|a11y-toggle|rss-link)\b/g, "")
+        .trim();
+      if (cleanClass) link.className = cleanClass;
 
       link.id = "inkstone-github-link";
       link.href = githubUrl;
@@ -414,15 +432,13 @@
       link.rel = "noopener noreferrer";
       link.title = "GitHub 仓库";
       link.setAttribute("aria-label", "GitHub 仓库");
-
-      while (link.firstChild) {
-        link.removeChild(link.firstChild);
-      }
       link.appendChild(makeGithubSvg(refSvg));
 
-      // 放在 RSS 后一位；找不到 RSS 就放最后
-      if (anchor && anchor.parentNode === container) {
-        container.insertBefore(link, anchor.nextSibling);
+      // 放到工具栏最后一位
+      if (appendSlot !== lastItem && appendSlot.parentElement === container) {
+        var cloneSlot = appendSlot.cloneNode(false);
+        cloneSlot.appendChild(link);
+        container.appendChild(cloneSlot);
       } else {
         container.appendChild(link);
       }
