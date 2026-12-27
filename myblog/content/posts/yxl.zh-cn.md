@@ -4,7 +4,7 @@ date: 2026-12-26
 draft: false
 slug: "yxl"
 tags: ["读书笔记", "营销"]
-categories: ["阅读书单"]
+
 ---
 
 ## 一句话总结
