@@ -116,16 +116,14 @@
 
 {{ partial "mathjax.html" . }}
 
-{{/* Logo 替换 + 主题背景 + GitHub 经典图标 */}}
+{{/* Logo 替换 + 主题背景 + GitHub 经典图标 + 替换无障碍小人图标 */}}
 <link rel="preload" as="image" href="{{ "logo.png" | relURL }}">
 <style>
   :root {
-    /* 白天：雅白色 */
     --paper-bg-color: #f8f6f1;
     --paper-bg-image: none;
   }
 
-  /* Logo 尺寸沿用之前设定，白天默认黑色 */
   .inkstone-logo-img {
     height: 28px !important;
     max-height: 52px !important;
@@ -136,7 +134,6 @@
     filter: none !important;
   }
 
-  /* 夜晚模式：Logo 反白 */
   html[data-theme="dark"] .inkstone-logo-img,
   body[data-theme="dark"] .inkstone-logo-img,
   [data-theme="dark"] .inkstone-logo-img,
@@ -144,7 +141,6 @@
     filter: invert(1) !important;
   }
 
-  /* 白天模式：雅白纯色背景 */
   html[data-theme="light"],
   html[data-theme="light"] body,
   html[data-theme="light"] main,
@@ -153,7 +149,6 @@
     background-image: var(--paper-bg-image) !important;
   }
 
-  /* 夜晚模式：暖深炭黑纯色 */
   html[data-theme="dark"],
   html[data-theme="dark"] body,
   html[data-theme="dark"] main,
@@ -162,7 +157,6 @@
     background-image: none !important;
   }
 
-  /* 内部容器白天透明 */
   html[data-theme="light"] article,
   html[data-theme="light"] .container,
   html[data-theme="light"] .main,
@@ -183,7 +177,6 @@
     border-color: rgba(90, 80, 65, 0.14) !important;
   }
 
-  /* 夜晚内部容器透明 */
   html[data-theme="dark"] article,
   html[data-theme="dark"] .container,
   html[data-theme="dark"] .main,
@@ -209,7 +202,14 @@
     stroke: none !important;
   }
 
-  /* 跟随系统：浅色 */
+  .inkstone-a11y-svg {
+    display: block !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+  }
+
   @media (prefers-color-scheme: light) {
     html:not([data-theme="dark"]),
     html:not([data-theme="dark"]) body,
@@ -236,7 +236,6 @@
     }
   }
 
-  /* 跟随系统：深色 */
   @media (prefers-color-scheme: dark) {
     html:not([data-theme="light"]),
     html:not([data-theme="light"]) body,
@@ -382,7 +381,6 @@
       }
 
       var g = document.createElementNS(ns, "g");
-      // 实心图标视觉偏重，内缩到 0.84 并略微上移做光学居中
       g.setAttribute("transform", "translate(12 11.9) scale(0.84) translate(-12 -12)");
 
       var path = document.createElementNS(ns, "path");
@@ -394,6 +392,80 @@
       g.appendChild(path);
       svg.appendChild(g);
       return svg;
+    }
+
+    function makeModernA11ySvg(refSvg) {
+      var ns = "http://www.w3.org/2000/svg";
+      var svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("class", "inkstone-a11y-svg");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+
+      var w = refSvg ? refSvg.getAttribute("width") : "18";
+      var h = refSvg ? refSvg.getAttribute("height") : "18";
+      var sw = refSvg ? refSvg.getAttribute("stroke-width") : "1.8";
+      svg.setAttribute("width", w || "18");
+      svg.setAttribute("height", h || "18");
+      svg.setAttribute("stroke-width", sw || "1.8");
+
+      // 圆头
+      var head = document.createElementNS(ns, "circle");
+      head.setAttribute("cx", "12");
+      head.setAttribute("cy", "4.6");
+      head.setAttribute("r", "1.7");
+      svg.appendChild(head);
+
+      // 张开的双臂（弧线）
+      var arms = document.createElementNS(ns, "path");
+      arms.setAttribute(
+        "d",
+        "M5.5 8.2c2.1 1.2 4.3 1.8 6.5 1.8s4.4-.6 6.5-1.8"
+      );
+      svg.appendChild(arms);
+
+      // 身体与双腿
+      var body = document.createElementNS(ns, "path");
+      body.setAttribute("d", "M12 10v4.2");
+      svg.appendChild(body);
+
+      var legLeft = document.createElementNS(ns, "path");
+      legLeft.setAttribute("d", "M12 14.2l-2.6 5");
+      svg.appendChild(legLeft);
+
+      var legRight = document.createElementNS(ns, "path");
+      legRight.setAttribute("d", "M12 14.2l2.6 5");
+      svg.appendChild(legRight);
+
+      return svg;
+    }
+
+    function replaceA11yIcon() {
+      var all = document.querySelectorAll("button, a");
+      for (var i = 0; i < all.length; i++) {
+        var el = all[i];
+        if (!el.querySelector("svg")) continue;
+        if (el.closest("main") || el.closest("article") || el.closest(".prose")) continue;
+
+        var aria = (el.getAttribute("aria-label") || "").toLowerCase();
+        var title = (el.getAttribute("title") || "").toLowerCase();
+        var cls = String(el.className || "").toLowerCase();
+        var id = (el.id || "").toLowerCase();
+        var text = aria + " " + title + " " + cls + " " + id;
+
+        if (
+          text.indexOf("accessibility") !== -1 ||
+          text.indexOf("a11y") !== -1 ||
+          text.indexOf("无障碍") !== -1 ||
+          text.indexOf("font") !== -1
+        ) {
+          var oldSvg = el.querySelector("svg");
+          if (!oldSvg || oldSvg.classList.contains("inkstone-a11y-svg")) continue;
+
+          var newSvg = makeModernA11ySvg(oldSvg);
+          oldSvg.parentNode.replaceChild(newSvg, oldSvg);
+        }
+      }
     }
 
     function injectGithubIcon() {
@@ -487,9 +559,15 @@
       }
     }
 
+    function runEnhancements() {
+      replaceSiteTitle();
+      replaceA11yIcon();
+      injectGithubIcon();
+    }
+
     function startObservers() {
       if (!observer && document.documentElement) {
-        observer = new MutationObserver(replaceSiteTitle);
+        observer = new MutationObserver(runEnhancements);
         observer.observe(document.documentElement, {
           childList: true,
           subtree: true,
@@ -504,7 +582,7 @@
       }
 
       if (!githubObserver && document.documentElement) {
-        githubObserver = new MutationObserver(injectGithubIcon);
+        githubObserver = new MutationObserver(runEnhancements);
         githubObserver.observe(document.documentElement, {
           childList: true,
           subtree: true
@@ -518,15 +596,13 @@
       }
     }
 
-    replaceSiteTitle();
-    injectGithubIcon();
+    runEnhancements();
 
     if (document.documentElement) {
       startObservers();
     } else {
       document.addEventListener("DOMContentLoaded", function () {
-        replaceSiteTitle();
-        injectGithubIcon();
+        runEnhancements();
         startObservers();
       });
     }
