@@ -116,7 +116,7 @@
 
 {{ partial "mathjax.html" . }}
 
-{{/* Logo 替换 + 主题背景 + GitHub 经典图标 + 替换无障碍小人图标 */}}
+{{/* Logo 替换 + 主题背景 + GitHub 经典图标 + 替换小人图标 */}}
 <link rel="preload" as="image" href="{{ "logo.png" | relURL }}">
 <style>
   :root {
@@ -204,10 +204,7 @@
 
   svg[data-inkstone-a11y="1"] {
     display: block !important;
-    fill: none !important;
-    stroke: currentColor !important;
-    stroke-linecap: round !important;
-    stroke-linejoin: round !important;
+    color: inherit !important;
   }
 
   @media (prefers-color-scheme: light) {
@@ -396,58 +393,79 @@
       return "other";
     }
 
-    function makeModernPersonSvg(refSvg) {
+    function makeCheerPersonSvg(refSvg) {
       var ns = "http://www.w3.org/2000/svg";
       var svg = document.createElementNS(ns, "svg");
-      svg.setAttribute("viewBox", "0 0 24 24");
-      svg.setAttribute("fill", "none");
+      svg.setAttribute("viewBox", "20 25 80 100");
+      svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+      svg.setAttribute("fill", "currentColor");
       svg.setAttribute("stroke", "currentColor");
-      svg.setAttribute("stroke-linecap", "round");
-      svg.setAttribute("stroke-linejoin", "round");
-      svg.setAttribute("data-inkstone-a11y", "1");
       svg.setAttribute("aria-hidden", "true");
       svg.setAttribute("focusable", "false");
+      svg.setAttribute("data-inkstone-a11y", "1");
 
       var w = refSvg ? refSvg.getAttribute("width") : "18";
       var h = refSvg ? refSvg.getAttribute("height") : "18";
-      var sw = refSvg ? refSvg.getAttribute("stroke-width") : "1.9";
       svg.setAttribute("width", w || "18");
       svg.setAttribute("height", h || "18");
-      svg.setAttribute("stroke-width", sw || "1.9");
 
       if (refSvg && refSvg.getAttribute("class")) {
         svg.setAttribute("class", refSvg.getAttribute("class"));
       }
 
-      // 圆头
+      var g = document.createElementNS(ns, "g");
+      g.setAttribute("fill", "currentColor");
+      g.setAttribute("stroke", "currentColor");
+
       var head = document.createElementNS(ns, "circle");
-      head.setAttribute("cx", "12");
-      head.setAttribute("cy", "4.8");
-      head.setAttribute("r", "2.5");
-      svg.appendChild(head);
+      head.setAttribute("cx", "60");
+      head.setAttribute("cy", "42");
+      head.setAttribute("r", "11.5");
+      head.setAttribute("stroke", "none");
+      g.appendChild(head);
 
-      // 圆肩 + 内收腰 + 圆底柱身（单线闭合轮廓）
-      var body = document.createElementNS(ns, "path");
-      body.setAttribute(
-        "d",
-        "M7.2 9.6 H16.8 " +
-        "C17.8 9.6 18.5 10.3 18.5 11.3 " +
-        "V12.8 " +
-        "C18.5 13.8 17.8 14.5 16.8 14.7 " +
-        "C16 14.9 15.8 15.3 15.8 16.1 " +
-        "V18.2 " +
-        "C15.8 19.4 15 20.2 13.8 20.2 " +
-        "H10.2 " +
-        "C9 20.2 8.2 19.4 8.2 18.2 " +
-        "V16.1 " +
-        "C8.2 15.3 8 14.9 7.2 14.7 " +
-        "C6.2 14.5 5.5 13.8 5.5 12.8 " +
-        "V11.3 " +
-        "C5.5 10.3 6.2 9.6 7.2 9.6 Z"
-      );
-      body.setAttribute("vector-effect", "non-scaling-stroke");
-      svg.appendChild(body);
+      var armL = document.createElementNS(ns, "path");
+      armL.setAttribute("d", "M 49 64 L 30 44");
+      armL.setAttribute("stroke-width", "10.5");
+      armL.setAttribute("stroke-linecap", "round");
+      armL.setAttribute("fill", "none");
+      g.appendChild(armL);
 
+      var armR = document.createElementNS(ns, "path");
+      armR.setAttribute("d", "M 71 64 L 90 44");
+      armR.setAttribute("stroke-width", "10.5");
+      armR.setAttribute("stroke-linecap", "round");
+      armR.setAttribute("fill", "none");
+      g.appendChild(armR);
+
+      var torso = document.createElementNS(ns, "rect");
+      torso.setAttribute("x", "46");
+      torso.setAttribute("y", "58");
+      torso.setAttribute("width", "28");
+      torso.setAttribute("height", "34");
+      torso.setAttribute("rx", "4");
+      torso.setAttribute("stroke", "none");
+      g.appendChild(torso);
+
+      var legL = document.createElementNS(ns, "rect");
+      legL.setAttribute("x", "46");
+      legL.setAttribute("y", "84");
+      legL.setAttribute("width", "12");
+      legL.setAttribute("height", "34");
+      legL.setAttribute("rx", "5");
+      legL.setAttribute("stroke", "none");
+      g.appendChild(legL);
+
+      var legR = document.createElementNS(ns, "rect");
+      legR.setAttribute("x", "62");
+      legR.setAttribute("y", "84");
+      legR.setAttribute("width", "12");
+      legR.setAttribute("height", "34");
+      legR.setAttribute("rx", "5");
+      legR.setAttribute("stroke", "none");
+      g.appendChild(legR);
+
+      svg.appendChild(g);
       return svg;
     }
 
@@ -490,19 +508,9 @@
         for (var i = 0; i < found.items.length; i++) {
           var el = found.items[i];
           var type = classifyIcon(el);
-          if (type === "other") {
+          if (type === "a11y" || type === "other") {
             targets.push(el);
           }
-        }
-      }
-
-      if (!targets.length) {
-        var all = document.querySelectorAll("button, a, [role='button']");
-        for (var j = 0; j < all.length; j++) {
-          var el2 = all[j];
-          if (!el2.querySelector("svg")) continue;
-          if (el2.closest("main") || el2.closest("article") || el2.closest(".prose")) continue;
-          if (classifyIcon(el2) === "a11y") targets.push(el2);
         }
       }
 
@@ -512,7 +520,7 @@
         if (!oldSvg) return;
         if (oldSvg.getAttribute("data-inkstone-a11y") === "1") return;
 
-        var newSvg = makeModernPersonSvg(oldSvg);
+        var newSvg = makeCheerPersonSvg(oldSvg);
         oldSvg.parentNode.replaceChild(newSvg, oldSvg);
       });
     }
