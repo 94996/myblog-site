@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>2048</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261223">
+<link rel="shortcut icon" href="/favicon-32.png?v=20261223">
+<link rel="apple-touch-icon" sizes="180x180" href="/favicon-32.png?v=20261223">
+<style>
+  :root {
+    --board: min(92vw, 460px);
+    --gap: calc(var(--board) / 36);
+    --cell: calc((var(--board) - 5 * var(--gap)) / 4);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #faf8ef;
+    color: #776e65;
+    font-family: "Clear Sans", "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 16px;
+    user-select: none;
+  }
+
+  .app { width: var(--board); }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: calc(var(--gap) * 1.4);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: calc(var(--board) * 0.13);
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .scores { display: flex; gap: calc(var(--gap) * 0.7); }
+
+  .score-box {
+    background: #bbada0;
+    border-radius: 6px;
+    padding: 6px calc(var(--gap) * 1.2);
+    min-width: calc(var(--board) * 0.19);
+    text-align: center;
+    color: #eee4da;
+  }
+  .score-box span { display: block; font-size: 11px; letter-spacing: 1px; }
+  .score-box strong { font-size: calc(var(--board) * 0.055); color: #fff; }
+
+  .hint { font-size: 13px; color: #9c8f83; margin: 0 0 calc(var(--gap) * 1.2); }
+
+  .board {
+    position: relative;
+    width: var(--board);
+    height: var(--board);
+    background: #bbada0;
+    border-radius: 8px;
+    touch-action: none;
+  }
+
+  .grid, .tiles { position: absolute; inset: 0; }
+
+  .cell-bg {
+    position: absolute; top: 0; left: 0;
+    width: var(--cell); height: var(--cell);
+    border-radius: 6px;
+    background: rgba(238, 228, 218, .35);
+    transform: translate(
+      calc(var(--gap) + var(--x) * (var(--cell) + var(--gap))),
+      calc(var(--gap) + var(--y) * (var(--cell) + var(--gap)))
+    );
+  }
+
+  .tile {
+    position: absolute; top: 0; left: 0;
+    width: var(--cell); height: var(--cell);
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: calc(var(--cell) * .45);
+    background: #eee4da;
+    color: #776e65;
+    transition: transform .1s ease-in-out;
+    will-change: transform;
+    transform: translate(
+      calc(var(--gap) + var(--x) * (var(--cell) + var(--gap))),
+      calc(var(--gap) + var(--y) * (var(--cell) + var(--gap)))
+    );
+  }
+
+  .v4    { background: #ede0c8; }
+  .v8    { background: #f2b179; color: #f9f6f2; }
+  .v16   { background: #f59563; color: #f9f6f2; }
+  .v32   { background: #f67c5f; color: #f9f6f2; }
+  .v64   { background: #f65e3b; color: #f9f6f2; }
+  .v128  { background: #edcf72; color: #f9f6f2; font-size: calc(var(--cell) * .38); }
+  .v256  { background: #edcc61; color: #f9f6f2; font-size: calc(var(--cell) * .38); }
+  .v512  { background: #edc850; color: #f9f6f2; font-size: calc(var(--cell) * .38); }
+  .v1024 { background: #edc53f; color: #f9f6f2; font-size: calc(var(--cell) * .32); }
+  .v2048 { background: #edc22e; color: #f9f6f2; font-size: calc(var(--cell) * .32);
+           box-shadow: 0 0 24px rgba(243, 215, 116, .6); }
+  .vbig  { background: #3c3a32; color: #f9f6f2; font-size: calc(var(--cell) * .28); }
+
+  @keyframes appear { from { scale: .3; opacity: 0; } to { scale: 1; opacity: 1; } }
+  @keyframes merge  { 0%, 100% { scale: 1; } 50% { scale: 1.18; } }
+
+  .tile.appear { animation: appear .16s ease-out; }
+  .tile.merged { animation: merge .2s ease; }
+
+  .overlay {
+    position: absolute; inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--gap) * 1.6);
+    background: rgba(238, 228, 218, .73);
+    border-radius: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s;
+  }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+  .overlay h2 { margin: 0; font-size: calc(var(--board) * 0.095); }
+  .overlay button {
+    border: none;
+    border-radius: 6px;
+    padding: 12px 26px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #f9f6f2;
+    background: #8f7a66;
+    cursor: pointer;
+  }
+  .overlay button:active { background: #7f6a56; }
+
+  .back-link {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 13px;
+  }
+  .back-link a {
+    color: #9c8f83;
+    text-decoration: none;
+  }
+  .back-link a:hover {
+    text-decoration: underline;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <h1>2048</h1>
+    <div class="scores">
+      <div class="score-box"><span>得分</span><strong id="score">0</strong></div>
+      <div class="score-box"><span>最高</span><strong id="best">0</strong></div>
+    </div>
+  </header>
+
+  <p class="hint">方向键 / WASD 移动，手机可直接滑动</p>
+
+  <div class="board" id="board">
+    <div class="grid" id="grid"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="overlay" id="overlay">
+      <h2 id="overlayTitle">游戏结束</h2>
+      <button id="overlayBtn">再来一局</button>
+    </div>
+  </div>
+
+  <div class="back-link">
+    <a href="/nav/">← 返回导航</a>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SIZE = 4;
+
+  const boardEl      = document.getElementById('board');
+  const gridEl       = document.getElementById('grid');
+  const tilesEl      = document.getElementById('tiles');
+  const scoreEl      = document.getElementById('score');
+  const bestEl       = document.getElementById('best');
+  const overlay      = document.getElementById('overlay');
+  const overlayTitle = document.getElementById('overlayTitle');
+  const overlayBtn   = document.getElementById('overlayBtn');
+
+  let cells;
+  let allTiles;
+  let nextId;
+  let score, best;
+  let gameOver, won;
+
+  best = Number(localStorage.getItem('best2048')) || 0;
+
+  for (let r = 0; r < SIZE; r++) {
+    for (let c = 0; c < SIZE; c++) {
+      const d = document.createElement('div');
+      d.className = 'cell-bg';
+      d.style.setProperty('--x', c);
+      d.style.setProperty('--y', r);
+      gridEl.appendChild(d);
+    }
+  }
+
+  function init() {
+    tilesEl.innerHTML = '';
+    cells = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+    allTiles = [];
+    nextId = 1;
+    score = 0;
+    gameOver = false;
+    won = false;
+
+    overlay.classList.remove('show');
+    scoreEl.textContent = '0';
+    bestEl.textContent = best;
+
+    addRandom();
+    addRandom();
+  }
+
+  function createTile(value, r, c) {
+    const el = document.createElement('div');
+    tilesEl.appendChild(el);
+    const tile = { id: nextId++, value, row: r, col: c, el };
+    updateTile(tile);
+    el.classList.add('appear');
+    allTiles.push(tile);
+    return tile;
+  }
+
+  function updateTile(t) {
+    t.el.textContent = t.value;
+    t.el.className = 'tile v' + (t.value <= 2048 ? t.value : 'big');
+    t.el.style.setProperty('--x', t.col);
+    t.el.style.setProperty('--y', t.row);
+  }
+
+  function addRandom() {
+    const empty = [];
+    for (let r = 0; r < SIZE; r++)
+      for (let c = 0; c < SIZE; c++)
+        if (!cells[r][c]) empty.push([r, c]);
+
+    if (!empty.length) return;
+
+    const [r, c] = empty[(Math.random() * empty.length) | 0];
+    const tile = createTile(Math.random() < 0.9 ? 2 : 4, r, c);
+    cells[r][c] = tile;
+  }
+
+  function cleanupDead() {
+    if (!allTiles.some(t => t.dead)) return;
+    allTiles.forEach(t => { if (t.dead) t.el.remove(); });
+    allTiles = allTiles.filter(t => !t.dead);
+  }
+
+  function getLines(dir) {
+    const lines = [];
+    for (let i = 0; i < SIZE; i++) {
+      const line = [];
+      for (let j = 0; j < SIZE; j++) {
+        if (dir === 'left')       line.push([i, j]);
+        else if (dir === 'right') line.push([i, SIZE - 1 - j]);
+        else if (dir === 'up')    line.push([j, i]);
+        else                      line.push([SIZE - 1 - j, i]);
+      }
+      lines.push(line);
+    }
+    return lines;
+  }
+
+  function move(dir) {
+    if (gameOver) return;
+    cleanupDead();
+
+    const lines = getLines(dir);
+    let moved = false;
+    let gained = 0;
+
+    for (const line of lines) {
+      const items = [];
+      for (const [r, c] of line) {
+        if (cells[r][c]) items.push(cells[r][c]);
+      }
+      if (!items.length) continue;
+
+      const result = [];
+      const pairs = [];
+      for (let i = 0; i < items.length; i++) {
+        const cur = items[i];
+        const nxt = items[i + 1];
+        if (nxt && nxt.value === cur.value) {
+          cur.value *= 2;
+          gained += cur.value;
+          cur.merged = true;
+          nxt.dead = true;
+          pairs.push([nxt, cur]);
+          result.push(cur);
+          i++;
+        } else {
+          result.push(cur);
+        }
+      }
+
+      for (const [r, c] of line) cells[r][c] = null;
+
+      result.forEach((t, idx) => {
+        const [r, c] = line[idx];
+        if (t.row !== r || t.col !== c) moved = true;
+        t.row = r;
+        t.col = c;
+        cells[r][c] = t;
+      });
+
+      for (const [dead, anchor] of pairs) {
+        if (dead.row !== anchor.row || dead.col !== anchor.col) moved = true;
+        dead.row = anchor.row;
+        dead.col = anchor.col;
+      }
+    }
+
+    if (!moved) return;
+
+    allTiles.forEach(t => {
+      updateTile(t);
+      if (t.merged) {
+        t.el.classList.add('merged');
+        t.merged = false;
+      }
+    });
+
+    score += gained;
+    if (score > best) {
+      best = score;
+      localStorage.setItem('best2048', best);
+    }
+    scoreEl.textContent = score;
+    bestEl.textContent = best;
+
+    addRandom();
+
+    setTimeout(() => {
+      allTiles = allTiles.filter(t => {
+        if (t.dead) { t.el.remove(); return false; }
+        return true;
+      });
+    }, 130);
+
+    if (!won && allTiles.some(t => !t.dead && t.value >= 2048)) {
+      won = true;
+      showOverlay('🎉 你赢了！', '继续游戏', () => overlay.classList.remove('show'));
+      return;
+    }
+    if (!canMove()) {
+      gameOver = true;
+      showOverlay('游戏结束', '再来一局', init);
+    }
+  }
+
+  function canMove() {
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const t = cells[r][c];
+        if (!t) return true;
+        if (r + 1 < SIZE) {
+          const d = cells[r + 1][c];
+          if (d && d.value === t.value) return true;
+        }
+        if (c + 1 < SIZE) {
+          const rt = cells[r][c + 1];
+          if (rt && rt.value === t.value) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function showOverlay(title, btnText, handler) {
+    overlayTitle.textContent = title;
+    overlayBtn.textContent = btnText;
+    overlayBtn.onclick = handler;
+    overlay.classList.add('show');
+  }
+
+  const KEYMAP = {
+    ArrowLeft: 'left',  ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
+    a: 'left', d: 'right', w: 'up', s: 'down',
+    A: 'left', D: 'right', W: 'up', S: 'down'
+  };
+
+  document.addEventListener('keydown', e => {
+    const dir = KEYMAP[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    move(dir);
+  });
+
+  let startX = 0, startY = 0, tracking = false;
+
+  boardEl.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    tracking = true;
+  }, { passive: true });
+
+  boardEl.addEventListener('touchend', e => {
+    if (!tracking) return;
+    tracking = false;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - startX;
+    const dy = t.clientY - startY;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+
+    if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'right' : 'left');
+    else                             move(dy > 0 ? 'down'  : 'up');
+  }, { passive: true });
+
+  init();
+})();
+</script>
+</body>
+</html>
