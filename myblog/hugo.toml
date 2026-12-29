@@ -9,7 +9,7 @@ disableLanguages = ["en"]   # 暂时关闭英文功能
 
 
 defaultContentLanguageInSubdir = false
-title = "Yang’s Blog"
+title = "E=mc²"
 theme = "inkstone"
 enableEmoji = true
 enableRobotsTXT = true
