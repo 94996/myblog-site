@@ -35,14 +35,11 @@ hasCJKLanguage = true
         name = "Archive"
         url  = "/archive/"
         weight = 2
-      [[languages.en.menu.main]]
-        name = "About"
-        url  = "/about/"
-        weight = 3
+      
       [[languages.en.menu.main]]
         name = "Shortcodes"
         url  = "/shortcodes-demo/"
-        weight = 4
+        weight = 3
 
   [languages.zh-cn]
     weight = 2
@@ -52,6 +49,10 @@ hasCJKLanguage = true
       tagline = " "
       ogLocale = "zh_CN"
     [languages.zh-cn.menu]
+     [[languages.zh-cn.menu.main]]
+        name = "首页"
+        url  = "/"
+        weight = 0
       [[languages.zh-cn.menu.main]]
         name = "文章"
         url  = "/posts/"
