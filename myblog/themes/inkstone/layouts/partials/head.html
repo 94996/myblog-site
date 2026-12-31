@@ -116,6 +116,188 @@
 
 {{ partial "mathjax.html" . }}
 
+{{/* 文章密码门 */}}
+{{- with .Params.password }}
+<style>
+  html.ink-locked main,
+  html.ink-locked article,
+  html.ink-locked .prose {
+    visibility: hidden !important;
+  }
+
+  .ink-lock-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(20, 17, 14, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .ink-lock-box {
+    width: min(92vw, 360px);
+    padding: 24px 20px;
+    border-radius: 16px;
+    background: #f8f6f1;
+    color: #24211d;
+    border: 1px solid #cfc6b8;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Microsoft YaHei", sans-serif;
+  }
+
+  html[data-theme="dark"] .ink-lock-box {
+    background: #26221e;
+    color: #e6dfd5;
+    border-color: #4c443b;
+  }
+
+  .ink-lock-title {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .ink-lock-desc {
+    margin: 0 0 16px;
+    font-size: 13px;
+    line-height: 1.6;
+    opacity: 0.72;
+  }
+
+  .ink-lock-input {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid #bdb4a6;
+    background: transparent;
+    color: inherit;
+    font-size: 15px;
+    outline: none;
+    margin-bottom: 12px;
+  }
+
+  .ink-lock-input:focus {
+    border-color: #9f4335;
+  }
+
+  .ink-lock-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .ink-lock-btn {
+    flex: 1;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid #bdb4a6;
+    background: transparent;
+    color: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .ink-lock-btn.primary {
+    background: #9f4335;
+    border-color: #9f4335;
+    color: #fff;
+  }
+
+  .ink-lock-error {
+    min-height: 18px;
+    margin: 10px 0 0;
+    font-size: 12px;
+    color: #c0392b;
+  }
+</style>
+
+<script>
+(function () {
+  var password = {{ . | jsonify | safeJS }};
+  var storageKey = "inkstone-unlock:" + location.pathname;
+
+  document.documentElement.classList.add("ink-locked");
+
+  function unlock() {
+    document.documentElement.classList.remove("ink-locked");
+    var overlay = document.getElementById("ink-lock-overlay");
+    if (overlay) overlay.remove();
+  }
+
+  function showLock() {
+    if (document.getElementById("ink-lock-overlay")) return;
+
+    var overlay = document.createElement("div");
+    overlay.id = "ink-lock-overlay";
+    overlay.className = "ink-lock-overlay";
+    overlay.innerHTML =
+      '<div class="ink-lock-box">' +
+        '<h2 class="ink-lock-title">这篇文章已加密</h2>' +
+        '<p class="ink-lock-desc">请输入访问密码后查看正文。</p>' +
+        '<input class="ink-lock-input" id="ink-lock-input" type="password" placeholder="输入密码" autocomplete="off" />' +
+        '<div class="ink-lock-actions">' +
+          '<button class="ink-lock-btn" type="button" id="ink-lock-cancel">返回首页</button>' +
+          '<button class="ink-lock-btn primary" type="button" id="ink-lock-submit">确认</button>' +
+        '</div>' +
+        '<p class="ink-lock-error" id="ink-lock-error"></p>' +
+      '</div>';
+
+    document.body.appendChild(overlay);
+
+    var input = document.getElementById("ink-lock-input");
+    var submit = document.getElementById("ink-lock-submit");
+    var cancel = document.getElementById("ink-lock-cancel");
+    var error = document.getElementById("ink-lock-error");
+
+    function check() {
+      var val = input.value.trim();
+      if (val === String(password)) {
+        try { sessionStorage.setItem(storageKey, "1"); } catch (e) {}
+        unlock();
+      } else {
+        error.textContent = "密码不正确，请重试";
+        input.select();
+      }
+    }
+
+    submit.addEventListener("click", check);
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") check();
+    });
+
+    cancel.addEventListener("click", function () {
+      location.href = "/";
+    });
+
+    setTimeout(function () { input.focus(); }, 50);
+  }
+
+  function init() {
+    var saved = "";
+    try { saved = sessionStorage.getItem(storageKey) || ""; } catch (e) {}
+
+    if (saved === "1") {
+      unlock();
+    } else {
+      showLock();
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+{{- end }}
+
 <link rel="preload" as="image" href="{{ "logo.png" | relURL }}">
 <style>
   :root {
@@ -280,6 +462,30 @@
       return !!(el && (el.id === "inkstone-github-link" || el.id === "inkstone-reward-link"));
     }
 
+    function metaOf(el) {
+      if (!el) return "";
+      return (
+        (el.getAttribute("aria-label") || "") + " " +
+        (el.getAttribute("title") || "") + " " +
+        String(el.className || "") + " " +
+        (el.id || "")
+      ).toLowerCase();
+    }
+
+    function isLittleGuy(el) {
+      var m = metaOf(el);
+      return (
+        m.indexOf("little") !== -1 ||
+        m.indexOf("little-guy") !== -1 ||
+        m.indexOf("littleguy") !== -1 ||
+        m.indexOf("小墨") !== -1 ||
+        m.indexOf("角色") !== -1 ||
+        m.indexOf("mascot") !== -1 ||
+        m.indexOf("character") !== -1 ||
+        m.indexOf("role") !== -1
+      );
+    }
+
     function replaceSiteTitle() {
       var els = document.querySelectorAll("a, h1, h2, span, div, p");
       els.forEach(function (el) {
@@ -354,7 +560,9 @@
           text.indexOf("a11y") !== -1 ||
           text.indexOf("无障碍") !== -1 ||
           text.indexOf("主题") !== -1 ||
-          text.indexOf("搜索") !== -1
+          text.indexOf("搜索") !== -1 ||
+          text.indexOf("little") !== -1 ||
+          text.indexOf("小墨") !== -1
         ) {
           candidates.push(el);
         }
@@ -377,6 +585,7 @@
       if (!el) return "other";
       if (el.id === "inkstone-github-link") return "github";
       if (el.id === "inkstone-reward-link") return "reward";
+      if (isLittleGuy(el)) return "littleguy";
 
       var href = (el.getAttribute("href") || "").toLowerCase();
       var aria = (el.getAttribute("aria-label") || "").toLowerCase();
@@ -579,12 +788,17 @@
 
       items.forEach(function (el) {
         var type = classifyIcon(el);
+        if (type === "littleguy") {
+          // 隐藏小墨/角色开关，只保留一个欢呼小人
+          el.style.display = "none";
+          return;
+        }
         if (type === "a11y") strictTargets.push(el);
         else if (type === "font") fontTargets.push(el);
         else if (type === "other") otherTargets.push(el);
       });
 
-      // 只替换一个图标：优先严格无障碍图标，其次字体图标，最后才兜底一个 other
+      // 只选择一个目标替换：优先无障碍，其次字体，最后才用最后一个 other
       var target = null;
       if (strictTargets.length) {
         target = strictTargets[strictTargets.length - 1];
@@ -595,24 +809,15 @@
       }
 
       if (!target) return;
+      if (isLittleGuy(target)) return;
 
-      // 防止把 little-guy / 小墨开关误当成无障碍图标
-      var meta = (
-        (target.getAttribute("aria-label") || "") +
-        " " +
-        (target.getAttribute("title") || "") +
-        " " +
-        (target.className || "") +
-        " " +
-        (target.id || "")
-      ).toLowerCase();
-
-      if (meta.indexOf("little") !== -1 || meta.indexOf("小墨") !== -1 || meta.indexOf("角色") !== -1) {
-        if (fontTargets.length) {
-          target = fontTargets[fontTargets.length - 1];
-        } else {
-          return;
-        }
+      // 如果有多个 other，除 target 外其余很可能是小墨开关，隐藏掉
+      if (otherTargets.length > 1) {
+        otherTargets.forEach(function (el) {
+          if (el !== target) {
+            el.style.display = "none";
+          }
+        });
       }
 
       var oldSvg = target.querySelector("svg");
@@ -683,6 +888,13 @@
       });
     }
 
+    function getVisibleLastItem(items) {
+      var visible = items.filter(function (el) {
+        return !isInjectedIcon(el) && el.style.display !== "none";
+      });
+      return visible.length ? visible[visible.length - 1] : items[items.length - 1];
+    }
+
     function injectGithubIcon() {
       if (document.getElementById("inkstone-github-link")) return;
 
@@ -692,7 +904,7 @@
       var container = found.container;
       var items = found.items;
       var firstItem = items[0];
-      var lastItem = items[items.length - 1];
+      var lastItem = getVisibleLastItem(items);
       var refSvg = lastItem.querySelector("svg");
 
       var computed = window.getComputedStyle(firstItem);
@@ -748,7 +960,7 @@
       var container = found.container;
       var items = found.items;
       var firstItem = items[0];
-      var lastItem = items[items.length - 1];
+      var lastItem = getVisibleLastItem(items);
       var refSvg = lastItem.querySelector("svg");
 
       var computed = window.getComputedStyle(firstItem);
