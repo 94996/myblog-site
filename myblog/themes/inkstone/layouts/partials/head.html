@@ -90,208 +90,6 @@
   window.__SITE_WORD_COUNT__ = {{ $wc }};
 </script>
 
-
-
-
-
-
-
-{{- with .Params.password }}
-<style>
-  html.ink-locked main,
-  html.ink-locked article,
-  html.ink-locked .prose {
-    visibility: hidden !important;
-  }
-
-  .ink-lock-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background: rgba(20, 17, 14, 0.78);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-
-  .ink-lock-box {
-    width: min(92vw, 360px);
-    padding: 24px 20px;
-    border-radius: 16px;
-    background: #f8f6f1;
-    color: #24211d;
-    border: 1px solid #cfc6b8;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
-      "Microsoft YaHei", sans-serif;
-  }
-
-  html[data-theme="dark"] .ink-lock-box {
-    background: #26221e;
-    color: #e6dfd5;
-    border-color: #4c443b;
-  }
-
-  .ink-lock-title {
-    margin: 0 0 8px;
-    font-size: 18px;
-    font-weight: 700;
-  }
-
-  .ink-lock-desc {
-    margin: 0 0 16px;
-    font-size: 13px;
-    line-height: 1.6;
-    opacity: 0.72;
-  }
-
-  .ink-lock-input {
-    width: 100%;
-    height: 42px;
-    padding: 0 12px;
-    border-radius: 10px;
-    border: 1px solid #bdb4a6;
-    background: transparent;
-    color: inherit;
-    font-size: 15px;
-    outline: none;
-    margin-bottom: 12px;
-  }
-
-  .ink-lock-input:focus {
-    border-color: #9f4335;
-  }
-
-  .ink-lock-actions {
-    display: flex;
-    gap: 10px;
-  }
-
-  .ink-lock-btn {
-    flex: 1;
-    height: 40px;
-    border-radius: 10px;
-    border: 1px solid #bdb4a6;
-    background: transparent;
-    color: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .ink-lock-btn.primary {
-    background: #9f4335;
-    border-color: #9f4335;
-    color: #fff;
-  }
-
-  .ink-lock-error {
-    min-height: 18px;
-    margin: 10px 0 0;
-    font-size: 12px;
-    color: #c0392b;
-  }
-</style>
-
-<script>
-(function () {
-  var password = {{ . | jsonify | safeJS }};
-  var storageKey = "inkstone-unlock:" + location.pathname;
-
-  document.documentElement.classList.add("ink-locked");
-
-  function unlock() {
-    document.documentElement.classList.remove("ink-locked");
-    var overlay = document.getElementById("ink-lock-overlay");
-    if (overlay) overlay.remove();
-  }
-
-  function showLock() {
-    if (document.getElementById("ink-lock-overlay")) return;
-
-    var overlay = document.createElement("div");
-    overlay.id = "ink-lock-overlay";
-    overlay.className = "ink-lock-overlay";
-    overlay.innerHTML =
-      '<div class="ink-lock-box">' +
-        '<h2 class="ink-lock-title">这篇文章已加密</h2>' +
-        '<p class="ink-lock-desc">请输入访问密码后查看正文。</p>' +
-        '<input class="ink-lock-input" id="ink-lock-input" type="password" placeholder="输入密码" autocomplete="off" />' +
-        '<div class="ink-lock-actions">' +
-          '<button class="ink-lock-btn" type="button" id="ink-lock-cancel">返回首页</button>' +
-          '<button class="ink-lock-btn primary" type="button" id="ink-lock-submit">确认</button>' +
-        '</div>' +
-        '<p class="ink-lock-error" id="ink-lock-error"></p>' +
-      '</div>';
-
-    document.body.appendChild(overlay);
-
-    var input = document.getElementById("ink-lock-input");
-    var submit = document.getElementById("ink-lock-submit");
-    var cancel = document.getElementById("ink-lock-cancel");
-    var error = document.getElementById("ink-lock-error");
-
-    function check() {
-      var val = input.value.trim();
-      if (val === String(password)) {
-        try { sessionStorage.setItem(storageKey, "1"); } catch (e) {}
-        unlock();
-      } else {
-        error.textContent = "密码不正确，请重试";
-        input.select();
-      }
-    }
-
-    submit.addEventListener("click", check);
-    input.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") check();
-    });
-
-    cancel.addEventListener("click", function () {
-      location.href = "/";
-    });
-
-    setTimeout(function () { input.focus(); }, 50);
-  }
-
-  function init() {
-    var saved = "";
-    try { saved = sessionStorage.getItem(storageKey) || ""; } catch (e) {}
-
-    if (saved === "1") {
-      unlock();
-    } else {
-      showLock();
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
-})();
-</script>
-{{- end }}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 {{- $fontPreloads := slice
   (dict "href" "fonts/noto-serif-sc-400-latin.woff2" "weight" "400")
   (dict "href" "fonts/noto-serif-sc-400-cjk-common.woff2" "weight" "400")
@@ -318,7 +116,7 @@
 
 {{ partial "mathjax.html" . }}
 
-{{/* Logo 替换 + 主题背景 + GitHub 经典图标 + 替换小人图标 */}}
+{{/* Logo 替换 + 主题背景 + GitHub / 打赏咖啡图标 + 替换小人图标 */}}
 <link rel="preload" as="image" href="{{ "logo.png" | relURL }}">
 <style>
   :root {
@@ -393,7 +191,8 @@
     background-image: none !important;
   }
 
-  #inkstone-github-link {
+  #inkstone-github-link,
+  #inkstone-reward-link {
     color: inherit !important;
     text-decoration: none !important;
   }
@@ -402,6 +201,14 @@
     display: block !important;
     fill: currentColor !important;
     stroke: none !important;
+  }
+
+  #inkstone-reward-link svg {
+    display: block !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
   }
 
   svg[data-inkstone-a11y="1"] {
@@ -466,7 +273,12 @@
     var siteTitle = {{ .Site.Title | jsonify | safeJS }};
     var logoUrl = {{ "logo.png" | relURL | jsonify | safeJS }};
     var githubUrl = "https://github.com/94996/myblog-site";
+    var rewardUrl = "/reward/";
     var observer;
+
+    function isInjectedIcon(el) {
+      return !!(el && (el.id === "inkstone-github-link" || el.id === "inkstone-reward-link"));
+    }
 
     function replaceSiteTitle() {
       var els = document.querySelectorAll("a, h1, h2, span, div, p");
@@ -564,6 +376,7 @@
     function classifyIcon(el) {
       if (!el) return "other";
       if (el.id === "inkstone-github-link") return "github";
+      if (el.id === "inkstone-reward-link") return "reward";
 
       var href = (el.getAttribute("href") || "").toLowerCase();
       var aria = (el.getAttribute("aria-label") || "").toLowerCase();
@@ -702,6 +515,55 @@
       return svg;
     }
 
+    function makeCoffeeSvg(refSvg) {
+      var ns = "http://www.w3.org/2000/svg";
+      var svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+
+      var w = refSvg ? refSvg.getAttribute("width") : "18";
+      var h = refSvg ? refSvg.getAttribute("height") : "18";
+      var sw = refSvg ? refSvg.getAttribute("stroke-width") : "1.8";
+      svg.setAttribute("width", w || "18");
+      svg.setAttribute("height", h || "18");
+      svg.setAttribute("stroke-width", sw || "1.8");
+
+      if (refSvg && refSvg.getAttribute("class")) {
+        svg.setAttribute("class", refSvg.getAttribute("class"));
+      }
+
+      // 咖啡杯体
+      var cup = document.createElementNS(ns, "path");
+      cup.setAttribute("d", "M5 10h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4v-5z");
+      svg.appendChild(cup);
+
+      // 杯把
+      var handle = document.createElementNS(ns, "path");
+      handle.setAttribute("d", "M16 11h2a2.5 2.5 0 0 1 0 5h-2");
+      svg.appendChild(handle);
+
+      // 蒸汽
+      var steam1 = document.createElementNS(ns, "path");
+      steam1.setAttribute("d", "M9 6c0-1.2.8-1.8.8-3");
+      svg.appendChild(steam1);
+
+      var steam2 = document.createElementNS(ns, "path");
+      steam2.setAttribute("d", "M12.5 6.5c0-1.2.8-1.8.8-3");
+      svg.appendChild(steam2);
+
+      // 杯碟
+      var saucer = document.createElementNS(ns, "path");
+      saucer.setAttribute("d", "M4 21h14");
+      svg.appendChild(saucer);
+
+      return svg;
+    }
+
     function replaceA11yIcon() {
       var found = findToolbarContainer();
       var targets = [];
@@ -709,6 +571,7 @@
       if (found && found.items && found.items.length) {
         for (var i = 0; i < found.items.length; i++) {
           var el = found.items[i];
+          if (isInjectedIcon(el)) continue;
           var type = classifyIcon(el);
           if (type === "a11y" || type === "other") {
             targets.push(el);
@@ -717,7 +580,7 @@
       }
 
       targets.forEach(function (btn) {
-        if (btn.id === "inkstone-github-link") return;
+        if (isInjectedIcon(btn)) return;
         var oldSvg = btn.querySelector("svg");
         if (!oldSvg) return;
         if (oldSvg.getAttribute("data-inkstone-a11y") === "1") return;
@@ -725,6 +588,40 @@
         var newSvg = makeCheerPersonSvg(oldSvg);
         oldSvg.parentNode.replaceChild(newSvg, oldSvg);
       });
+    }
+
+    function cloneToolbarLink(lastItem, id, title, svgNode) {
+      var link = lastItem.cloneNode(false);
+      link.id = id;
+      link.removeAttribute("href");
+      link.removeAttribute("download");
+      link.removeAttribute("hreflang");
+      link.removeAttribute("media");
+      link.removeAttribute("ping");
+      link.removeAttribute("referrerpolicy");
+      link.removeAttribute("aria-controls");
+      link.removeAttribute("aria-expanded");
+      link.removeAttribute("aria-pressed");
+      link.removeAttribute("data-theme-toggle");
+      link.removeAttribute("onclick");
+
+      var cleanClass = String(lastItem.className || "")
+        .replace(/\b(theme-toggle|search-toggle|accessibility-toggle|a11y-toggle|rss-link|is-open|active)\b/g, "")
+        .trim();
+      if (cleanClass) {
+        link.className = cleanClass;
+      } else {
+        link.removeAttribute("class");
+      }
+
+      link.title = title;
+      link.setAttribute("aria-label", title);
+
+      while (link.firstChild) {
+        link.removeChild(link.firstChild);
+      }
+      link.appendChild(svgNode);
+      return link;
     }
 
     function injectGithubIcon() {
@@ -754,51 +651,64 @@
         appendSlot = appendSlot.parentElement;
       }
 
-      var link = lastItem.cloneNode(false);
-      link.id = "inkstone-github-link";
-      link.removeAttribute("href");
-      link.removeAttribute("download");
-      link.removeAttribute("hreflang");
-      link.removeAttribute("media");
-      link.removeAttribute("ping");
-      link.removeAttribute("referrerpolicy");
-      link.removeAttribute("aria-controls");
-      link.removeAttribute("aria-expanded");
-      link.removeAttribute("aria-pressed");
-      link.removeAttribute("data-theme-toggle");
-      link.removeAttribute("onclick");
-
-      var cleanClass = String(lastItem.className || "")
-        .replace(/\b(theme-toggle|search-toggle|accessibility-toggle|a11y-toggle|rss-link|is-open|active)\b/g, "")
-        .trim();
-      if (cleanClass) {
-        link.className = cleanClass;
-      } else {
-        link.removeAttribute("class");
-      }
-
-      link.title = "GitHub 仓库";
-      link.setAttribute("aria-label", "GitHub 仓库");
-
-      while (link.firstChild) {
-        link.removeChild(link.firstChild);
-      }
-      link.appendChild(makeGithubClassicSvg(refSvg));
-
+      var link = cloneToolbarLink(lastItem, "inkstone-github-link", "GitHub 仓库", makeGithubClassicSvg(refSvg));
       link.style.opacity = baseOpacity;
       link.style.color = computed.color;
 
-      if (link.tagName.toLowerCase() === "button") {
-        link.setAttribute("type", "button");
-        link.addEventListener("click", function (e) {
-          e.preventDefault();
-          window.open(githubUrl, "_blank", "noopener");
-        });
+      link.href = githubUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+
+      link.addEventListener("mouseenter", function () {
+        link.style.opacity = "1";
+      });
+      link.addEventListener("mouseleave", function () {
+        link.style.opacity = baseOpacity;
+      });
+
+      if (appendSlot !== lastItem && appendSlot.parentElement === container) {
+        var cloneSlot = appendSlot.cloneNode(false);
+        cloneSlot.appendChild(link);
+        container.appendChild(cloneSlot);
+      } else if (lastItem.parentElement) {
+        lastItem.parentElement.insertBefore(link, lastItem.nextSibling);
       } else {
-        link.href = githubUrl;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
+        container.appendChild(link);
       }
+    }
+
+    function injectRewardIcon() {
+      if (document.getElementById("inkstone-reward-link")) return;
+
+      var found = findToolbarContainer();
+      if (!found || !found.container || !found.items.length) return;
+
+      var container = found.container;
+      var items = found.items;
+      var firstItem = items[0];
+      var lastItem = items[items.length - 1];
+      var refSvg = lastItem.querySelector("svg");
+
+      var computed = window.getComputedStyle(firstItem);
+      var svgComputed = firstItem.querySelector("svg")
+        ? window.getComputedStyle(firstItem.querySelector("svg"))
+        : computed;
+      var baseOpacity = computed.opacity;
+      if (baseOpacity === "1" && svgComputed.opacity !== "1") {
+        baseOpacity = svgComputed.opacity;
+      }
+      if (!baseOpacity || baseOpacity === "1") baseOpacity = "0.72";
+
+      var appendSlot = lastItem;
+      while (appendSlot.parentElement && appendSlot.parentElement !== container) {
+        appendSlot = appendSlot.parentElement;
+      }
+
+      var link = cloneToolbarLink(lastItem, "inkstone-reward-link", "赞赏支持", makeCoffeeSvg(refSvg));
+      link.style.opacity = baseOpacity;
+      link.style.color = computed.color;
+
+      link.href = rewardUrl;
 
       link.addEventListener("mouseenter", function () {
         link.style.opacity = "1";
@@ -822,6 +732,7 @@
       try { replaceSiteTitle(); } catch (e) {}
       try { replaceA11yIcon(); } catch (e) {}
       try { injectGithubIcon(); } catch (e) {}
+      try { injectRewardIcon(); } catch (e) {}
     }
 
     function startObservers() {
