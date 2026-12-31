@@ -90,6 +90,208 @@
   window.__SITE_WORD_COUNT__ = {{ $wc }};
 </script>
 
+
+
+
+
+
+
+{{- with .Params.password }}
+<style>
+  html.ink-locked main,
+  html.ink-locked article,
+  html.ink-locked .prose {
+    visibility: hidden !important;
+  }
+
+  .ink-lock-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(20, 17, 14, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .ink-lock-box {
+    width: min(92vw, 360px);
+    padding: 24px 20px;
+    border-radius: 16px;
+    background: #f8f6f1;
+    color: #24211d;
+    border: 1px solid #cfc6b8;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Microsoft YaHei", sans-serif;
+  }
+
+  html[data-theme="dark"] .ink-lock-box {
+    background: #26221e;
+    color: #e6dfd5;
+    border-color: #4c443b;
+  }
+
+  .ink-lock-title {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .ink-lock-desc {
+    margin: 0 0 16px;
+    font-size: 13px;
+    line-height: 1.6;
+    opacity: 0.72;
+  }
+
+  .ink-lock-input {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid #bdb4a6;
+    background: transparent;
+    color: inherit;
+    font-size: 15px;
+    outline: none;
+    margin-bottom: 12px;
+  }
+
+  .ink-lock-input:focus {
+    border-color: #9f4335;
+  }
+
+  .ink-lock-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .ink-lock-btn {
+    flex: 1;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid #bdb4a6;
+    background: transparent;
+    color: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .ink-lock-btn.primary {
+    background: #9f4335;
+    border-color: #9f4335;
+    color: #fff;
+  }
+
+  .ink-lock-error {
+    min-height: 18px;
+    margin: 10px 0 0;
+    font-size: 12px;
+    color: #c0392b;
+  }
+</style>
+
+<script>
+(function () {
+  var password = {{ . | jsonify | safeJS }};
+  var storageKey = "inkstone-unlock:" + location.pathname;
+
+  document.documentElement.classList.add("ink-locked");
+
+  function unlock() {
+    document.documentElement.classList.remove("ink-locked");
+    var overlay = document.getElementById("ink-lock-overlay");
+    if (overlay) overlay.remove();
+  }
+
+  function showLock() {
+    if (document.getElementById("ink-lock-overlay")) return;
+
+    var overlay = document.createElement("div");
+    overlay.id = "ink-lock-overlay";
+    overlay.className = "ink-lock-overlay";
+    overlay.innerHTML =
+      '<div class="ink-lock-box">' +
+        '<h2 class="ink-lock-title">这篇文章已加密</h2>' +
+        '<p class="ink-lock-desc">请输入访问密码后查看正文。</p>' +
+        '<input class="ink-lock-input" id="ink-lock-input" type="password" placeholder="输入密码" autocomplete="off" />' +
+        '<div class="ink-lock-actions">' +
+          '<button class="ink-lock-btn" type="button" id="ink-lock-cancel">返回首页</button>' +
+          '<button class="ink-lock-btn primary" type="button" id="ink-lock-submit">确认</button>' +
+        '</div>' +
+        '<p class="ink-lock-error" id="ink-lock-error"></p>' +
+      '</div>';
+
+    document.body.appendChild(overlay);
+
+    var input = document.getElementById("ink-lock-input");
+    var submit = document.getElementById("ink-lock-submit");
+    var cancel = document.getElementById("ink-lock-cancel");
+    var error = document.getElementById("ink-lock-error");
+
+    function check() {
+      var val = input.value.trim();
+      if (val === String(password)) {
+        try { sessionStorage.setItem(storageKey, "1"); } catch (e) {}
+        unlock();
+      } else {
+        error.textContent = "密码不正确，请重试";
+        input.select();
+      }
+    }
+
+    submit.addEventListener("click", check);
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") check();
+    });
+
+    cancel.addEventListener("click", function () {
+      location.href = "/";
+    });
+
+    setTimeout(function () { input.focus(); }, 50);
+  }
+
+  function init() {
+    var saved = "";
+    try { saved = sessionStorage.getItem(storageKey) || ""; } catch (e) {}
+
+    if (saved === "1") {
+      unlock();
+    } else {
+      showLock();
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+{{- end }}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 {{- $fontPreloads := slice
   (dict "href" "fonts/noto-serif-sc-400-latin.woff2" "weight" "400")
   (dict "href" "fonts/noto-serif-sc-400-cjk-common.woff2" "weight" "400")
