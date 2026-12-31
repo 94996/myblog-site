@@ -24,27 +24,83 @@
     color: inherit;
   }
 
-  .tax-block {
-    margin: 0 0 22px;
-    padding: 14px 16px;
+  /* 分类和标签共用的折叠组 */
+  .tax-group {
+    margin: 0 0 10px;
+    padding: 0;
     border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
     border-radius: 8px;
     background: color-mix(in srgb, currentColor 3%, transparent);
+    overflow: hidden;
   }
 
-  .tax-block h3 {
+  .tax-group summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    margin: 0 0 10px;
-    font-size: 16px;
-    font-weight: 700;
+    gap: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    list-style: none;
+    user-select: none;
   }
 
-  .tax-block h3 a,
-  .tax-posts a,
-  .tag-group summary {
+  .tax-group summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .tax-group summary::before {
+    content: "▸";
+    flex: none;
+    width: 14px;
+    opacity: 0.6;
+    transition: transform 0.18s ease;
+  }
+
+  .tax-group[open] summary::before {
+    transform: rotate(90deg);
+  }
+
+  .tax-group summary .tax-name {
+    flex: 1;
+    min-width: 0;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tax-group summary .tax-count {
+    flex: none;
+    font-size: 12.5px;
+    font-weight: 400;
+    opacity: 0.62;
+    white-space: nowrap;
+  }
+
+  .tax-posts {
+    margin: 0;
+    padding: 4px 14px 12px 42px;
+    list-style: none;
+    border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  .tax-posts li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 8px 0;
+    font-size: 14.5px;
+  }
+
+  .tax-posts a {
     color: inherit;
     text-decoration: underline;
     text-decoration-thickness: 1px;
@@ -52,36 +108,25 @@
     text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
   }
 
-  .tax-block h3 a:hover,
   .tax-posts a:hover {
     text-decoration-color: currentColor;
-  }
-
-  .tax-count {
-    font-size: 12px;
-    font-weight: 400;
-    opacity: 0.6;
-    white-space: nowrap;
-  }
-
-  .tax-posts {
-    margin: 8px 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .tax-posts li {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 6px 0;
-    font-size: 14.5px;
   }
 
   .tax-posts time {
     flex-shrink: 0;
     font-size: 12.5px;
     opacity: 0.55;
+  }
+
+  .tax-all {
+    display: inline-block;
+    margin-top: 4px;
+    padding-left: 42px;
+    font-size: 12.5px;
+    color: inherit;
+    opacity: 0.65;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .tag-cloud {
@@ -115,40 +160,6 @@
     opacity: 0.6;
   }
 
-  .tag-group {
-    margin: 0 0 8px;
-    padding: 10px 14px;
-    border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
-    border-radius: 8px;
-    background: color-mix(in srgb, currentColor 2%, transparent);
-  }
-
-  .tag-group summary {
-    cursor: pointer;
-    font-size: 15px;
-    font-weight: 600;
-    list-style: none;
-  }
-
-  .tag-group summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .tag-group summary::before {
-    content: "▸ ";
-    opacity: 0.55;
-  }
-
-  .tag-group[open] summary::before {
-    content: "▾ ";
-  }
-
-  .tag-group summary span {
-    font-size: 12.5px;
-    font-weight: 400;
-    opacity: 0.6;
-  }
-
   .tax-empty {
     padding: 20px 0;
     opacity: 0.65;
@@ -156,9 +167,17 @@
   }
 
   @media (max-width: 640px) {
+    .tax-posts {
+      padding-left: 32px;
+    }
+
     .tax-posts li {
       flex-direction: column;
       gap: 2px;
+    }
+
+    .tax-all {
+      padding-left: 32px;
     }
   }
 </style>
@@ -175,13 +194,11 @@
     {{- if $cats -}}
       {{- range $name, $taxonomy := $cats -}}
         {{- $termPage := $.Site.GetPage (printf "/categories/%s" $name) -}}
-        <div class="tax-block">
-          <h3>
-            <a href="{{ with $termPage }}{{ .RelPermalink }}{{ else }}{{ printf "/categories/%s/" $name | relURL }}{{ end }}">
-              {{ $name }}
-            </a>
+        <details class="tax-group">
+          <summary>
+            <span class="tax-name">{{ $name }}</span>
             <span class="tax-count">{{ $taxonomy.Count }} 篇</span>
-          </h3>
+          </summary>
           <ul class="tax-posts">
             {{- range $taxonomy.Pages -}}
               <li>
@@ -190,7 +207,10 @@
               </li>
             {{- end -}}
           </ul>
-        </div>
+          {{- with $termPage -}}
+            <a class="tax-all" href="{{ .RelPermalink }}">查看该分类全部 →</a>
+          {{- end -}}
+        </details>
       {{- end -}}
     {{- else -}}
       <p class="tax-empty">暂无分类。给文章 Front Matter 加上 <code>categories: ["分类名"]</code> 后会自动出现。</p>
@@ -209,21 +229,22 @@
         {{- end -}}
       </div>
 
-      <div class="tag-details">
-        {{- range $name, $taxonomy := $tags -}}
-          <details class="tag-group">
-            <summary>#{{ $name }} <span>({{ $taxonomy.Count }} 篇)</span></summary>
-            <ul class="tax-posts">
-              {{- range $taxonomy.Pages -}}
-                <li>
-                  <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-                  <time>{{ .Date.Format "2006-01-02" }}</time>
-                </li>
-              {{- end -}}
-            </ul>
-          </details>
-        {{- end -}}
-      </div>
+      {{- range $name, $taxonomy := $tags -}}
+        <details class="tax-group">
+          <summary>
+            <span class="tax-name">#{{ $name }}</span>
+            <span class="tax-count">{{ $taxonomy.Count }} 篇</span>
+          </summary>
+          <ul class="tax-posts">
+            {{- range $taxonomy.Pages -}}
+              <li>
+                <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+                <time>{{ .Date.Format "2006-01-02" }}</time>
+              </li>
+            {{- end -}}
+          </ul>
+        </details>
+      {{- end -}}
     {{- else -}}
       <p class="tax-empty">暂无标签。给文章 Front Matter 加上 <code>tags: ["标签名"]</code> 后会自动出现。</p>
     {{- end -}}
