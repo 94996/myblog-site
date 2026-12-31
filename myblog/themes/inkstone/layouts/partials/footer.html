@@ -7,10 +7,6 @@
     <div class="apple-footer-copy">
       Copyright © {{ $yearText }} <a href="{{ "/" | relURL }}">Yang.Qiankun</a> 保留所有权利。
     </div>
-
-    <nav class="apple-footer-links" aria-label="页脚导航">
-      <a href="https://github.com/BerBai/inkstone" target="_blank" rel="noopener noreferrer">主题源自Inkstone</a>
-    </nav>
   </div>
 </footer>
 
@@ -29,7 +25,7 @@
     max-width: 980px;
     margin: 0 auto;
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
     flex-wrap: wrap;
     gap: 8px 16px;
@@ -42,16 +38,6 @@
 
   .apple-footer a:hover {
     text-decoration: underline;
-  }
-
-  .apple-footer-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-
-  .apple-footer-links a {
-    padding: 0;
   }
 
   html[data-theme="dark"] .apple-footer {
