@@ -43,7 +43,7 @@
   {{- end -}}
 {{- end }}
 
-{{/* 统计文章数和字数（供 /topics/ 页面读取） */}}
+{{/* 统计文章数和字数 */}}
 {{- $pc := 0 -}}
 {{- $wc := 0 -}}
 {{- $posts := where .Site.RegularPages "Section" "posts" -}}
@@ -116,7 +116,6 @@
 
 {{ partial "mathjax.html" . }}
 
-{{/* Logo 替换 + 主题背景 + GitHub / 打赏咖啡图标 + 替换小人图标 */}}
 <link rel="preload" as="image" href="{{ "logo.png" | relURL }}">
 <style>
   :root {
@@ -195,6 +194,7 @@
   #inkstone-reward-link {
     color: inherit !important;
     text-decoration: none !important;
+    cursor: pointer !important;
   }
 
   #inkstone-github-link svg {
@@ -537,17 +537,14 @@
         svg.setAttribute("class", refSvg.getAttribute("class"));
       }
 
-      // 咖啡杯体
       var cup = document.createElementNS(ns, "path");
       cup.setAttribute("d", "M5 10h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4v-5z");
       svg.appendChild(cup);
 
-      // 杯把
       var handle = document.createElementNS(ns, "path");
       handle.setAttribute("d", "M16 11h2a2.5 2.5 0 0 1 0 5h-2");
       svg.appendChild(handle);
 
-      // 蒸汽
       var steam1 = document.createElementNS(ns, "path");
       steam1.setAttribute("d", "M9 6c0-1.2.8-1.8.8-3");
       svg.appendChild(steam1);
@@ -556,7 +553,6 @@
       steam2.setAttribute("d", "M12.5 6.5c0-1.2.8-1.8.8-3");
       svg.appendChild(steam2);
 
-      // 杯碟
       var saucer = document.createElementNS(ns, "path");
       saucer.setAttribute("d", "M4 21h14");
       svg.appendChild(saucer);
@@ -604,6 +600,8 @@
       link.removeAttribute("aria-pressed");
       link.removeAttribute("data-theme-toggle");
       link.removeAttribute("onclick");
+      link.removeAttribute("target");
+      link.removeAttribute("rel");
 
       var cleanClass = String(lastItem.className || "")
         .replace(/\b(theme-toggle|search-toggle|accessibility-toggle|a11y-toggle|rss-link|is-open|active)\b/g, "")
@@ -622,6 +620,31 @@
       }
       link.appendChild(svgNode);
       return link;
+    }
+
+    function bindNavigation(link, url, external) {
+      var tag = link.tagName.toLowerCase();
+
+      if (tag === "a") {
+        link.href = url;
+        if (external) {
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        }
+        return;
+      }
+
+      // 如果克隆到的是 button，显式绑定点击跳转
+      link.setAttribute("type", "button");
+      link.setAttribute("role", "link");
+      link.addEventListener("click", function (e) {
+        e.preventDefault();
+        if (external) {
+          window.open(url, "_blank", "noopener");
+        } else {
+          window.location.href = url;
+        }
+      });
     }
 
     function injectGithubIcon() {
@@ -651,13 +674,16 @@
         appendSlot = appendSlot.parentElement;
       }
 
-      var link = cloneToolbarLink(lastItem, "inkstone-github-link", "GitHub 仓库", makeGithubClassicSvg(refSvg));
+      var link = cloneToolbarLink(
+        lastItem,
+        "inkstone-github-link",
+        "GitHub 仓库",
+        makeGithubClassicSvg(refSvg)
+      );
+      bindNavigation(link, githubUrl, true);
+
       link.style.opacity = baseOpacity;
       link.style.color = computed.color;
-
-      link.href = githubUrl;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
 
       link.addEventListener("mouseenter", function () {
         link.style.opacity = "1";
@@ -704,11 +730,16 @@
         appendSlot = appendSlot.parentElement;
       }
 
-      var link = cloneToolbarLink(lastItem, "inkstone-reward-link", "赞赏支持", makeCoffeeSvg(refSvg));
+      var link = cloneToolbarLink(
+        lastItem,
+        "inkstone-reward-link",
+        "赞赏支持",
+        makeCoffeeSvg(refSvg)
+      );
+      bindNavigation(link, rewardUrl, false);
+
       link.style.opacity = baseOpacity;
       link.style.color = computed.color;
-
-      link.href = rewardUrl;
 
       link.addEventListener("mouseenter", function () {
         link.style.opacity = "1";
