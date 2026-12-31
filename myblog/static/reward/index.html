@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>赞赏支持 · Yang.Qiankun</title>
+
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261231">
+  <link rel="shortcut icon" href="/favicon-32.png?v=20261231">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon-32.png?v=20261231">
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8f6f1;
+      --surface: #ffffff;
+      --text: #24211d;
+      --text-strong: #141210;
+      --muted: #71685e;
+      --faint: #978d80;
+      --border: #e3ddd2;
+      --border-strong: #cfc6b8;
+      --accent: #9f4335;
+      --accent-soft: #f4e8e4;
+      --wechat: #07c160;
+      --alipay: #1677ff;
+      --qr-bg: #ffffff;
+      --qr-border: #d8d1c5;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #1e1b18;
+      --surface: #26221e;
+      --text: #d8d1c7;
+      --text-strong: #f3eee7;
+      --muted: #a09689;
+      --faint: #7f7569;
+      --border: #38322b;
+      --border-strong: #4c443b;
+      --accent: #de7a68;
+      --accent-soft: #362522;
+      --wechat: #2ecc71;
+      --alipay: #4096ff;
+      --qr-bg: #ffffff;
+      --qr-border: #4c443b;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html:not([data-theme="light"]) {
+        --bg: #1e1b18;
+        --surface: #26221e;
+        --text: #d8d1c7;
+        --text-strong: #f3eee7;
+        --muted: #a09689;
+        --faint: #7f7569;
+        --border: #38322b;
+        --border-strong: #4c443b;
+        --accent: #de7a68;
+        --accent-soft: #362522;
+        --wechat: #2ecc71;
+        --alipay: #4096ff;
+        --qr-bg: #ffffff;
+        --qr-border: #4c443b;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    body {
+      padding: 0 20px 56px;
+    }
+
+    .page {
+      width: min(100%, 900px);
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 64px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .topbar a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .topbar a:hover {
+      color: var(--text-strong);
+    }
+
+    .topbar-brand {
+      color: var(--faint);
+      font-weight: 600;
+    }
+
+    .header {
+      padding: 56px 0 40px;
+      max-width: 640px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(28px, 5vw, 38px);
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-strong);
+    }
+
+    .lead {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.85;
+      color: var(--muted);
+    }
+
+    .qr-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .qr-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: border-color 0.15s ease;
+    }
+
+    .qr-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .qr-head {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex: none;
+    }
+
+    .dot.wechat { background: var(--wechat); }
+    .dot.alipay { background: var(--alipay); }
+
+    .qr-box {
+      width: min(100%, 228px);
+      aspect-ratio: 1 / 1;
+      padding: 10px;
+      background: var(--qr-bg);
+      border: 1px solid var(--qr-border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
+      margin-bottom: 14px;
+    }
+
+    .qr-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .qr-placeholder {
+      width: 100%;
+      height: 100%;
+      border: 1px dashed var(--border-strong);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .qr-placeholder strong {
+      color: var(--text);
+      font-size: 13.5px;
+    }
+
+    .qr-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      overflow: hidden;
+      margin-bottom: 32px;
+    }
+
+    .info-cell {
+      padding: 18px 16px;
+      border-right: 1px solid var(--border);
+    }
+
+    .info-cell:last-child {
+      border-right: none;
+    }
+
+    .info-cell h2 {
+      margin: 0 0 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--faint);
+      letter-spacing: 0.04em;
+    }
+
+    .info-cell p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text);
+    }
+
+    .info-cell a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .info-cell a:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--faint);
+    }
+
+    .footer a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      color: var(--text-strong);
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(0, 0, 0, 0.72);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease;
+    }
+
+    .lightbox.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lightbox-box {
+      width: min(86vw, 350px);
+      padding: 16px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .lightbox-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 4px;
+    }
+
+    .lightbox-label {
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #24211d;
+    }
+
+    .lightbox-sub {
+      margin-top: 3px;
+      font-size: 12px;
+      color: #86868b;
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 0 14px 42px;
+      }
+      .header {
+        padding: 38px 0 28px;
+      }
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+      .info-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .info-cell:last-child {
+        border-bottom: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .qr-grid {
+        grid-template-columns: 1fr;
+      }
+      .topbar {
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page">
+    <header class="topbar">
+      <a href="/nav/">← 返回导航</a>
+      <span class="topbar-brand">Yang.Qiankun</span>
+      <a href="/">返回首页 →</a>
+    </header>
+
+    <main>
+      <section class="header">
+        <span class="tag">SUPPORT</span>
+        <h1>赞赏支持</h1>
+        <p class="lead">
+          如果这里的内容对你有帮助，欢迎请我喝一杯茶。
+          赞赏全凭自愿，所得用于博客维护、阅读与持续写作。
+        </p>
+      </section>
+
+      <section class="qr-grid" aria-label="赞赏二维码">
+        <article class="qr-card">
+          <div class="qr-head">
+            <span class="dot wechat"></span>
+            微信赞赏
+          </div>
+          <div class="qr-box" data-pay="wechat" title="点击放大微信赞赏码">
+            <img id="qrWechat" src="/reward/wechat.png?v=20261231" alt="微信赞赏二维码" />
+            <div class="qr-placeholder" id="phWechat" hidden>
+              <strong>微信赞赏码</strong>
+              <span>上传图片至<br>static/reward/wechat.png</span>
+            </div>
+          </div>
+          <p class="qr-desc">微信扫一扫，或点击二维码放大。</p>
+        </article>
+
+        <article class="qr-card">
+          <div class="qr-head">
+            <span class="dot alipay"></span>
+            支付宝赞赏
+          </div>
+          <div class="qr-box" data-pay="alipay" title="点击放大支付宝赞赏码">
+            <img id="qrAlipay" src="/reward/alipay.png?v=20261231" alt="支付宝赞赏二维码" />
+            <div class="qr-placeholder" id="phAlipay" hidden>
+              <strong>支付宝赞赏码</strong>
+              <span>上传图片至<br>static/reward/alipay.png</span>
+            </div>
+          </div>
+          <p class="qr-desc">支付宝扫一扫，或点击二维码放大。</p>
+        </article>
+      </section>
+
+      <section class="info-grid" aria-label="说明">
+        <div class="info-cell">
+          <h2>赞赏原则</h2>
+          <p>完全自愿，不影响阅读任何内容。</p>
+        </div>
+        <div class="info-cell">
+          <h2>用途说明</h2>
+          <p>用于博客维护、购书与持续写作。</p>
+        </div>
+        <div class="info-cell">
+          <h2>联系方式</h2>
+          <p><a href="mailto:me@yangqiankun.com">me@yangqiankun.com</a></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Copyright © 2026 <a href="/">Yang.Qiankun</a> 保留所有权利。</span>
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lightbox-box">
+      <img id="lightboxImg" src="" alt="赞赏二维码放大图" />
+      <div class="lightbox-label" id="lightboxLabel">微信赞赏</div>
+      <div class="lightbox-sub">点击空白处关闭</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var QR = {
+        wechat: {
+          label: "微信赞赏",
+          src: "/reward/wechat.png?v=20261231",
+          imgId: "qrWechat",
+          phId: "phWechat"
+        },
+        alipay: {
+          label: "支付宝赞赏",
+          src: "/reward/alipay.png?v=20261231",
+          imgId: "qrAlipay",
+          phId: "phAlipay"
+        }
+      };
+
+      function bind(key) {
+        var item = QR[key];
+        var img = document.getElementById(item.imgId);
+        var ph = document.getElementById(item.phId);
+        if (!img || !ph) return;
+
+        img.addEventListener("error", function () {
+          img.style.display = "none";
+          ph.hidden = false;
+        });
+
+        img.addEventListener("load", function () {
+          img.style.display = "block";
+          ph.hidden = true;
+        });
+
+        if (img.complete) {
+          if (img.naturalWidth > 0) {
+            img.style.display = "block";
+            ph.hidden = true;
+          } else {
+            img.style.display = "none";
+            ph.hidden = false;
+          }
+        }
+      }
+
+      bind("wechat");
+      bind("alipay");
+
+      var lightbox = document.getElementById("lightbox");
+      var lightboxImg = document.getElementById("lightboxImg");
+      var lightboxLabel = document.getElementById("lightboxLabel");
+
+      function openBox(key) {
+        var item = QR[key];
+        if (!item) return;
+        var img = document.getElementById(item.imgId);
+        if (img && img.style.display === "none") return;
+
+        lightboxImg.src = item.src;
+        lightboxLabel.textContent = item.label;
+        lightbox.classList.add("show");
+        lightbox.setAttribute("aria-hidden", "false");
+      }
+
+      function closeBox() {
+        lightbox.classList.remove("show");
+        lightbox.setAttribute("aria-hidden", "true");
+      }
+
+      document.querySelectorAll(".qr-box").forEach(function (el) {
+        el.addEventListener("click", function () {
+          openBox(el.dataset.pay);
+        });
+      });
+
+      lightbox.addEventListener("click", function (e) {
+        if (e.target === lightbox) closeBox();
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeBox();
+      });
+
+      window.addEventListener("storage", function (e) {
+        if (e.key === "theme") {
+          if (e.newValue === "dark" || e.newValue === "light") {
+            document.documentElement.dataset.theme = e.newValue;
+          } else {
+            delete document.documentElement.dataset.theme;
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
