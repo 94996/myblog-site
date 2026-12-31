@@ -9,7 +9,7 @@ disableLanguages = ["en"]   # 暂时关闭英文功能
 
 
 defaultContentLanguageInSubdir = false
-title = "E=mc²"
+title = "Yang.Qiankun"
 theme = "inkstone"
 enableEmoji = true
 enableRobotsTXT = true
