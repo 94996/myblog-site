@@ -124,9 +124,10 @@
       font-weight: 600;
     }
 
+    /* 放宽头部宽度，让介绍在桌面端保持一行 */
     .header {
       padding: 56px 0 40px;
-      max-width: 640px;
+      max-width: 820px;
     }
 
     .tag {
@@ -210,7 +211,8 @@
       align-items: center;
       justify-content: center;
       cursor: zoom-in;
-      margin-bottom: 14px;
+      margin: 0 auto 14px;
+      overflow: hidden;
     }
 
     .qr-box img {
@@ -218,6 +220,7 @@
       height: 100%;
       object-fit: contain;
       display: block;
+      margin: 0 auto;
     }
 
     .qr-placeholder {
@@ -235,6 +238,11 @@
       color: var(--muted);
       font-size: 12px;
       line-height: 1.6;
+    }
+
+    /* 关键修复：hidden 属性优先隐藏占位框 */
+    .qr-placeholder[hidden] {
+      display: none !important;
     }
 
     .qr-placeholder strong {
@@ -367,6 +375,7 @@
       }
       .header {
         padding: 38px 0 28px;
+        max-width: 100%;
       }
       .info-grid {
         grid-template-columns: 1fr;
@@ -404,8 +413,7 @@
         <span class="tag">SUPPORT</span>
         <h1>赞赏支持</h1>
         <p class="lead">
-          如果这里的内容对你有帮助，欢迎请我喝一杯茶。
-          赞赏全凭自愿，所得用于博客维护、阅读与持续写作。
+          如果这里的内容对你有帮助，欢迎请我喝一杯茶。赞赏全凭自愿，所得用于博客维护、阅读与持续写作。
         </p>
       </section>
 
