@@ -397,13 +397,17 @@
       if (
         text.indexOf("accessibility") !== -1 ||
         text.indexOf("a11y") !== -1 ||
-        text.indexOf("无障碍") !== -1 ||
+        text.indexOf("无障碍") !== -1
+      ) {
+        return "a11y";
+      }
+      if (
         text.indexOf("font") !== -1 ||
         text.indexOf("字号") !== -1 ||
         text.indexOf("字体") !== -1 ||
         text.indexOf("阅读") !== -1
       ) {
-        return "a11y";
+        return "font";
       }
       return "other";
     }
@@ -562,28 +566,61 @@
 
     function replaceA11yIcon() {
       var found = findToolbarContainer();
-      var targets = [];
+      if (!found || !found.items || !found.items.length) return;
 
-      if (found && found.items && found.items.length) {
-        for (var i = 0; i < found.items.length; i++) {
-          var el = found.items[i];
-          if (isInjectedIcon(el)) continue;
-          var type = classifyIcon(el);
-          if (type === "a11y" || type === "other") {
-            targets.push(el);
-          }
+      var items = found.items.filter(function (el) {
+        return !isInjectedIcon(el);
+      });
+      if (!items.length) return;
+
+      var strictTargets = [];
+      var fontTargets = [];
+      var otherTargets = [];
+
+      items.forEach(function (el) {
+        var type = classifyIcon(el);
+        if (type === "a11y") strictTargets.push(el);
+        else if (type === "font") fontTargets.push(el);
+        else if (type === "other") otherTargets.push(el);
+      });
+
+      // 只替换一个图标：优先严格无障碍图标，其次字体图标，最后才兜底一个 other
+      var target = null;
+      if (strictTargets.length) {
+        target = strictTargets[strictTargets.length - 1];
+      } else if (fontTargets.length) {
+        target = fontTargets[fontTargets.length - 1];
+      } else if (otherTargets.length) {
+        target = otherTargets[otherTargets.length - 1];
+      }
+
+      if (!target) return;
+
+      // 防止把 little-guy / 小墨开关误当成无障碍图标
+      var meta = (
+        (target.getAttribute("aria-label") || "") +
+        " " +
+        (target.getAttribute("title") || "") +
+        " " +
+        (target.className || "") +
+        " " +
+        (target.id || "")
+      ).toLowerCase();
+
+      if (meta.indexOf("little") !== -1 || meta.indexOf("小墨") !== -1 || meta.indexOf("角色") !== -1) {
+        if (fontTargets.length) {
+          target = fontTargets[fontTargets.length - 1];
+        } else {
+          return;
         }
       }
 
-      targets.forEach(function (btn) {
-        if (isInjectedIcon(btn)) return;
-        var oldSvg = btn.querySelector("svg");
-        if (!oldSvg) return;
-        if (oldSvg.getAttribute("data-inkstone-a11y") === "1") return;
+      var oldSvg = target.querySelector("svg");
+      if (!oldSvg) return;
+      if (oldSvg.getAttribute("data-inkstone-a11y") === "1") return;
 
-        var newSvg = makeCheerPersonSvg(oldSvg);
-        oldSvg.parentNode.replaceChild(newSvg, oldSvg);
-      });
+      var newSvg = makeCheerPersonSvg(oldSvg);
+      oldSvg.parentNode.replaceChild(newSvg, oldSvg);
     }
 
     function cloneToolbarLink(lastItem, id, title, svgNode) {
@@ -634,7 +671,6 @@
         return;
       }
 
-      // 如果克隆到的是 button，显式绑定点击跳转
       link.setAttribute("type", "button");
       link.setAttribute("role", "link");
       link.addEventListener("click", function (e) {
