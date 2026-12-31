@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>实用工具箱 · Yang.Qiankun</title>
+
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261231">
+  <link rel="shortcut icon" href="/favicon-32.png?v=20261231">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon-32.png?v=20261231">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --bg-outer: #0b0b0d;
+      --panel: #121214;
+      --sidebar: #18181b;
+      --sidebar-hover: #222227;
+      --accent: #1a8cff;
+      --accent-soft: rgba(26, 140, 255, 0.14);
+      --text: #e5e7eb;
+      --text-dim: #9ca3af;
+      --border: #2a2a30;
+      --btn-bg: #141417;
+      --btn-border: #2d2d34;
+      --btn-op-bg: #171f2b;
+      --btn-op-border: #274a7a;
+      --display-bg: #0f0f11;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at 20% 10%, #1b1718 0%, #09090b 55%, #050506 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: min(100%, 980px);
+      min-height: 620px;
+      background: var(--panel);
+      border: 1px solid #232328;
+      border-radius: 22px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      display: grid;
+      grid-template-columns: 208px 1fr;
+      overflow: hidden;
+    }
+
+    /* 左侧工具栏 */
+    .sidebar {
+      background: var(--sidebar);
+      border-right: 1px solid #222228;
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .side-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: #c7cbd1;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .side-item svg {
+      width: 16px;
+      height: 16px;
+      flex: none;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.85;
+    }
+
+    .side-item:hover {
+      background: var(--sidebar-hover);
+      color: #fff;
+    }
+
+    .side-item.active {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(26, 140, 255, 0.35);
+    }
+
+    /* 右侧主区域 */
+    .main {
+      position: relative;
+      padding: 20px 24px 26px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .window-actions {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      display: flex;
+      gap: 8px;
+      z-index: 5;
+    }
+
+    .win-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #9ca3af;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+      text-decoration: none;
+    }
+
+    .win-btn:hover {
+      background: #222228;
+      color: #fff;
+    }
+
+    .win-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .panel {
+      display: none;
+      flex: 1;
+      padding-top: 8px;
+    }
+
+    .panel.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 计算器 */
+    .calc-wrap {
+      width: 100%;
+      max-width: 520px;
+      margin: 18px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .calc-display {
+      height: 120px;
+      background: var(--display-bg);
+      border: 1px solid #202026;
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .calc-expr {
+      font-size: 13px;
+      color: #7b808a;
+      min-height: 18px;
+      margin-bottom: 6px;
+      word-break: break-all;
+      text-align: right;
+    }
+
+    .calc-value {
+      font-size: 40px;
+      font-weight: 600;
+      line-height: 1.1;
+      color: #f3f4f6;
+      word-break: break-all;
+      text-align: right;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .key {
+      height: 56px;
+      border-radius: 12px;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: #d1d5db;
+      font-family: inherit;
+      font-size: 19px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: filter 0.12s ease, transform 0.1s ease, background 0.12s ease;
+      user-select: none;
+    }
+
+    .key:hover { background: #1b1b20; }
+    .key:active { transform: scale(0.96); }
+
+    .key.top-op {
+      background: var(--btn-op-bg);
+      border-color: var(--btn-op-border);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .key.operator {
+      background: var(--btn-op-bg);
+      border-color: var(--btn-op-border);
+      color: var(--accent);
+      font-size: 21px;
+      font-weight: 600;
+    }
+
+    .key.equal {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 21px;
+    }
+
+    .key.text-key {
+      font-size: 15px;
+      color: #cbd5e1;
+    }
+
+    .key svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* 通用工具表单 */
+    .tool-card {
+      width: 100%;
+      max-width: 680px;
+      margin: 18px auto 0;
+      background: #151518;
+      border: 1px solid #26262c;
+      border-radius: 16px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tool-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.02em;
+    }
+
+    .tool-sub {
+      font-size: 12.5px;
+      color: var(--text-dim);
+      margin-top: -8px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      color: var(--text-dim);
+    }
+
+    .field input,
+    .field select {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid #2f2f37;
+      background: #0f0f12;
+      color: #f3f4f6;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+    }
+
+    .action-btn {
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+
+    .action-btn:hover { filter: brightness(1.08); }
+    .action-btn:active { transform: scale(0.98); }
+
+    .result-box {
+      background: #0f0f12;
+      border: 1px solid #25252b;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 14px;
+      line-height: 1.8;
+      color: #e5e7eb;
+      min-height: 54px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .result-box strong {
+      color: #7cc4ff;
+      font-size: 18px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .res-item {
+      background: #101014;
+      border: 1px solid #24242a;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .res-label {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+    }
+
+    .res-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      word-break: break-all;
+    }
+
+    /* 移动端 */
+    @media (max-width: 760px) {
+      body { padding: 10px; align-items: flex-start; }
+      .app {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        border-radius: 16px;
+      }
+      .sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid #222228;
+        padding: 10px;
+        scrollbar-width: none;
+      }
+      .sidebar::-webkit-scrollbar { display: none; }
+      .side-item {
+        flex: none;
+        height: 36px;
+        padding: 0 12px;
+        font-size: 12.5px;
+      }
+      .main { padding: 16px 14px 20px; }
+      .calc-value { font-size: 32px; }
+      .key { height: 50px; font-size: 17px; }
+      .window-actions { position: static; justify-content: flex-end; margin-bottom: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app">
+    <!-- 左侧导航 -->
+    <aside class="sidebar" id="sidebar">
+      <button class="side-item active" data-tab="calc" type="button">
+        <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="7" x2="16" y2="7"/><circle cx="8" cy="11" r="0.8"/><circle cx="12" cy="11" r="0.8"/><circle cx="16" cy="11" r="0.8"/><circle cx="8" cy="15" r="0.8"/><circle cx="12" cy="15" r="0.8"/><circle cx="16" cy="15" r="0.8"/></svg>
+        计算器
+      </button>
+      <button class="side-item" data-tab="loan" type="button">
+        <svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10z"/><path d="M9 21v-6h6v6"/></svg>
+        住房贷款
+      </button>
+      <button class="side-item" data-tab="tax" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 2.5-5 6-5s6 2 6 5"/><path d="M17 11l4 4"/><path d="M21 11l-4 4"/></svg>
+        个人所得税
+      </button>
+      <button class="side-item" data-tab="length" type="button">
+        <svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="2" transform="rotate(-45 12 12)"/><path d="M8 12h1M11 9v1M14 12h1M11 15v1"/></svg>
+        长度单位
+      </button>
+      <button class="side-item" data-tab="kin" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20c0-3 2-5 5-5s5 2 5 5"/><path d="M13 20c0-3 1.5-5 4-5s4 2 4 5"/></svg>
+        亲戚称呼
+      </button>
+      <button class="side-item" data-tab="currency" type="button">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/><path d="M8 4l-4 16"/></svg>
+        货币汇率
+      </button>
+      <button class="side-item" data-tab="rmb" type="button">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M12 9v8"/></svg>
+        大写金额
+      </button>
+      <button class="side-item" data-tab="bmi" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 8v7M8 11l4-2 4 2M9 20l3-5 3 5"/></svg>
+        BMI计算
+      </button>
+      <button class="side-item" data-tab="date" type="button">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="16" y1="3" x2="16" y2="7"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 15h3v3H8z"/></svg>
+        日期计算
+      </button>
+      <button class="side-item" data-tab="time" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+        时间转换
+      </button>
+      <button class="side-item" data-tab="mass" type="button">
+        <svg viewBox="0 0 24 24"><path d="M5 20h14l-2-9H7l-2 9z"/><path d="M12 4a2 2 0 1 1 2 2"/><line x1="12" y1="6" x2="12" y2="11"/></svg>
+        质量单位
+      </button>
+      <button class="side-item" data-tab="angle" type="button">
+        <svg viewBox="0 0 24 24"><path d="M4 20L20 4"/><path d="M4 20h16"/><path d="M15 20a11 11 0 0 0-5-9"/></svg>
+        角度转换
+      </button>
+    </aside>
+
+    <!-- 右侧内容 -->
+    <main class="main">
+      <div class="window-actions">
+        <a class="win-btn" href="/nav/" title="返回导航">
+          <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        </a>
+        <button class="win-btn" id="btnFullscreen" type="button" title="全屏">
+          <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        </button>
+        <a class="win-btn" href="/" title="返回首页">
+          <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </a>
+      </div>
+
+      <!-- 1. 计算器 -->
+      <section class="panel active" id="panel-calc">
+        <div class="calc-wrap">
+          <div class="calc-display">
+            <div class="calc-expr" id="calcExpr"></div>
+            <div class="calc-value" id="calcValue">0</div>
+          </div>
+          <div class="calc-grid">
+            <button class="key top-op" data-key="(" type="button">()</button>
+            <button class="key top-op" data-key="%" type="button">%</button>
+            <button class="key top-op" data-key="back" type="button" aria-label="退格">
+              <svg viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><line x1="15" y1="9" x2="19" y2="15"/><line x1="19" y1="9" x2="15" y2="15"/></svg>
+            </button>
+            <button class="key operator" data-key="+" type="button">+</button>
+
+            <button class="key" data-key="7" type="button">7</button>
+            <button class="key" data-key="8" type="button">8</button>
+            <button class="key" data-key="9" type="button">9</button>
+            <button class="key operator" data-key="-" type="button">−</button>
+
+            <button class="key" data-key="4" type="button">4</button>
+            <button class="key" data-key="5" type="button">5</button>
+            <button class="key" data-key="6" type="button">6</button>
+            <button class="key operator" data-key="*" type="button">×</button>
+
+            <button class="key" data-key="1" type="button">1</button>
+            <button class="key" data-key="2" type="button">2</button>
+            <button class="key" data-key="3" type="button">3</button>
+            <button class="key operator" data-key="/" type="button">÷</button>
+
+            <button class="key text-key" data-key="upper" type="button">大写</button>
+            <button class="key" data-key="0" type="button">0</button>
+            <button class="key" data-key="." type="button">.</button>
+            <button class="key equal" data-key="=" type="button">=</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 住房贷款 -->
+      <section class="panel" id="panel-loan">
+        <div class="tool-card">
+          <div class="tool-title">住房贷款计算</div>
+          <div class="tool-sub">支持等额本息与等额本金</div>
+          <div class="form-row">
+            <div class="field">
+              <label>贷款总额（万元）</label>
+              <input id="loanAmount" type="number" value="100" step="1" />
+            </div>
+            <div class="field">
+              <label>年利率（%）</label>
+              <input id="loanRate" type="number" value="3.5" step="0.05" />
+            </div>
+            <div class="field">
+              <label>贷款年限（年）</label>
+              <input id="loanYears" type="number" value="30" step="1" />
+            </div>
+            <div class="field">
+              <label>还款方式</label>
+              <select id="loanType">
+                <option value="equal_payment">等额本息</option>
+                <option value="equal_principal">等额本金</option>
+              </select>
+            </div>
+          </div>
+          <button class="action-btn" id="btnLoan" type="button">开始计算</button>
+          <div class="result-box" id="loanResult">请输入参数后点击计算。</div>
+        </div>
+      </section>
+
+      <!-- 3. 个人所得税 -->
+      <section class="panel" id="panel-tax">
+        <div class="tool-card">
+          <div class="tool-title">个人所得税计算</div>
+          <div class="tool-sub">按月度综合所得估算（起征点 5000 元）</div>
+          <div class="form-row">
+            <div class="field">
+              <label>月收入（元）</label>
+              <input id="taxSalary" type="number" value="15000" step="100" />
+            </div>
+            <div class="field">
+              <label>五险一金（元）</label>
+              <input id="taxSocial" type="number" value="2000" step="100" />
+            </div>
+            <div class="field">
+              <label>专项附加扣除（元）</label>
+              <input id="taxExtra" type="number" value="0" step="100" />
+            </div>
+          </div>
+          <button class="action-btn" id="btnTax" type="button">计算个税</button>
+          <div class="result-box" id="taxResult">请输入参数后点击计算。</div>
+        </div>
+      </section>
+
+      <!-- 4. 长度单位 -->
+      <section class="panel" id="panel-length">
+        <div class="tool-card">
+          <div class="tool-title">长度单位转换</div>
+          <div class="form-row">
+            <div class="field">
+              <label>数值</label>
+              <input id="lenVal" type="number" value="1" step="any" />
+            </div>
+            <div class="field">
+              <label>源单位</label>
+              <select id="lenFrom"></select>
+            </div>
+            <div class="field">
+              <label>目标单位</label>
+              <select id="lenTo"></select>
+            </div>
+          </div>
+          <button class="action-btn" id="btnLen" type="button">转换</button>
+          <div class="result-box" id="lenResult">请选择单位后转换。</div>
+        </div>
+      </section>
+
+      <!-- 5. 亲戚称呼 -->
+      <section class="panel" id="panel-kin">
+        <div class="tool-card">
+          <div class="tool-title">亲戚称呼计算</div>
+          <div class="tool-sub">例如：爸爸的哥哥、妈妈的姐姐的儿子、爸爸的妹妹</div>
+          <div class="field">
+            <label>关系链</label>
+            <input id="kinInput" type="text" value="爸爸的哥哥" placeholder="输入如：爸爸的姐姐的儿子" />
+          </div>
+          <button class="action-btn" id="btnKin" type="button">计算称呼</button>
+          <div class="result-box" id="kinResult">输入关系后点击计算。</div>
+        </div>
+      </section>
+
+      <!-- 6. 货币汇率 -->
+      <section class="panel" id="panel-currency">
+        <div class="tool-card">
+          <div class="tool-title">货币汇率换算</div>
+          <div class="tool-sub">内置参考汇率，仅作估算，实际以银行或支付平台为准</div>
+          <div class="form-row">
+            <div class="field">
+              <label>金额</label>
+              <input id="curVal" type="number" value="100" step="any" />
+            </div>
+            <div class="field">
+              <label>源货币</label>
+              <select id="curFrom"></select>
+            </div>
+            <div class="field">
+              <label>目标货币</label>
+              <select id="curTo"></select>
+            </div>
+          </div>
+          <button class="action-btn" id="btnCur" type="button">换算</button>
+          <div class="result-box" id="curResult">请选择货币后换算。</div>
+        </div>
+      </section>
+
+      <!-- 7. 大写金额 -->
+      <section class="panel" id="panel-rmb">
+        <div class="tool-card">
+          <div class="tool-title">人民币大写金额</div>
+          <div class="field">
+            <label>金额（元）</label>
+            <input id="rmbInput" type="text" value="12345.67" placeholder="输入数字金额" />
+          </div>
+          <button class="action-btn" id="btnRmb" type="button">转换为大写</button>
+          <div class="result-box" id="rmbResult">输入金额后点击转换。</div>
+        </div>
+      </section>
+
+      <!-- 8. BMI -->
+      <section class="panel" id="panel-bmi">
+        <div class="tool-card">
+          <div class="tool-title">BMI 计算</div>
+          <div class="form-row">
+            <div class="field">
+              <label>身高（cm）</label>
+              <input id="bmiHeight" type="number" value="175" step="0.5" />
+            </div>
+            <div class="field">
+              <label>体重（kg）</label>
+              <input id="bmiWeight" type="number" value="70" step="0.5" />
+            </div>
+          </div>
+          <button class="action-btn" id="btnBmi" type="button">计算 BMI</button>
+          <div class="result-box" id="bmiResult">请输入身高体重后计算。</div>
+        </div>
+      </section>
+
+      <!-- 9. 日期计算 -->
+      <section class="panel" id="panel-date">
+        <div class="tool-card">
+          <div class="tool-title">日期计算</div>
+          <div class="tool-sub">计算两个日期相差天数，或指定日期加减天数</div>
+          <div class="form-row">
+            <div class="field">
+              <label>开始日期</label>
+              <input id="dateA" type="date" />
+            </div>
+            <div class="field">
+              <label>结束日期</label>
+              <input id="dateB" type="date" />
+            </div>
+            <div class="field">
+              <label>加减天数</label>
+              <input id="dateOffset" type="number" value="100" />
+            </div>
+          </div>
+          <button class="action-btn" id="btnDate" type="button">计算日期</button>
+          <div class="result-box" id="dateResult">请选择日期后计算。</div>
+        </div>
+      </section>
+
+      <!-- 10. 时间转换 -->
+      <section class="panel" id="panel-time">
+        <div class="tool-card">
+          <div class="tool-title">时间转换</div>
+          <div class="tool-sub">时间戳与日期互转，以及时间单位换算</div>
+          <div class="form-row">
+            <div class="field">
+              <label>时间戳（秒或毫秒）</label>
+              <input id="tsInput" type="text" value="" placeholder="如 1767225600" />
+            </div>
+            <div class="field">
+              <label>日期时间（本地）</label>
+              <input id="dtInput" type="datetime-local" />
+            </div>
+            <div class="field">
+              <label>时间数值</label>
+              <input id="timeVal" type="number" value="1" step="any" />
+            </div>
+            <div class="field">
+              <label>源单位</label>
+              <select id="timeFrom">
+                <option value="s">秒</option>
+                <option value="m">分钟</option>
+                <option value="h">小时</option>
+                <option value="d">天</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>目标单位</label>
+              <select id="timeTo">
+                <option value="s">秒</option>
+                <option value="m" selected>分钟</option>
+                <option value="h">小时</option>
+                <option value="d">天</option>
+              </select>
+            </div>
+          </div>
+          <button class="action-btn" id="btnTime" type="button">转换</button>
+          <div class="result-box" id="timeResult">输入时间后转换。</div>
+        </div>
+      </section>
+
+      <!-- 11. 质量单位 -->
+      <section class="panel" id="panel-mass">
+        <div class="tool-card">
+          <div class="tool-title">质量单位转换</div>
+          <div class="form-row">
+            <div class="field">
+              <label>数值</label>
+              <input id="massVal" type="number" value="1" step="any" />
+            </div>
+            <div class="field">
+              <label>源单位</label>
+              <select id="massFrom"></select>
+            </div>
+            <div class="field">
+              <label>目标单位</label>
+              <select id="massTo"></select>
+            </div>
+          </div>
+          <button class="action-btn" id="btnMass" type="button">转换</button>
+          <div class="result-box" id="massResult">请选择单位后转换。</div>
+        </div>
+      </section>
+
+      <!-- 12. 角度转换 -->
+      <section class="panel" id="panel-angle">
+        <div class="tool-card">
+          <div class="tool-title">角度转换</div>
+          <div class="form-row">
+            <div class="field">
+              <label>数值</label>
+              <input id="angVal" type="number" value="180" step="any" />
+            </div>
+            <div class="field">
+              <label>源单位</label>
+              <select id="angFrom"></select>
+            </div>
+            <div class="field">
+              <label>目标单位</label>
+              <select id="angTo"></select>
+            </div>
+          </div>
+          <button class="action-btn" id="btnAng" type="button">转换</button>
+          <div class="result-box" id="angResult">请选择单位后转换。</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 切换面板 */
+      var sideItems = Array.prototype.slice.call(document.querySelectorAll(".side-item"));
+      var panels = Array.prototype.slice.call(document.querySelectorAll(".panel"));
+
+      function switchTab(tab) {
+        sideItems.forEach(function (btn) {
+          btn.classList.toggle("active", btn.dataset.tab === tab);
+        });
+        panels.forEach(function (p) {
+          p.classList.toggle("active", p.id === "panel-" + tab);
+        });
+      }
+
+      sideItems.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          switchTab(btn.dataset.tab);
+        });
+      });
+
+      /* 全屏 */
+      var btnFullscreen = document.getElementById("btnFullscreen");
+      btnFullscreen.addEventListener("click", function () {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen && document.exitFullscreen();
+        }
+      });
+
+      /* 工具函数 */
+      function fmt(n, d) {
+        if (!isFinite(n)) return "无法计算";
+        return Number(n).toFixed(d === undefined ? 2 : d).replace(/\.?0+$/, "");
+      }
+
+      /* 1. 计算器 */
+      var exprEl = document.getElementById("calcExpr");
+      var valEl = document.getElementById("calcValue");
+      var calcExpr = "";
+
+      function renderCalc() {
+        exprEl.textContent = calcExpr;
+        valEl.textContent = calcExpr || "0";
+      }
+
+      function safeEval(expression) {
+        var s = expression
+          .replace(/×/g, "*")
+          .replace(/÷/g, "/")
+          .replace(/[^0-9+\-*/().%]/g, "");
+
+        // 把 % 处理成 /100
+        s = s.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
+
+        if (!s.trim()) return 0;
+        // 平衡括号
+        var open = (s.match(/\(/g) || []).length;
+        var close = (s.match(/\)/g) || []).length;
+        while (close < open) {
+          s += ")";
+          close++;
+        }
+        if (!/^[0-9+\-*/().]+$/.test(s)) return NaN;
+        try {
+          var result = Function('"use strict";return (' + s + ")")();
+          if (typeof result === "number" && isFinite(result)) {
+            return Math.round(result * 1e10) / 1e10;
+          }
+          return NaN;
+        } catch (e) {
+          return NaN;
+        }
+      }
+
+      function toChineseNumber(numStr) {
+        var n = Number(numStr);
+        if (!isFinite(n)) return "无法转换";
+        return rmbUpper(n);
+      }
+
+      document.querySelectorAll(".calc-grid .key").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var key = btn.dataset.key;
+
+          if (key === "back") {
+            calcExpr = calcExpr.slice(0, -1);
+            renderCalc();
+            return;
+          }
+
+          if (key === "=") {
+            var res = safeEval(calcExpr);
+            if (isFinite(res)) {
+              exprEl.textContent = calcExpr + " =";
+              calcExpr = String(res);
+              valEl.textContent = calcExpr;
+            } else {
+              valEl.textContent = "错误";
+            }
+            return;
+          }
+
+          if (key === "(") {
+            var open = (calcExpr.match(/\(/g) || []).length;
+            var close = (calcExpr.match(/\)/g) || []).length;
+            if (open > close && /[0-9)]$/.test(calcExpr)) {
+              calcExpr += ")";
+            } else {
+              calcExpr += "(";
+            }
+            renderCalc();
+            return;
+          }
+
+          if (key === "%") {
+            calcExpr += "%";
+            renderCalc();
+            return;
+          }
+
+          if (key === "upper") {
+            var res2 = safeEval(calcExpr);
+            if (isFinite(res2)) {
+              valEl.textContent = toChineseNumber(res2);
+            } else {
+              valEl.textContent = "无法转换";
+            }
+            return;
+          }
+
+          if (["+", "-", "*", "/"].indexOf(key) !== -1) {
+            if (!calcExpr && key !== "-") return;
+            if (/[+\-*/]$/.test(calcExpr)) {
+              calcExpr = calcExpr.slice(0, -1) + key;
+            } else {
+              calcExpr += key;
+            }
+            renderCalc();
+            return;
+          }
+
+          calcExpr += key;
+          renderCalc();
+        });
+      });
+
+      /* 人民币大写核心 */
+      function rmbUpper(num) {
+        var fraction = ["角", "分"];
+        var digit = ["零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖"];
+        var unit = [["元", "万", "亿"], ["", "拾", "佰", "仟"]];
+
+        var n = Math.abs(Number(num));
+        if (!isFinite(n)) return "无法转换";
+
+        var head = n < 0 ? "负" : "";
+        n = Math.round(n * 100);
+        var s = "";
+
+        for (var i = 0; i < fraction.length; i++) {
+          s += (digit[Math.floor(n / 10) % 10] + fraction[i]).replace(/零./, "");
+          n = Math.floor(n / 10);
+        }
+        s = s || "整";
+        n = Math.floor(n);
+
+        for (var j = 0; j < unit[0].length && n > 0; j++) {
+          var p = "";
+          for (var k = 0; k < unit[1].length && n > 0; k++) {
+            p = digit[n % 10] + unit[1][k] + p;
+            n = Math.floor(n / 10);
+          }
+          s = p.replace(/(零.)*零$/, "").replace(/^$/, "零") + unit[0][j] + s;
+        }
+
+        return head + s
+          .replace(/(零.)*零元/, "元")
+          .replace(/(零.)+/g, "零")
+          .replace(/^整$/, "零元整")
+          .replace(/元整/g, "元整");
+      }
+
+      /* 2. 住房贷款 */
+      document.getElementById("btnLoan").addEventListener("click", function () {
+        var amount = Number(document.getElementById("loanAmount").value) * 10000;
+        var rateYear = Number(document.getElementById("loanRate").value) / 100;
+        var years = Number(document.getElementById("loanYears").value);
+        var type = document.getElementById("loanType").value;
+        var out = document.getElementById("loanResult");
+
+        if (!(amount > 0) || !(years > 0) || rateYear < 0) {
+          out.textContent = "请输入有效的贷款金额、利率和年限。";
+          return;
+        }
+
+        var months = years * 12;
+        var r = rateYear / 12;
+
+        if (type === "equal_payment") {
+          var monthly;
+          if (r === 0) {
+            monthly = amount / months;
+          } else {
+            monthly = amount * r * Math.pow(1 + r, months) / (Math.pow(1 + r, months) - 1);
+          }
+          var total = monthly * months;
+          var interest = total - amount;
+          out.innerHTML =
+            "等额本息<br>" +
+            "月供：<strong>" + fmt(monthly) + " 元</strong><br>" +
+            "总利息：" + fmt(interest) + " 元<br>" +
+            "总还款：" + fmt(total) + " 元";
+        } else {
+          var principalMonthly = amount / months;
+          var firstMonth = principalMonthly + amount * r;
+          var totalInterest = amount * r * (months + 1) / 2;
+          var totalRepay = amount + totalInterest;
+          var lastMonth = principalMonthly + principalMonthly * r;
+          out.innerHTML =
+            "等额本金<br>" +
+            "首月月供：<strong>" + fmt(firstMonth) + " 元</strong><br>" +
+            "末月月供：" + fmt(lastMonth) + " 元<br>" +
+            "总利息：" + fmt(totalInterest) + " 元<br>" +
+            "总还款：" + fmt(totalRepay) + " 元";
+        }
+      });
+
+      /* 3. 个人所得税 */
+      document.getElementById("btnTax").addEventListener("click", function () {
+        var salary = Number(document.getElementById("taxSalary").value) || 0;
+        var social = Number(document.getElementById("taxSocial").value) || 0;
+        var extra = Number(document.getElementById("taxExtra").value) || 0;
+        var out = document.getElementById("taxResult");
+
+        var taxable = salary - social - extra - 5000;
+        if (taxable <= 0) {
+          out.innerHTML = "应纳税所得额：0 元<br>应纳个税：<strong>0 元</strong><br>税后收入：" + fmt(salary - social) + " 元";
+          return;
+        }
+
+        var brackets = [
+          { limit: 3000, rate: 0.03, deduct: 0 },
+          { limit: 12000, rate: 0.1, deduct: 210 },
+          { limit: 25000, rate: 0.2, deduct: 1410 },
+          { limit: 35000, rate: 0.25, deduct: 2660 },
+          { limit: 55000, rate: 0.3, deduct: 4410 },
+          { limit: 80000, rate: 0.35, deduct: 7160 },
+          { limit: Infinity, rate: 0.45, deduct: 15160 }
+        ];
+
+        var rate = 0.45, deduct = 15160;
+        for (var i = 0; i < brackets.length; i++) {
+          if (taxable <= brackets[i].limit) {
+            rate = brackets[i].rate;
+            deduct = brackets[i].deduct;
+            break;
+          }
+        }
+
+        var tax = taxable * rate - deduct;
+        if (tax < 0) tax = 0;
+        var net = salary - social - tax;
+
+        out.innerHTML =
+          "应纳税所得额：" + fmt(taxable) + " 元<br>" +
+          "适用税率：" + (rate * 100) + "%，速算扣除数 " + deduct + " 元<br>" +
+          "应纳个税：<strong>" + fmt(tax) + " 元</strong><br>" +
+          "税后收入：" + fmt(net) + " 元";
+      });
+
+      /* 通用单位填充与转换 */
+      function fillSelect(id, data, selected) {
+        var el = document.getElementById(id);
+        el.innerHTML = "";
+        Object.keys(data).forEach(function (k) {
+          var opt = document.createElement("option");
+          opt.value = k;
+          opt.textContent = data[k].label || data[k];
+          if (k === selected) opt.selected = true;
+          el.appendChild(opt);
+        });
+      }
+
+      var lengthUnits = {
+        km: { label: "千米 km", factor: 1000 },
+        m: { label: "米 m", factor: 1 },
+        dm: { label: "分米 dm", factor: 0.1 },
+        cm: { label: "厘米 cm", factor: 0.01 },
+        mm: { label: "毫米 mm", factor: 0.001 },
+        um: { label: "微米 μm", factor: 1e-6 },
+        mi: { label: "英里 mi", factor: 1609.344 },
+        ft: { label: "英尺 ft", factor: 0.3048 },
+        in: { label: "英寸 in", factor: 0.0254 },
+        nmi: { label: "海里 nmi", factor: 1852 },
+        li: { label: "里", factor: 500 },
+        zhang: { label: "丈", factor: 3.3333333 },
+        chi: { label: "尺", factor: 0.3333333 },
+        cun: { label: "寸", factor: 0.0333333 }
+      };
+      fillSelect("lenFrom", lengthUnits, "m");
+      fillSelect("lenTo", lengthUnits, "cm");
+
+      document.getElementById("btnLen").addEventListener("click", function () {
+        var val = Number(document.getElementById("lenVal").value);
+        var from = lengthUnits[document.getElementById("lenFrom").value];
+        var to = lengthUnits[document.getElementById("lenTo").value];
+        var out = document.getElementById("lenResult");
+        if (!isFinite(val)) { out.textContent = "请输入有效数字"; return; }
+        var result = val * from.factor / to.factor;
+        out.innerHTML = val + " " + from.label + " = <strong>" + fmt(result, 6) + " " + to.label + "</strong>";
+      });
+
+      /* 5. 亲戚称呼 */
+      function calcKin(input) {
+        var s = input.trim()
+          .replace(/我(的)?/g, "")
+          .replace(/[的\s]/g, "");
+
+        if (!s) return "请输入关系，例如：爸爸的哥哥";
+
+        var map = {
+          "爸爸": "父", "父亲": "父", "爸": "父", "爹": "父", "老爸": "父",
+          "妈妈": "母", "母亲": "母", "妈": "母", "娘": "母", "老妈": "母",
+          "哥哥": "兄", "哥": "兄", "兄长": "兄",
+          "弟弟": "弟", "弟": "弟",
+          "姐姐": "姐", "姐": "姐",
+          "妹妹": "妹", "妹": "妹",
+          "儿子": "子", "子": "子",
+          "女儿": "女", "女": "女",
+          "老公": "夫", "丈夫": "夫", "先生": "夫",
+          "老婆": "妻", "妻子": "妻", "太太": "妻",
+          "爷爷": "祖父", "祖父": "祖父",
+          "奶奶": "祖母", "祖母": "祖母",
+          "外公": "外祖父", "姥爷": "外祖父", "外祖父": "外祖父",
+          "外婆": "外祖母", "姥姥": "外祖母", "外祖母": "外祖母"
+        };
+
+        var tokens = [];
+        var i = 0;
+        var keys = Object.keys(map).sort(function (a, b) { return b.length - a.length; });
+        while (i < s.length) {
+          var matched = false;
+          for (var k = 0; k < keys.length; k++) {
+            if (s.startsWith(keys[k], i)) {
+              tokens.push(map[keys[k]]);
+              i += keys[k].length;
+              matched = true;
+              break;
+            }
+          }
+          if (!matched) {
+            return "暂未识别关系词：" + s[i] + "，请尝试用 爸爸/妈妈/哥哥/弟弟/姐姐/妹妹/儿子/女儿/老公/老婆 等组合";
+          }
+        }
+
+        var path = tokens.join("");
+        var table = {
+          "父": "爸爸",
+          "母": "妈妈",
+          "兄": "哥哥",
+          "弟": "弟弟",
+          "姐": "姐姐",
+          "妹": "妹妹",
+          "子": "儿子",
+          "女": "女儿",
+          "夫": "丈夫",
+          "妻": "妻子",
+          "父兄": "伯父",
+          "父弟": "叔叔",
+          "父姐": "姑妈",
+          "父妹": "姑姑",
+          "母兄": "舅舅",
+          "母弟": "舅舅",
+          "母姐": "姨妈",
+          "母妹": "小姨",
+          "兄子": "侄子",
+          "兄女": "侄女",
+          "弟子": "侄子",
+          "弟女": "侄女",
+          "姐子": "外甥",
+          "姐女": "外甥女",
+          "妹子": "外甥",
+          "妹女": "外甥女",
+          "子子": "孙子",
+          "子女": "孙女",
+          "女子": "外孙",
+          "女女": "外孙女",
+          "父兄子": "堂哥/堂弟",
+          "父兄女": "堂姐/堂妹",
+          "父弟子": "堂哥/堂弟",
+          "父弟女": "堂姐/堂妹",
+          "父姐子": "表哥/表弟",
+          "父姐女": "表姐/表妹",
+          "父妹子": "表哥/表弟",
+          "父妹女": "表姐/表妹",
+          "母兄子": "表哥/表弟",
+          "母兄女": "表姐/表妹",
+          "母弟子": "表哥/表弟",
+          "母弟女": "表姐/表妹",
+          "母姐子": "表哥/表弟",
+          "母姐女": "表姐/表妹",
+          "母妹子": "表哥/表弟",
+          "母妹女": "表姐/表妹",
+          "兄妻": "嫂子",
+          "弟妻": "弟媳",
+          "姐夫妻": "姐夫",
+          "妹夫妻": "妹夫",
+          "妻父": "岳父",
+          "妻母": "岳母",
+          "夫父": "公公",
+          "夫母": "婆婆",
+          "子妻": "儿媳",
+          "女夫": "女婿",
+          "祖父": "爷爷",
+          "祖母": "奶奶",
+          "外祖父": "外公",
+          "外祖母": "外婆",
+          "父父": "爷爷",
+          "父母": "奶奶",
+          "母父": "外公",
+          "母母": "外婆",
+          "父兄妻": "伯母",
+          "父弟妻": "婶婶",
+          "父姐夫妻": "姑父",
+          "父妹夫妻": "姑父",
+          "母兄妻": "舅妈",
+          "母弟妻": "舅妈",
+          "母姐夫妻": "姨父",
+          "母妹夫妻": "姨父"
+        };
+
+        if (table[path]) {
+          return "称呼：" + table[path];
+        }
+
+        // 简单组合推断
+        var last = tokens[tokens.length - 1];
+        if (last === "父") return "称呼：父辈长辈（爸爸/伯叔/舅舅等）";
+        if (last === "母") return "称呼：母辈长辈（妈妈/姑姑/姨妈等）";
+        if (last === "兄" || last === "弟") return "称呼：兄弟同辈或父辈叔伯";
+        if (last === "姐" || last === "妹") return "称呼：姐妹同辈或姑姑姨妈";
+        if (last === "子" || last === "女") return "称呼：晚辈";
+        return "关系链：" + tokens.join(" → ") + "，暂未收录精确称呼";
+      }
+
+      document.getElementById("btnKin").addEventListener("click", function () {
+        var input = document.getElementById("kinInput").value;
+        document.getElementById("kinResult").textContent = calcKin(input);
+      });
+
+      /* 6. 货币汇率（相对 USD 参考值） */
+      var currencies = {
+        CNY: { label: "人民币 CNY", usd: 0.138 },
+        USD: { label: "美元 USD", usd: 1 },
+        EUR: { label: "欧元 EUR", usd: 1.08 },
+        JPY: { label: "日元 JPY", usd: 0.0064 },
+        GBP: { label: "英镑 GBP", usd: 1.27 },
+        HKD: { label: "港币 HKD", usd: 0.128 },
+        KRW: { label: "韩元 KRW", usd: 0.00074 },
+        AUD: { label: "澳元 AUD", usd: 0.66 },
+        CAD: { label: "加元 CAD", usd: 0.73 },
+        SGD: { label: "新加坡元 SGD", usd: 0.74 }
+      };
+      fillSelect("curFrom", currencies, "CNY");
+      fillSelect("curTo", currencies, "USD");
+
+      document.getElementById("btnCur").addEventListener("click", function () {
+        var val = Number(document.getElementById("curVal").value);
+        var from = currencies[document.getElementById("curFrom").value];
+        var to = currencies[document.getElementById("curTo").value];
+        var out = document.getElementById("curResult");
+        if (!isFinite(val)) { out.textContent = "请输入有效金额"; return; }
+        var result = val * from.usd / to.usd;
+        out.innerHTML = val + " " + from.label + " ≈ <strong>" + fmt(result, 2) + " " + to.label + "</strong><br>参考汇率：1 " + from.label.split(" ")[0] + " ≈ " + fmt(from.usd / to.usd, 4) + " " + to.label.split(" ")[0];
+      });
+
+      /* 7. 大写金额 */
+      document.getElementById("btnRmb").addEventListener("click", function () {
+        var raw = document.getElementById("rmbInput").value.trim();
+        var out = document.getElementById("rmbResult");
+        if (!raw || !/^-?\d+(\.\d+)?$/.test(raw)) {
+          out.textContent = "请输入有效数字金额，例如 12345.67";
+          return;
+        }
+        out.innerHTML = "<strong>" + rmbUpper(Number(raw)) + "</strong>";
+      });
+
+      /* 8. BMI */
+      document.getElementById("btnBmi").addEventListener("click", function () {
+        var h = Number(document.getElementById("bmiHeight").value) / 100;
+        var w = Number(document.getElementById("bmiWeight").value);
+        var out = document.getElementById("bmiResult");
+        if (!(h > 0) || !(w > 0)) {
+          out.textContent = "请输入有效的升高和体重";
+          return;
+        }
+        var bmi = w / (h * h);
+        var level = "正常";
+        if (bmi < 18.5) level = "偏瘦";
+        else if (bmi < 24) level = "正常";
+        else if (bmi < 28) level = "超重";
+        else level = "肥胖";
+
+        var minNormal = 18.5 * h * h;
+        var maxNormal = 23.9 * h * h;
+        out.innerHTML =
+          "BMI：<strong>" + fmt(bmi, 1) + "</strong><br>" +
+          "体型：<strong>" + level + "</strong><br>" +
+          "正常范围参考：约 " + fmt(minNormal, 1) + " – " + fmt(maxNormal, 1) + " kg";
+      });
+
+      /* 9. 日期计算 */
+      (function initDate() {
+        var today = new Date();
+        var y = today.getFullYear();
+        var m = String(today.getMonth() + 1).padStart(2, "0");
+        var d = String(today.getDate()).padStart(2, "0");
+        var todayStr = y + "-" + m + "-" + d;
+        document.getElementById("dateA").value = todayStr;
+        document.getElementById("dateB").value = todayStr;
+      })();
+
+      document.getElementById("btnDate").addEventListener("click", function () {
+        var a = document.getElementById("dateA").value;
+        var b = document.getElementById("dateB").value;
+        var off = Number(document.getElementById("dateOffset").value) || 0;
+        var out = document.getElementById("dateResult");
+        if (!a || !b) { out.textContent = "请选择开始和结束日期"; return; }
+
+        var da = new Date(a + "T00:00:00");
+        var db = new Date(b + "T00:00:00");
+        var diffDays = Math.round((db - da) / 86400000);
+
+        var plus = new Date(da.getTime() + off * 86400000);
+        var py = plus.getFullYear();
+        var pm = String(plus.getMonth() + 1).padStart(2, "0");
+        var pd = String(plus.getDate()).padStart(2, "0");
+
+        out.innerHTML =
+          "两日期相差：<strong>" + diffDays + " 天</strong>（约 " + fmt(diffDays / 7, 2) + " 周）<br>" +
+          a + " 加 " + off + " 天：" + py + "-" + pm + "-" + pd;
+      });
+
+      /* 10. 时间转换 */
+      (function initDt() {
+        var now = new Date();
+        var pad = function (n) { return String(n).padStart(2, "0"); };
+        document.getElementById("dtInput").value =
+          now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) +
+          "T" + pad(now.getHours()) + ":" + pad(now.getMinutes());
+        document.getElementById("tsInput").value = Math.floor(now.getTime() / 1000);
+      })();
+
+      document.getElementById("btnTime").addEventListener("click", function () {
+        var tsRaw = document.getElementById("tsInput").value.trim();
+        var dtRaw = document.getElementById("dtInput").value;
+        var val = Number(document.getElementById("timeVal").value);
+        var from = document.getElementById("timeFrom").value;
+        var to = document.getElementById("timeTo").value;
+        var out = document.getElementById("timeResult");
+
+        var lines = [];
+
+        // 时间戳 -> 日期
+        if (tsRaw && /^-?\d+(\.\d+)?$/.test(tsRaw)) {
+          var ts = Number(tsRaw);
+          var ms = ts > 1e12 ? ts : ts * 1000;
+          var dt = new Date(ms);
+          if (!isNaN(dt.getTime())) {
+            lines.push("时间戳解析：" + dt.toLocaleString());
+          }
+        }
+
+        // 日期 -> 时间戳
+        if (dtRaw) {
+          var dt2 = new Date(dtRaw);
+          if (!isNaN(dt2.getTime())) {
+            lines.push("该日期的秒级时间戳：" + Math.floor(dt2.getTime() / 1000));
+          }
+        }
+
+        // 单位换算
+        var factors = { s: 1, m: 60, h: 3600, d: 86400 };
+        if (isFinite(val)) {
+          var res = val * factors[from] / factors[to];
+          lines.push(val + " " + from + " = " + fmt(res, 6) + " " + to);
+        }
+
+        out.innerHTML = lines.join("<br>") || "请输入有效时间";
+      });
+
+      /* 11. 质量单位 */
+      var massUnits = {
+        t: { label: "吨 t", factor: 1000 },
+        kg: { label: "千克 kg", factor: 1 },
+        g: { label: "克 g", factor: 0.001 },
+        mg: { label: "毫克 mg", factor: 1e-6 },
+        ug: { label: "微克 μg", factor: 1e-9 },
+        lb: { label: "磅 lb", factor: 0.45359237 },
+        oz: { label: "盎司 oz", factor: 0.0283495 },
+        jin: { label: "斤", factor: 0.5 },
+        liang: { label: "两", factor: 0.05 }
+      };
+      fillSelect("massFrom", massUnits, "kg");
+      fillSelect("massTo", massUnits, "g");
+
+      document.getElementById("btnMass").addEventListener("click", function () {
+        var val = Number(document.getElementById("massVal").value);
+        var from = massUnits[document.getElementById("massFrom").value];
+        var to = massUnits[document.getElementById("massTo").value];
+        var out = document.getElementById("massResult");
+        if (!isFinite(val)) { out.textContent = "请输入有效数字"; return; }
+        var res = val * from.factor / to.factor;
+        out.innerHTML = val + " " + from.label + " = <strong>" + fmt(res, 6) + " " + to.label + "</strong>";
+      });
+
+      /* 12. 角度转换 */
+      var angleUnits = {
+        deg: { label: "度 °", factor: 1 },
+        rad: { label: "弧度 rad", factor: 180 / Math.PI },
+        grad: { label: "百分度 grad", factor: 0.9 },
+        turn: { label: "圈 turn", factor: 360 },
+        arcmin: { label: "分 ′", factor: 1 / 60 },
+        arcsec: { label: "秒 ″", factor: 1 / 3600 }
+      };
+      fillSelect("angFrom", angleUnits, "deg");
+      fillSelect("angTo", angleUnits, "rad");
+
+      document.getElementById("btnAng").addEventListener("click", function () {
+        var val = Number(document.getElementById("angVal").value);
+        var from = angleUnits[document.getElementById("angFrom").value];
+        var to = angleUnits[document.getElementById("angTo").value];
+        var out = document.getElementById("angResult");
+        if (!isFinite(val)) { out.textContent = "请输入有效数字"; return; }
+        var res = val * from.factor / to.factor;
+        out.innerHTML = val + " " + from.label + " = <strong>" + fmt(res, 6) + " " + to.label + "</strong>";
+      });
+    })();
+  </script>
+</body>
+</html>
