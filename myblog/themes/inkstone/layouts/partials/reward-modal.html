@@ -1,0 +1,280 @@
+<div
+  class="ink-reward-overlay"
+  id="inkRewardModal"
+  aria-hidden="true"
+  data-wechat-src="{{ "reward/wechat.png" | relURL }}?v=20261231"
+  data-alipay-src="{{ "reward/alipay.png" | relURL }}?v=20261231"
+>
+  <div
+    class="ink-reward-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="inkRewardTitle"
+  >
+    <button
+      class="ink-reward-close"
+      id="inkRewardClose"
+      type="button"
+      aria-label="关闭"
+    >×</button>
+
+    <h2 class="ink-reward-title" id="inkRewardTitle">
+      打赏支持 YangQiankun.com
+    </h2>
+
+    <p class="ink-reward-lead">
+      如果这里的内容对你有价值，不妨支持一下我吧，<br />
+      所得用于博客维护、阅读与持续写作。
+    </p>
+
+    <div class="ink-reward-tabs" role="tablist" aria-label="选择赞赏方式">
+      <button
+        class="ink-reward-tab active"
+        type="button"
+        role="tab"
+        aria-selected="true"
+        data-pay="wechat"
+      >微信</button>
+      <button
+        class="ink-reward-tab"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        data-pay="alipay"
+      >支付宝</button>
+    </div>
+
+    <div
+      class="ink-reward-qr-wrap"
+      id="inkRewardQrWrap"
+      title="点击放大二维码"
+    >
+      <img
+        id="inkRewardQrImg"
+        src="{{ "reward/wechat.png" | relURL }}?v=20261231"
+        alt="微信赞赏二维码"
+      />
+      <div class="ink-reward-placeholder" id="inkRewardPlaceholder" hidden>
+        <strong id="inkRewardPhTitle">微信赞赏码</strong>
+        <span id="inkRewardPhDesc">上传图片至<br />static/reward/wechat.png</span>
+      </div>
+      <span class="ink-reward-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M2 20h2c.55 0 1-.45 1-1v-9c0-.55-.45-1-1-1H2v11zm19.83-7.12c.11-.25.17-.52.17-.8V11c0-1.1-.9-2-2-2h-5.5l.92-4.65c.05-.22.02-.46-.08-.66-.23-.45-.52-.86-.88-1.22L14 2 7.59 8.41C7.21 8.79 7 9.3 7 9.83v7.84C7 18.95 8.05 20 9.34 20h8.11c.7 0 1.36-.37 1.72-.97l2.66-6.15z"/>
+        </svg>
+      </span>
+    </div>
+
+    <p class="ink-reward-caption" id="inkRewardCaption">
+      微信扫一扫，点击二维码可放大
+    </p>
+
+    <div class="ink-reward-actions">
+      <a
+        class="ink-reward-btn ink-reward-contact"
+        href="mailto:me@yangqiankun.com"
+      >联系作者</a>
+      <button
+        class="ink-reward-btn ink-reward-dismiss"
+        id="inkRewardDismiss"
+        type="button"
+      >下次再说</button>
+    </div>
+  </div>
+</div>
+
+<div class="ink-reward-lightbox" id="inkRewardLightbox" aria-hidden="true">
+  <div class="ink-reward-lightbox-box">
+    <img id="inkRewardLightboxImg" src="" alt="赞赏二维码放大图" />
+    <div class="ink-reward-lightbox-label" id="inkRewardLightboxLabel">
+      微信赞赏
+    </div>
+    <div class="ink-reward-lightbox-sub">点击空白处或按 Esc 关闭</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  if (window.__inkRewardModalInit) return;
+  window.__inkRewardModalInit = true;
+
+  var modal = document.getElementById("inkRewardModal");
+  if (!modal) return;
+
+  var closeBtn = document.getElementById("inkRewardClose");
+  var dismissBtn = document.getElementById("inkRewardDismiss");
+  var tabs = modal.querySelectorAll(".ink-reward-tab");
+  var qrWrap = document.getElementById("inkRewardQrWrap");
+  var qrImg = document.getElementById("inkRewardQrImg");
+  var placeholder = document.getElementById("inkRewardPlaceholder");
+  var phTitle = document.getElementById("inkRewardPhTitle");
+  var phDesc = document.getElementById("inkRewardPhDesc");
+  var caption = document.getElementById("inkRewardCaption");
+
+  var lightbox = document.getElementById("inkRewardLightbox");
+  var lightboxImg = document.getElementById("inkRewardLightboxImg");
+  var lightboxLabel = document.getElementById("inkRewardLightboxLabel");
+
+  var wechatSrc =
+    modal.dataset.wechatSrc || "/reward/wechat.png?v=20261231";
+  var alipaySrc =
+    modal.dataset.alipaySrc || "/reward/alipay.png?v=20261231";
+
+  var PAY = {
+    wechat: {
+      label: "微信赞赏",
+      alt: "微信赞赏二维码",
+      src: wechatSrc,
+      phTitle: "微信赞赏码",
+      phDesc: "上传图片至<br>static/reward/wechat.png",
+      caption: "微信扫一扫，点击二维码可放大"
+    },
+    alipay: {
+      label: "支付宝赞赏",
+      alt: "支付宝赞赏二维码",
+      src: alipaySrc,
+      phTitle: "支付宝赞赏码",
+      phDesc: "上传图片至<br>static/reward/alipay.png",
+      caption: "支付宝扫一扫，点击二维码可放大"
+    }
+  };
+
+  var current = "wechat";
+  var previousOverflow = "";
+  var lastFocus = null;
+
+  function lockScroll(lock) {
+    if (lock) {
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = previousOverflow;
+    }
+  }
+
+  function showImage() {
+    qrImg.style.display = "block";
+    qrImg.hidden = false;
+    placeholder.hidden = true;
+  }
+
+  function showPlaceholder() {
+    qrImg.style.display = "none";
+    qrImg.hidden = true;
+    placeholder.hidden = false;
+  }
+
+  function loadPay(key) {
+    var item = PAY[key];
+    if (!item) return;
+
+    current = key;
+
+    tabs.forEach(function (btn) {
+      var active = btn.dataset.pay === key;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+
+    placeholder.hidden = true;
+    qrImg.hidden = false;
+    qrImg.style.display = "block";
+    qrImg.alt = item.alt;
+    qrImg.src = item.src;
+
+    phTitle.textContent = item.phTitle;
+    phDesc.innerHTML = item.phDesc;
+    caption.textContent = item.caption;
+
+    if (qrImg.complete) {
+      if (qrImg.naturalWidth > 0) {
+        showImage();
+      } else {
+        showPlaceholder();
+      }
+    }
+  }
+
+  qrImg.addEventListener("error", showPlaceholder);
+  qrImg.addEventListener("load", showImage);
+
+  tabs.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      loadPay(btn.dataset.pay);
+    });
+  });
+
+  function openLightbox() {
+    if (qrImg.hidden || qrImg.style.display === "none") return;
+
+    var item = PAY[current];
+    lightboxImg.src = item.src;
+    lightboxImg.alt = item.alt;
+    lightboxLabel.textContent = item.label;
+
+    lightbox.classList.add("show");
+    lightbox.setAttribute("aria-hidden", "false");
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove("show");
+    lightbox.setAttribute("aria-hidden", "true");
+  }
+
+  function openModal() {
+    lastFocus = document.activeElement;
+
+    modal.classList.add("show");
+    modal.setAttribute("aria-hidden", "false");
+    lockScroll(true);
+
+    setTimeout(function () {
+      if (closeBtn) closeBtn.focus();
+    }, 30);
+  }
+
+  function closeModal() {
+    closeLightbox();
+
+    modal.classList.remove("show");
+    modal.setAttribute("aria-hidden", "true");
+    lockScroll(false);
+
+    if (lastFocus && typeof lastFocus.focus === "function") {
+      try {
+        lastFocus.focus();
+      } catch (e) {}
+    }
+  }
+
+  qrWrap.addEventListener("click", openLightbox);
+
+  lightbox.addEventListener("click", function (e) {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  closeBtn.addEventListener("click", closeModal);
+  dismissBtn.addEventListener("click", closeModal);
+
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+
+    if (lightbox.classList.contains("show")) {
+      closeLightbox();
+    } else if (modal.classList.contains("show")) {
+      closeModal();
+    }
+  });
+
+  window.openRewardModal = openModal;
+  window.closeRewardModal = closeModal;
+
+  loadPay("wechat");
+})();
+</script>
