@@ -1,0 +1,38 @@
+{{- $raw := .Inner | strings.TrimSpace -}}
+{{- $lines := slice -}}
+{{- range (split $raw "\n") -}}
+  {{- $t := . | strings.TrimSpace -}}
+  {{- if $t -}}{{- $lines = $lines | append $t -}}{{- end -}}
+{{- end -}}
+{{- if gt (len $lines) 0 -}}
+{{- $fallback := index ($lines | shuffle) 0 -}}
+<blockquote class="home-quote">
+  <p><strong class="home-quote-text">{{ $fallback }}</strong></p>
+</blockquote>
+<script>
+(function () {
+  var quotes = {{ $lines | jsonify | safeJS }};
+  var el = document.currentScript && document.currentScript.previousElementSibling;
+  if (!el || !quotes || !quotes.length) return;
+
+  var textEl = el.querySelector(".home-quote-text");
+  if (!textEl) return;
+
+  var last = -1;
+  try {
+    last = parseInt(sessionStorage.getItem("home-quote-idx"), 10);
+  } catch (e) {}
+
+  var idx = Math.floor(Math.random() * quotes.length);
+  if (quotes.length > 1 && idx === last) {
+    idx = (idx + 1) % quotes.length;
+  }
+
+  try {
+    sessionStorage.setItem("home-quote-idx", String(idx));
+  } catch (e) {}
+
+  textEl.textContent = quotes[idx];
+})();
+</script>
+{{- end -}}
