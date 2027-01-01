@@ -52,31 +52,37 @@
     font-size: 12px;
     line-height: 1.5;
     color: #86868b;
+    text-align: left !important;
   }
 
   .apple-footer-inner {
     max-width: 980px;
+    width: 100%;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    justify-content: flex-start;
     gap: 8px;
-    width: 100%;
+    text-align: left !important;
   }
 
-  /* 版权与 CC 徽章同一行，垂直居中对齐 */
   .cc-license-row {
     display: flex;
     align-items: center;
+    justify-content: flex-start;
     flex-wrap: wrap;
-    gap: 6px 12px;
+    gap: 6px 10px;
     width: 100%;
+    text-align: left !important;
   }
 
   .apple-footer-copy {
     font-size: 12px;
-    line-height: 1.5;
+    line-height: 1.6;
     color: #86868b;
+    text-align: left !important;
+    margin: 0;
   }
 
   .apple-footer a {
@@ -88,7 +94,7 @@
     text-decoration: underline;
   }
 
-  /* CC 徽章：高度、字号与版权一致，图标大小对齐文字 */
+  /* CC 徽章：高度与版权字号协调，左对齐不跑位 */
   .apple-footer a.cc-badge {
     display: inline-flex;
     align-items: center;
@@ -104,6 +110,8 @@
     line-height: 1;
     text-decoration: none;
     vertical-align: middle;
+    flex: none;
+    white-space: nowrap;
     transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
   }
 
@@ -131,9 +139,12 @@
   }
 
   .cc-deed-note {
+    width: 100%;
+    margin: 0;
     font-size: 11.5px;
-    line-height: 1.6;
+    line-height: 1.65;
     color: #86868b;
+    text-align: left !important;
   }
 
   html[data-theme="dark"] .apple-footer {
@@ -186,11 +197,33 @@
     }
   }
 
+  /* 手机端：统一左对齐，版权文字自然换行，徽章与说明紧跟在下方 */
   @media (max-width: 734px) {
+    .apple-footer {
+      padding: 16px 14px;
+    }
+
+    .apple-footer-inner {
+      gap: 8px;
+    }
+
     .cc-license-row {
-      align-items: flex-start;
       flex-direction: column;
-      gap: 6px;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 8px;
+    }
+
+    .apple-footer-copy {
+      width: 100%;
+      font-size: 12px;
+      line-height: 1.65;
+      word-break: break-word;
+    }
+
+    .cc-deed-note {
+      font-size: 11.5px;
+      line-height: 1.65;
     }
   }
 </style>
