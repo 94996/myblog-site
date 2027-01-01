@@ -809,7 +809,6 @@
         }
       });
 
-      // 隐藏多余的小墨/角色工具栏按钮
       others.forEach(function (el) {
         if (classifyIcon(el) === "littleguy") {
           el.style.display = "none";
@@ -817,7 +816,6 @@
       });
 
       if (a11yTarget) {
-        // 有原生无障碍/字体按钮：保留原节点和功能，只替换图标
         a11yTarget.id = "inkstone-cheer-link";
         a11yTarget.style.display = "";
         var oldSvg = a11yTarget.querySelector("svg");
@@ -827,7 +825,6 @@
         return;
       }
 
-      // 首页没有原生无障碍按钮：在搜索图标后面主动注入一个
       var ref = searchItem || items[0];
       if (!ref || !ref.parentElement) return;
 
@@ -1055,11 +1052,104 @@
       }
     }
 
+    function findIconElementInSlot(slot) {
+      if (!slot) return null;
+      if (
+        slot.matches &&
+        slot.matches("a, button, [role='button']") &&
+        slot.querySelector("svg")
+      ) {
+        return slot;
+      }
+      var nodes = slot.querySelectorAll("a, button, [role='button']");
+      for (var i = 0; i < nodes.length; i++) {
+        if (nodes[i].querySelector("svg")) return nodes[i];
+      }
+      return null;
+    }
+
+    function reorderToolbar() {
+      var found = findToolbarContainer();
+      if (!found || !found.container) return;
+
+      var container = found.container;
+      var items = getIconItems(container);
+      if (items.length < 2) return;
+
+      var slotEntries = [];
+      var seenSlots = [];
+      var originalFirstSlot = null;
+
+      items.forEach(function (el) {
+        var slot = el;
+        while (slot && slot.parentElement && slot.parentElement !== container) {
+          slot = slot.parentElement;
+        }
+        if (!slot || slot.parentElement !== container) return;
+        if (seenSlots.indexOf(slot) !== -1) return;
+        seenSlots.push(slot);
+        if (!originalFirstSlot) originalFirstSlot = slot;
+
+        var iconEl = findIconElementInSlot(slot) || el;
+        slotEntries.push({
+          slot: slot,
+          type: classifyIcon(iconEl)
+        });
+      });
+
+      if (slotEntries.length < 2 || !originalFirstSlot) return;
+
+      var ORDER = {
+        search: 1,
+        rss: 2,
+        theme: 3,
+        reward: 4,
+        github: 5,
+        cheer: 6
+      };
+
+      var beforeTypes = slotEntries.map(function (e) {
+        return e.type;
+      });
+
+      var sorted = slotEntries.slice().sort(function (a, b) {
+        var oa = ORDER[a.type] || 99;
+        var ob = ORDER[b.type] || 99;
+        if (oa !== ob) return oa - ob;
+        return 0;
+      });
+
+      var afterTypes = sorted.map(function (e) {
+        return e.type;
+      });
+
+      if (beforeTypes.join(",") === afterTypes.join(",")) return;
+
+      var marker = document.createComment("inkstone-order");
+      container.insertBefore(marker, originalFirstSlot);
+
+      slotEntries.forEach(function (entry) {
+        if (entry.slot.parentNode === container) {
+          container.removeChild(entry.slot);
+        }
+      });
+
+      var insertPoint = marker.nextSibling;
+      sorted.forEach(function (entry) {
+        container.insertBefore(entry.slot, insertPoint);
+      });
+
+      if (marker.parentNode) {
+        marker.parentNode.removeChild(marker);
+      }
+    }
+
     function runEnhancements() {
       try { replaceSiteTitle(); } catch (e) {}
       try { injectCheerIcon(); } catch (e) {}
       try { injectGithubIcon(); } catch (e) {}
       try { injectRewardIcon(); } catch (e) {}
+      try { reorderToolbar(); } catch (e) {}
     }
 
     function startObservers() {
