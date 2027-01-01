@@ -50,7 +50,7 @@
     border-top: 1px solid #d2d2d7;
     font-family: inherit;
     font-size: 12px;
-    line-height: 1.65;
+    line-height: 1.5;
     color: #86868b;
   }
 
@@ -61,18 +61,22 @@
     display: block;
   }
 
-  /* 版权与 CC 署名同一行 */
+  /* 版权与 CC 署名为同一行，垂直居中对齐 */
   .footer-copyright-line {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 4px 10px;
     width: 100%;
     text-align: left !important;
-    line-height: 1.75;
   }
 
   .apple-footer-copy {
-    display: inline;
+    display: inline-block;
     font-size: 12px;
-    line-height: 1.75;
+    font-weight: 400;
+    line-height: 1.5;
     color: #86868b;
   }
 
@@ -85,24 +89,22 @@
     text-decoration: underline;
   }
 
-  /* CC 署名：无背景无边框，字号和位置与版权看齐 */
+  /* CC 徽章：无底色无边框，颜色字号行高与版权一致 */
   .apple-footer a.cc-badge {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    height: auto;
     padding: 0;
-    margin-left: 6px;
+    margin: 0;
     border: none;
     border-radius: 0;
     background: transparent;
     color: #86868b;
+    font-family: inherit;
     font-size: 12px;
     font-weight: 400;
-    line-height: 1.75;
-    letter-spacing: 0;
+    line-height: 1.5;
     text-decoration: none;
-    vertical-align: baseline;
     white-space: nowrap;
     transition: color 0.15s ease;
   }
@@ -117,20 +119,21 @@
     align-items: center;
     gap: 2px;
     line-height: 0;
-    transform: translateY(-0.5px);
+    flex: none;
   }
 
   .cc-icons svg {
-    width: 13px;
-    height: 13px;
+    width: 11.5px;
+    height: 11.5px;
     display: block;
   }
 
   .cc-badge-text {
-    line-height: inherit;
+    display: inline-block;
+    line-height: 1.5;
   }
 
-  /* 底部授权说明：居中显示 */
+  /* 底部授权说明：居中 */
   .cc-deed-note {
     display: block;
     width: 100%;
@@ -195,11 +198,7 @@
     }
 
     .footer-copyright-line {
-      line-height: 1.8;
-    }
-
-    .apple-footer a.cc-badge {
-      margin-left: 4px;
+      gap: 4px 8px;
     }
 
     .cc-deed-note {
