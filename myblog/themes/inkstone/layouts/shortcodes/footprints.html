@@ -73,7 +73,7 @@
     <div class="ink-fp-map-panel" id="inkFpMapPanel">
       <div class="ink-fp-map-head">
         <span class="ink-fp-map-title">地图足迹</span>
-        <span class="ink-fp-map-hint">点击标记或卡片联动</span>
+        <span class="ink-fp-map-hint">点击标记或卡片联动 · 滚轮缩放</span>
       </div>
       <div class="ink-fp-map-wrap">
         <div id="inkFootprintMap" class="ink-fp-map" aria-label="足迹地图"></div>
@@ -122,7 +122,7 @@
     --fp-tab-text: #71685e;
     --fp-map-bg: #eef1f3;
 
-    margin: 32px 0;
+    margin: 28px 0 32px;
     color: var(--fp-text);
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
       "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -168,20 +168,20 @@
     justify-content: space-between;
     gap: 16px;
     flex-wrap: wrap;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
   }
 
   .ink-footprints-title {
-    margin: 0 0 6px;
+    margin: 0 0 4px;
     font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 600;
     color: var(--fp-text-strong);
   }
 
   .ink-footprints-sub {
     margin: 0;
-    font-size: 12.5px;
+    font-size: 12px;
     color: var(--fp-muted);
   }
 
@@ -192,8 +192,8 @@
   }
 
   .ink-fp-filter {
-    height: 30px;
-    padding: 0 12px;
+    height: 28px;
+    padding: 0 11px;
     border: 1px solid transparent;
     border-radius: 8px;
     background: var(--fp-tab-bg);
@@ -229,17 +229,17 @@
 
   .ink-fp-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-    gap: 18px;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 14px;
     align-items: start;
   }
 
   .ink-fp-map-panel {
     position: sticky;
     top: 88px;
-    padding: 12px;
+    padding: 10px;
     border: 1px solid var(--fp-card-border);
-    border-radius: 14px;
+    border-radius: 12px;
     background: var(--fp-card-bg);
   }
 
@@ -248,8 +248,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 10px;
-    font-size: 12px;
+    margin-bottom: 8px;
+    padding: 0 2px;
+    font-size: 11.5px;
+    line-height: 1.4;
   }
 
   .ink-fp-map-title {
@@ -263,7 +265,7 @@
 
   .ink-fp-map-wrap {
     position: relative;
-    border-radius: 10px;
+    border-radius: 9px;
     overflow: hidden;
     border: 1px solid var(--fp-card-border);
     background: var(--fp-map-bg);
@@ -271,7 +273,7 @@
 
   .ink-fp-map {
     width: 100%;
-    height: 440px;
+    height: 395px;
     background: var(--fp-map-bg);
   }
 
@@ -290,16 +292,17 @@
     z-index: 2;
   }
 
+  /* 右侧列表：紧凑纵向排列 */
   .ink-footprints-list {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
 
   .ink-fp-card {
-    padding: 16px 18px;
+    padding: 11px 14px;
     border: 1px solid var(--fp-card-border);
-    border-radius: 12px;
+    border-radius: 10px;
     background: var(--fp-card-bg);
     cursor: pointer;
     transition: transform 0.16s ease, border-color 0.16s ease,
@@ -307,7 +310,7 @@
   }
 
   .ink-fp-card:hover {
-    transform: translateY(-2px);
+    transform: translateY(-1px);
     border-color: var(--fp-faint);
   }
 
@@ -329,10 +332,11 @@
   .ink-fp-meta {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
-    margin-bottom: 8px;
-    font-size: 11.5px;
+    margin-bottom: 4px;
+    font-size: 11px;
+    line-height: 1.35;
     color: var(--fp-faint);
   }
 
@@ -345,28 +349,30 @@
   }
 
   .ink-fp-city {
-    margin: 0 0 6px;
+    margin: 0 0 3px;
     font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
-    font-size: 17px;
+    font-size: 15.5px;
+    line-height: 1.3;
     font-weight: 600;
     color: var(--fp-text-strong);
   }
 
   .ink-fp-note {
-    margin: 0 0 10px;
-    font-size: 13px;
-    line-height: 1.7;
+    margin: 0 0 5px;
+    font-size: 12.5px;
+    line-height: 1.55;
     color: var(--fp-muted);
   }
 
   .ink-fp-loc-btn {
     display: inline-block;
-    font-size: 11.5px;
+    font-size: 11px;
+    line-height: 1.2;
     color: var(--fp-accent);
     opacity: 0.85;
   }
 
-  /* Leaflet 基础样式不依赖外部 css 的图标图 */
+  /* Leaflet 基础样式 */
   .ink-fp-map .leaflet-container {
     font-family: inherit;
     background: var(--fp-map-bg);
@@ -415,14 +421,14 @@
   }
 
   .ink-fp-map .leaflet-popup-content {
-    margin: 12px 14px;
-    line-height: 1.6;
+    margin: 11px 13px;
+    line-height: 1.55;
   }
 
   .ink-fp-popup-date {
     font-size: 11px;
     color: #978d80;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
   }
 
   .ink-fp-popup-city {
@@ -436,7 +442,7 @@
   .ink-fp-popup-loc {
     font-size: 11.5px;
     color: #71685e;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
 
   .ink-fp-popup-note {
@@ -510,6 +516,7 @@
     .ink-footprints-head {
       align-items: flex-start;
       flex-direction: column;
+      gap: 10px;
     }
 
     .ink-fp-map-hint {
@@ -517,7 +524,7 @@
     }
 
     .ink-fp-card {
-      padding: 14px 16px;
+      padding: 10px 13px;
     }
   }
 </style>
@@ -600,7 +607,6 @@ window.__INK_FP_CDN__ = {{ .Site.Params.jsdelivrMirror | default "https://cdn.js
     "台湾": [121.5654, 25.033]
   };
 
-  /* WGS84 -> GCJ02 */
   function outOfChina(lng, lat) {
     return !(lng > 73.66 && lng < 135.05 && lat > 3.86 && lat < 53.55);
   }
@@ -909,7 +915,9 @@ window.__INK_FP_CDN__ = {{ .Site.Params.jsdelivrMirror | default "https://cdn.js
   function initMap(L) {
     map = L.map(mapEl, {
       zoomControl: true,
-      scrollWheelZoom: false,
+      /* 鼠标放到地图上可直接滚轮缩放 */
+      scrollWheelZoom: true,
+      wheelPxPerZoomLevel: 100,
       minZoom: 3,
       maxZoom: 18,
       attributionControl: true
