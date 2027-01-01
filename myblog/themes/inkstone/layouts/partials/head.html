@@ -409,6 +409,14 @@
     animation: inkCheerJump 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
+  #inkstone-cheer-link.ink-cheer-off {
+    opacity: 0.35 !important;
+  }
+
+  #inkstone-cheer-link.ink-cheer-off svg {
+    filter: grayscale(1);
+  }
+
   @keyframes inkCheerJump {
     0% { transform: translateY(0) scale(1); }
     30% { transform: translateY(-7px) scale(1.12); }
@@ -503,18 +511,7 @@
     var githubUrl = "https://github.com/94996/myblog-site";
     var rewardUrl = "/reward/";
     var observer = null;
-    var lastCheerAt = 0;
     var lastPointerActAt = 0;
-    var littleGuyHooked = false;
-
-    var CHEER_PHRASES = [
-      "加油！",
-      "今天也要开心呀",
-      "欢迎来到 Yang.Qiankun 的小窝",
-      "辛苦啦，休息一下",
-      "一切都会顺利的！",
-      "记得喝水哦"
-    ];
 
     function isInjectedIcon(el) {
       return !!(
@@ -860,73 +857,151 @@
       clearTimeout(bubble.__inkTimer);
       bubble.__inkTimer = setTimeout(function () {
         bubble.classList.remove("show");
-      }, 1900);
+      }, 1600);
     }
 
-    function findLittleGuyElement() {
+    function findLittleGuyToggle() {
+      var candidates = [];
+      var sels = [
+        "[data-little-guy-toggle]",
+        "[data-littleguy-toggle]",
+        "#little-guy-toggle",
+        ".little-guy-toggle",
+        ".littleguy-toggle",
+        "button[aria-label*='小墨']",
+        "button[title*='小墨']",
+        "button[aria-label*='little' i]",
+        "button[title*='little' i]",
+        "button[aria-label*='角色']",
+        "button[title*='角色']"
+      ];
+
+      function add(el) {
+        if (!el) return;
+        if (el.id === "inkstone-cheer-link") return;
+        if (el.closest && el.closest("#inkstone-cheer-link")) return;
+        if (candidates.indexOf(el) === -1) candidates.push(el);
+      }
+
+      sels.forEach(function (s) {
+        try {
+          var list = document.querySelectorAll(s);
+          for (var i = 0; i < list.length; i++) add(list[i]);
+        } catch (e) {}
+      });
+
+      var all = document.querySelectorAll("button, [role='button']");
+      for (var j = 0; j < all.length; j++) {
+        var el = all[j];
+        if (el.id === "inkstone-cheer-link") continue;
+        if (el.closest && el.closest("#inkstone-cheer-link")) continue;
+        if (isLittleGuyButton(el)) add(el);
+      }
+
+      for (var k = 0; k < candidates.length; k++) {
+        if (candidates[k].getAttribute("aria-pressed") !== null) return candidates[k];
+      }
+      return candidates[0] || null;
+    }
+
+    function getLittleGuyToggle() {
+      var t = window.__inkstoneLittleGuyToggle;
+      if (t && document.documentElement.contains(t)) return t;
+      t = findLittleGuyToggle();
+      if (t) window.__inkstoneLittleGuyToggle = t;
+      return t;
+    }
+
+    function isLittleGuyEnabled() {
+      var toggle = getLittleGuyToggle();
+      if (toggle) {
+        var pressed = toggle.getAttribute("aria-pressed");
+        if (pressed === "true") return true;
+        if (pressed === "false") return false;
+
+        var cls = String(toggle.className || "").toLowerCase();
+        if (/(^|\s)(on|active|enabled|checked)(\s|$)/.test(cls)) return true;
+        if (/(^|\s)(off|inactive|disabled|unchecked)(\s|$)/.test(cls)) return false;
+
+        var state = (toggle.getAttribute("data-state") || "").toLowerCase();
+        if (state === "on" || state === "enabled" || state === "true") return true;
+        if (state === "off" || state === "disabled" || state === "false") return false;
+      }
+
       var api = window.inkstoneLittleGuy;
       if (api) {
-        if (api.canvas && api.canvas.getBoundingClientRect) return api.canvas;
-        if (api.el && api.el.getBoundingClientRect) return api.el;
-        if (api.element && api.element.getBoundingClientRect) return api.element;
-        if (api.root && api.root.getBoundingClientRect) return api.root;
+        if (typeof api.enabled === "boolean") return api.enabled;
+        if (typeof api.isEnabled === "function") {
+          try { return !!api.isEnabled(); } catch (e) {}
+        }
       }
-      return (
-        document.querySelector("#little-guy, #little-guy-canvas, .little-guy, .little-guy-canvas, [data-little-guy]") ||
-        null
+
+      var canvas = document.querySelector(
+        "#little-guy-canvas, .little-guy-canvas, canvas.little-guy, .little-guy canvas, #little-guy, .little-guy"
       );
+      if (canvas) return true;
+
+      // 没有明确证据时默认开启，避免初始误显示关闭
+      return true;
     }
 
-    function invokeLittleGuy(phrase) {
-      var api = window.inkstoneLittleGuy;
-      var canvas = findLittleGuyElement();
+    function syncCheerState() {
+      var cheer = document.getElementById("inkstone-cheer-link");
+      if (!cheer) return;
+      var enabled = isLittleGuyEnabled();
+      cheer.classList.toggle("ink-cheer-off", !enabled);
+      cheer.setAttribute("data-little-guy-state", enabled ? "on" : "off");
+    }
 
-      if (api && typeof api.action === "function") {
-        var available = [];
+    function toggleLittleGuy() {
+      var toggle = getLittleGuyToggle();
+      var handled = false;
+
+      if (toggle) {
         try {
-          if (typeof api.actions === "function") {
-            var acts = api.actions();
-            if (Array.isArray(acts)) {
-              available = acts.map(function (x) {
-                return typeof x === "string" ? x : (x && (x.name || x.id || x.key)) || "";
-              });
-            } else if (acts && typeof acts === "object") {
-              available = Object.keys(acts);
-            }
-          }
-        } catch (e) {}
-
-        function pick(cands) {
-          for (var i = 0; i < cands.length; i++) {
-            var c = cands[i];
-            for (var j = 0; j < available.length; j++) {
-              var a = String(available[j]);
-              if (a.toLowerCase() === c.toLowerCase() || a.indexOf(c) !== -1) {
-                return available[j];
-              }
-            }
-            if (!available.length) return c;
-          }
-          return null;
+          toggle.click();
+          handled = true;
+        } catch (e) {
+          try {
+            toggle.dispatchEvent(new MouseEvent("click", {
+              bubbles: true,
+              cancelable: true,
+              view: window
+            }));
+            handled = true;
+          } catch (e2) {}
         }
+      }
 
-        var mainAction = pick(["poke", "戳一戳", "wave", "打招呼", "jump", "跳一跳"]);
+      if (!handled && window.inkstoneLittleGuy) {
+        var api = window.inkstoneLittleGuy;
         try {
-          if (mainAction) api.action(mainAction);
-        } catch (e) {}
-
-        var bubbleAction = pick(["say", "bubble", "speak", "气泡", "custom-bubble"]);
-        try {
-          if (bubbleAction) api.action(bubbleAction, phrase);
+          if (typeof api.toggle === "function") {
+            api.toggle();
+            handled = true;
+          } else if (typeof api.setEnabled === "function") {
+            api.setEnabled(!isLittleGuyEnabled());
+            handled = true;
+          } else if (typeof api.enable === "function" && typeof api.disable === "function") {
+            if (isLittleGuyEnabled()) api.disable();
+            else api.enable();
+            handled = true;
+          }
         } catch (e) {}
       }
 
-      if (canvas && canvas.getBoundingClientRect) {
-        var rect = canvas.getBoundingClientRect();
-        if (rect && (rect.width || rect.height)) {
-          showBubbleAt(rect, phrase);
+      // 切换后同步状态并显示提示气泡
+      setTimeout(function () {
+        syncCheerState();
+        var cheer = document.getElementById("inkstone-cheer-link");
+        if (cheer && cheer.getBoundingClientRect) {
+          var on = isLittleGuyEnabled();
+          showBubbleAt(cheer.getBoundingClientRect(), on ? "小墨已开启" : "小墨已关闭");
         }
-      }
+      }, 120);
+
+      setTimeout(syncCheerState, 400);
+      setTimeout(syncCheerState, 900);
     }
 
     function animateToolbarCheer() {
@@ -938,79 +1013,6 @@
       setTimeout(function () {
         cheerBtn.classList.remove("ink-cheering");
       }, 750);
-    }
-
-    function triggerCheer(from, phraseOverride) {
-      var now = Date.now();
-      if (now - lastCheerAt < 150) return;
-      lastCheerAt = now;
-
-      var phrase = phraseOverride || CHEER_PHRASES[Math.floor(Math.random() * CHEER_PHRASES.length)];
-      var cheerBtn = document.getElementById("inkstone-cheer-link");
-
-      animateToolbarCheer();
-
-      if (cheerBtn && cheerBtn.getBoundingClientRect) {
-        showBubbleAt(cheerBtn.getBoundingClientRect(), phrase);
-      }
-
-      // 通过主题小墨官方 API 联动页面角色（首页和文章页只要小墨激活都会响应）
-      invokeLittleGuy(phrase);
-    }
-
-    function hookLittleGuy() {
-      if (littleGuyHooked) return;
-      var api = window.inkstoneLittleGuy;
-      if (!api || typeof api.action !== "function" || api.__inkstoneCheerHooked) return;
-
-      var origAction = api.action;
-      try {
-        api.action = function (name) {
-          var s = String(name || "").toLowerCase();
-          if (
-            s.indexOf("poke") !== -1 ||
-            s.indexOf("戳") !== -1 ||
-            s.indexOf("wave") !== -1 ||
-            s.indexOf("打招呼") !== -1
-          ) {
-            animateToolbarCheer();
-            var cheerBtn = document.getElementById("inkstone-cheer-link");
-            if (cheerBtn && cheerBtn.getBoundingClientRect) {
-              showBubbleAt(cheerBtn.getBoundingClientRect(), CHEER_PHRASES[0]);
-            }
-          }
-          return origAction.apply(this, arguments);
-        };
-        api.__inkstoneCheerHooked = true;
-        littleGuyHooked = true;
-      } catch (e) {}
-    }
-
-    function stripFunctionalAttrs(el) {
-      el.removeAttribute("href");
-      el.removeAttribute("onclick");
-      el.removeAttribute("data-theme-toggle");
-      el.removeAttribute("data-a11y");
-      el.removeAttribute("data-immersive");
-      el.removeAttribute("data-font");
-      el.removeAttribute("data-sidebar");
-      el.removeAttribute("data-little-guy");
-      el.removeAttribute("aria-controls");
-      el.removeAttribute("aria-expanded");
-      el.removeAttribute("aria-pressed");
-      el.removeAttribute("aria-label");
-      el.removeAttribute("title");
-      el.removeAttribute("target");
-      el.removeAttribute("rel");
-      el.removeAttribute("download");
-      el.removeAttribute("hreflang");
-      el.removeAttribute("media");
-      el.removeAttribute("ping");
-      el.removeAttribute("referrerpolicy");
-      el.removeAttribute("disabled");
-      el.removeAttribute("aria-disabled");
-      el.removeAttribute("tabindex");
-      el.removeAttribute("hidden");
     }
 
     function ensureCheerButton() {
@@ -1026,19 +1028,21 @@
       var existingCheer = document.getElementById("inkstone-cheer-link");
       var searchItem = null;
       var ref = null;
-      var extras = [];
 
       items.forEach(function (el) {
         var type = classifyIcon(el);
+        if (type === "littleguy") {
+          if (!window.__inkstoneLittleGuyToggle) {
+            window.__inkstoneLittleGuyToggle = el;
+          }
+        }
         if (type === "search") searchItem = el;
-        else if (type === "littleguy" || type === "a11y") {
-          if (!ref) ref = el;
-        } else if (type !== "rss" && type !== "theme" && type !== "github" && type !== "reward") {
-          extras.push(el);
+        else if ((type === "littleguy" || type === "a11y") && !ref) {
+          ref = el;
         }
       });
 
-      // 隐藏多余的小墨/角色/其他按钮，只保留一个欢呼小人
+      // 隐藏多余的 littleguy / other 按钮，只留一个欢呼小人
       items.forEach(function (el) {
         if (el === ref) return;
         var t = classifyIcon(el);
@@ -1051,6 +1055,7 @@
         existingCheer.style.display = "";
         existingCheer.style.pointerEvents = "auto";
         existingCheer.removeAttribute("disabled");
+        syncCheerState();
         return;
       }
 
@@ -1060,11 +1065,10 @@
       var cheer = document.createElement("button");
       cheer.type = "button";
       cheer.id = "inkstone-cheer-link";
-      cheer.title = "欢呼小人";
-      cheer.setAttribute("aria-label", "欢呼小人");
+      cheer.title = "开启 / 关闭小墨";
+      cheer.setAttribute("aria-label", "开启 / 关闭小墨");
       cheer.style.pointerEvents = "auto";
 
-      // 继承相邻图标的布局类，去掉所有功能类，避免触发原主题按钮事件
       var cleanClass = String(ref.className || "")
         .replace(/\b(search|theme|dark|light|rss|feed|accessibility|a11y|font|little|guy|little-guy|toggle|active|is-open|immersive|sidebar)\b/gi, "")
         .trim();
@@ -1096,10 +1100,16 @@
 
       ref.parentElement.insertBefore(cheer, ref.nextSibling);
 
-      // 隐藏被替换掉的原按钮，防止重复显示小人
-      if (classifyIcon(ref) === "littleguy" || classifyIcon(ref) === "a11y" || classifyIcon(ref) === "other") {
+      // 隐藏被替换的原按钮，防止重复显示
+      if (
+        classifyIcon(ref) === "littleguy" ||
+        classifyIcon(ref) === "a11y" ||
+        classifyIcon(ref) === "other"
+      ) {
         ref.style.display = "none";
       }
+
+      syncCheerState();
     }
 
     function cloneToolbarLink(lastItem, id, title, svgNode) {
@@ -1316,16 +1326,16 @@
       var el = target.closest("#inkstone-cheer-link, #inkstone-reward-link, #inkstone-github-link");
       if (!el) return;
 
-      // 阻止主题原有按钮的委托/冒泡逻辑，避免点击后隐藏侧栏或切换模式
       e.preventDefault();
       e.stopPropagation();
       e.stopImmediatePropagation();
 
       if (el.id === "inkstone-cheer-link") {
         var now = Date.now();
-        if (now - lastPointerActAt < 220) return;
+        if (now - lastPointerActAt < 350) return;
         lastPointerActAt = now;
-        triggerCheer("toolbar");
+        animateToolbarCheer();
+        toggleLittleGuy();
         return;
       }
 
@@ -1349,7 +1359,7 @@
       try { injectGithubIcon(); } catch (e) {}
       try { injectRewardIcon(); } catch (e) {}
       try { reorderToolbar(); } catch (e) {}
-      try { hookLittleGuy(); } catch (e) {}
+      try { syncCheerState(); } catch (e) {}
     }
 
     function startObservers() {
@@ -1358,14 +1368,16 @@
         observer.observe(document.documentElement, {
           childList: true,
           subtree: true,
-          characterData: true
+          characterData: true,
+          attributes: true,
+          attributeFilter: ["aria-pressed", "class", "data-state", "style"]
         });
         setTimeout(function () {
           if (observer) {
             observer.disconnect();
             observer = null;
           }
-        }, 10000);
+        }, 12000);
       }
     }
 
