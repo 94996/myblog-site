@@ -6,7 +6,7 @@
   <div class="apple-footer-inner">
     <div class="footer-copyright-line">
       <span class="apple-footer-copy">
-        Copyright © {{ $yearText }} <a href="{{ "/" | relURL }}">YangQiankun.com</a> 保留所有权利。
+        © {{ $yearText }} <a href="{{ "/" | relURL }}">YangQiankun.com</a> 保留所有权利。
       </span>
     </div>
 
@@ -41,12 +41,13 @@
     display: block;
   }
 
+  /* 版权行居中 */
   .footer-copyright-line {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: center;
     width: 100%;
-    text-align: left !important;
+    text-align: center !important;
     line-height: 1.6;
   }
 
@@ -54,6 +55,7 @@
     font-size: 12px;
     line-height: 1.6;
     color: #86868b;
+    text-align: center !important;
   }
 
   .apple-footer a {
@@ -65,6 +67,7 @@
     text-decoration: underline;
   }
 
+  /* 底部授权说明：居中 */
   .cc-deed-note {
     display: block;
     width: 100%;
