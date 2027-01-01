@@ -1,0 +1,67 @@
+categories:
+  - 剧情
+  - 科幻
+  - 动画
+  - 悬疑
+  - 纪录片
+
+movies:
+  - title: "肖申克的救赎"
+    original_title: "The Shawshank Redemption"
+    year: "1994"
+    category: "剧情"
+    director: "弗兰克·德拉邦特"
+    rating: "9.7"
+    date: "2025-01-02"
+    poster: "/covers/movies/shawshank.jpg"
+    url: ""
+    note: "希望让人自由。"
+    color: "#4a3f35"
+
+  - title: "星际穿越"
+    original_title: "Interstellar"
+    year: "2014"
+    category: "科幻"
+    director: "克里斯托弗·诺兰"
+    rating: "9.4"
+    date: "2024-11-18"
+    poster: "/covers/movies/interstellar.jpg"
+    url: ""
+    note: "爱是唯一可以超越时间与空间的事物。"
+    color: "#2c3e50"
+
+  - title: "千与千寻"
+    original_title: "千と千尋の神隠し"
+    year: "2001"
+    category: "动画"
+    director: "宫崎骏"
+    rating: "9.4"
+    date: "2024-08-03"
+    poster: "/covers/movies/spirited-away.jpg"
+    url: ""
+    note: "不要回头，一直向前走。"
+    color: "#3e5c47"
+
+  - title: "盗梦空间"
+    original_title: "Inception"
+    year: "2010"
+    category: "科幻"
+    director: "克里斯托弗·诺兰"
+    rating: "9.4"
+    date: "2024-06-15"
+    poster: "/covers/movies/inception.jpg"
+    url: ""
+    note: "既然是做梦，就干脆做大点。"
+    color: "#43464d"
+
+  - title: "霸王别姬"
+    original_title: "Farewell My Concubine"
+    year: "1993"
+    category: "剧情"
+    director: "陈凯歌"
+    rating: "9.6"
+    date: "2024-04-20"
+    poster: "/covers/movies/farewell.jpg"
+    url: ""
+    note: "说好了一辈子，少一年、一天、一个时辰都不是一辈子。"
+    color: "#6e3b52"
