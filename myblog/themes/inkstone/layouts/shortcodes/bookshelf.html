@@ -1,0 +1,705 @@
+{{- $raw := .Site.Data.books | default slice -}}
+{{- $pages := where .Site.RegularPages "Section" "posts" -}}
+{{- $palette := slice "#8f3b2e" "#35506b" "#3e5c47" "#99642a" "#6e3b52" "#5b4334" "#3f5d5b" "#43464d" "#8b7556" "#41486e" -}}
+{{- $heights := slice 208 220 202 226 212 198 -}}
+{{- $statuses := slice -}}
+{{- $books := slice -}}
+
+{{- range $i, $it := $raw -}}
+  {{- $title := printf "%v" ($it.title | default "") -}}
+  {{- if $title -}}
+    {{- $author := printf "%v" ($it.author | default "") -}}
+    {{- $status := printf "%v" ($it.status | default "") -}}
+    {{- $note := printf "%v" ($it.note | default ($it.description | default "")) -}}
+    {{- $url := printf "%v" ($it.url | default "") -}}
+    {{- $slug := printf "%v" ($it.slug | default "") -}}
+    {{- $postTitle := printf "%v" ($it.post_title | default "") -}}
+    {{- $color := printf "%v" ($it.color | default (index $palette (mod $i (len $palette)))) -}}
+    {{- $fg := printf "%v" ($it.fg | default "#f8f3e8") -}}
+
+    {{- if not $url -}}
+      {{- if $slug -}}
+        {{- range $pages -}}
+          {{- if eq .Slug $slug -}}{{- $url = .RelPermalink -}}{{- end -}}
+        {{- end -}}
+      {{- else if $postTitle -}}
+        {{- range $pages -}}
+          {{- if eq .Title $postTitle -}}{{- $url = .RelPermalink -}}{{- end -}}
+        {{- end -}}
+      {{- else -}}
+        {{- range $pages -}}
+          {{- if eq .Title $title -}}{{- $url = .RelPermalink -}}{{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+
+    {{- $h := int ($it.height | default 0) -}}
+    {{- if eq $h 0 -}}
+      {{- $h = index $heights (mod $i (len $heights)) -}}
+    {{- end -}}
+
+    {{- $w := int ($it.width | default 0) -}}
+    {{- if eq $w 0 -}}
+      {{- $rc := strings.RuneCount $title -}}
+      {{- if gt $rc 8 -}}
+        {{- $w = 52 -}}
+      {{- else if gt $rc 5 -}}
+        {{- $w = 44 -}}
+      {{- else -}}
+        {{- $w = 38 -}}
+      {{- end -}}
+    {{- end -}}
+
+    {{- if and $status (not (in $statuses $status)) -}}
+      {{- $statuses = $statuses | append $status -}}
+    {{- end -}}
+
+    {{- $books = $books | append (dict
+        "title" $title
+        "author" $author
+        "status" $status
+        "note" $note
+        "url" $url
+        "color" $color
+        "fg" $fg
+        "height" $h
+        "width" $w
+    ) -}}
+  {{- end -}}
+{{- end -}}
+
+<section class="ink-bookshelf" id="inkBookshelf">
+  {{ if not $books }}
+    <div class="ink-bs-empty">
+      书架还是空的，在 <code>data/books.yaml</code> 里添加书本即可。
+    </div>
+  {{ else }}
+    <div class="ink-bs-top">
+      <div class="ink-bs-stats">
+        <span class="ink-bs-count" id="inkBsCount">共 {{ len $books }} 本</span>
+      </div>
+
+      {{ if $statuses }}
+      <div class="ink-bs-filters" role="tablist" aria-label="按阅读状态筛选">
+        <button class="ink-bs-filter active" type="button" data-status="all">全部</button>
+        {{- range $statuses }}
+          <button class="ink-bs-filter" type="button" data-status="{{ . }}">{{ . }}</button>
+        {{- end }}
+      </div>
+      {{ end }}
+    </div>
+
+    <div class="ink-bs-frame">
+      <div class="ink-bs-scroll" id="inkBsScroll">
+        <div class="ink-bs-track">
+          <div class="ink-bs-books" id="inkBsBooks">
+            {{- range $books -}}
+              {{- $hasUrl := ne .url "" -}}
+              {{- if $hasUrl }}
+              <a
+                class="ink-book"
+                href="{{ .url }}"
+                title="{{ .title }}"
+                data-title="{{ .title }}"
+                data-author="{{ .author }}"
+                data-status="{{ .status }}"
+                data-note="{{ .note }}"
+                data-url="{{ .url }}"
+                style="--book-h: {{ .height }}px; --book-w: {{ .width }}px; --spine-bg: {{ .color }}; --spine-fg: {{ .fg }};"
+              >
+              {{- else }}
+              <div
+                class="ink-book is-static"
+                title="{{ .title }}"
+                data-title="{{ .title }}"
+                data-author="{{ .author }}"
+                data-status="{{ .status }}"
+                data-note="{{ .note }}"
+                data-url=""
+                style="--book-h: {{ .height }}px; --book-w: {{ .width }}px; --spine-bg: {{ .color }}; --spine-fg: {{ .fg }};"
+              >
+              {{- end }}
+                <span class="ink-book-band ink-book-band-top" aria-hidden="true"></span>
+
+                <span class="ink-book-spine">
+                  <span class="ink-book-title">{{ .title }}</span>
+                </span>
+
+                {{- with .author }}
+                  <span class="ink-book-author">{{ . }}</span>
+                {{- end }}
+
+                <span class="ink-book-band ink-book-band-bottom" aria-hidden="true"></span>
+              {{- if $hasUrl }}</a>{{- else }}</div>{{- end }}
+            {{- end -}}
+          </div>
+
+          <div class="ink-bs-plank" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <span class="ink-bs-endcap ink-bs-endcap-left" aria-hidden="true"></span>
+      <span class="ink-bs-endcap ink-bs-endcap-right" aria-hidden="true"></span>
+    </div>
+
+    <div class="ink-book-preview" id="inkBookPreview" aria-live="polite">
+      <div class="ink-book-preview-main">
+        <strong class="ink-book-preview-title" id="inkBookPreviewTitle"></strong>
+        <span class="ink-book-preview-meta" id="inkBookPreviewMeta"></span>
+      </div>
+      <span class="ink-book-preview-note" id="inkBookPreviewNote"></span>
+      <span class="ink-book-preview-link" id="inkBookPreviewLink">查看笔记 →</span>
+    </div>
+
+    <div class="ink-bs-empty-filter" id="inkBsEmptyFilter" hidden>
+      当前筛选下没有书本，换个状态试试。
+    </div>
+  {{ end }}
+</section>
+
+<style>
+  .ink-bookshelf {
+    --bs-card-bg: #fffefc;
+    --bs-card-border: #e3ddd2;
+    --bs-text: #24211d;
+    --bs-text-strong: #141210;
+    --bs-muted: #71685e;
+    --bs-faint: #978d80;
+    --bs-accent: #9f4335;
+    --bs-tab-bg: #efeae0;
+    --bs-tab-text: #71685e;
+    --bs-shelf-wall: #ebe3d6;
+    --bs-shelf-wall-top: rgba(0, 0, 0, 0.06);
+    --bs-shelf-wall-edge: rgba(0, 0, 0, 0.07);
+    --bs-plank-top: #d9cbb4;
+    --bs-plank-mid: #c0a987;
+    --bs-plank-bottom: #9d815c;
+    --bs-plank-shadow: rgba(40, 28, 16, 0.22);
+
+    margin: 0 0 32px;
+    padding: 0;
+    color: var(--bs-text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  html[data-theme="dark"] .ink-bookshelf {
+    --bs-card-bg: #26221e;
+    --bs-card-border: #38322b;
+    --bs-text: #d8d1c7;
+    --bs-text-strong: #f3eee7;
+    --bs-muted: #a09689;
+    --bs-faint: #7f7569;
+    --bs-accent: #de7a68;
+    --bs-tab-bg: #332e28;
+    --bs-tab-text: #a09689;
+    --bs-shelf-wall: #1c1916;
+    --bs-shelf-wall-top: rgba(0, 0, 0, 0.3);
+    --bs-shelf-wall-edge: rgba(0, 0, 0, 0.32);
+    --bs-plank-top: #5a4635;
+    --bs-plank-mid: #423325;
+    --bs-plank-bottom: #2a1f16;
+    --bs-plank-shadow: rgba(0, 0, 0, 0.5);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) .ink-bookshelf {
+      --bs-card-bg: #26221e;
+      --bs-card-border: #38322b;
+      --bs-text: #d8d1c7;
+      --bs-text-strong: #f3eee7;
+      --bs-muted: #a09689;
+      --bs-faint: #7f7569;
+      --bs-accent: #de7a68;
+      --bs-tab-bg: #332e28;
+      --bs-tab-text: #a09689;
+      --bs-shelf-wall: #1c1916;
+      --bs-shelf-wall-top: rgba(0, 0, 0, 0.3);
+      --bs-shelf-wall-edge: rgba(0, 0, 0, 0.32);
+      --bs-plank-top: #5a4635;
+      --bs-plank-mid: #423325;
+      --bs-plank-bottom: #2a1f16;
+      --bs-plank-shadow: rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  .ink-bookshelf *,
+  .ink-bookshelf *::before,
+  .ink-bookshelf *::after {
+    box-sizing: border-box;
+  }
+
+  .ink-bs-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .ink-bs-count {
+    font-size: 12px;
+    color: var(--bs-muted);
+  }
+
+  .ink-bs-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ink-bs-filter {
+    height: 28px;
+    padding: 0 11px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--bs-tab-bg);
+    color: var(--bs-tab-text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .ink-bs-filter:hover {
+    color: var(--bs-text-strong);
+  }
+
+  .ink-bs-filter.active {
+    background: var(--bs-accent);
+    border-color: var(--bs-accent);
+    color: #fff;
+  }
+
+  .ink-bs-empty,
+  .ink-bs-empty-filter {
+    padding: 22px 16px;
+    border: 1px dashed var(--bs-card-border);
+    border-radius: 12px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--bs-muted);
+  }
+
+  .ink-bs-empty code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+
+  .ink-bs-empty-filter[hidden] {
+    display: none !important;
+  }
+
+  /* 书架外框：凹进去的书架墙 */
+  .ink-bs-frame {
+    position: relative;
+    border: 1px solid var(--bs-card-border);
+    border-radius: 12px;
+    background:
+      linear-gradient(180deg, var(--bs-shelf-wall-top), transparent 24%),
+      linear-gradient(90deg, var(--bs-shelf-wall-edge), transparent 7%, transparent 93%, var(--bs-shelf-wall-edge)),
+      var(--bs-shelf-wall);
+    overflow: hidden;
+  }
+
+  .ink-bs-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--bs-card-border) transparent;
+  }
+
+  .ink-bs-scroll::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .ink-bs-scroll::-webkit-scrollbar-thumb {
+    background: var(--bs-card-border);
+    border-radius: 999px;
+  }
+
+  .ink-bs-track {
+    display: inline-flex;
+    flex-direction: column;
+    min-width: 100%;
+    padding: 26px 26px 0;
+  }
+
+  .ink-bs-books {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    padding: 0 4px;
+    min-height: 230px;
+  }
+
+  /* 书本侧面书脊 */
+  .ink-book {
+    --book-scale: 1;
+    position: relative;
+    flex: 0 0 auto;
+    width: calc(var(--book-w, 44px) * var(--book-scale));
+    height: calc(var(--book-h, 210px) * var(--book-scale));
+    margin-bottom: -1px;
+    border-radius: 3px 4px 2px 2px;
+    background-color: var(--spine-bg, #8f3b2e);
+    color: var(--spine-fg, #f8f3e8);
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 0 12px;
+    cursor: pointer;
+    user-select: none;
+    overflow: hidden;
+    background-image:
+      linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.28) 0%,
+        rgba(255, 255, 255, 0.12) 10%,
+        rgba(255, 255, 255, 0.02) 44%,
+        rgba(0, 0, 0, 0.16) 86%,
+        rgba(0, 0, 0, 0.36) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.1),
+        transparent 16%,
+        transparent 84%,
+        rgba(0, 0, 0, 0.18)
+      );
+    box-shadow:
+      2px 4px 10px rgba(0, 0, 0, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+  }
+
+  .ink-book.is-static {
+    cursor: default;
+  }
+
+  .ink-book[hidden] {
+    display: none !important;
+  }
+
+  .ink-book:hover,
+  .ink-book:focus-visible {
+    transform: translateY(-7px);
+    box-shadow:
+      4px 12px 20px rgba(0, 0, 0, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    filter: brightness(1.06);
+    z-index: 2;
+  }
+
+  .ink-book:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 3px rgba(159, 67, 53, 0.36),
+      4px 12px 20px rgba(0, 0, 0, 0.34);
+  }
+
+  /* 书脊上下压纹线 */
+  .ink-book-band {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    height: 2px;
+    background: rgba(255, 244, 214, 0.42);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22);
+    pointer-events: none;
+  }
+
+  .ink-book-band-top {
+    top: 10px;
+  }
+
+  .ink-book-band-bottom {
+    bottom: 10px;
+  }
+
+  /* 书脊文字区 */
+  .ink-book-spine {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 0;
+    overflow: hidden;
+  }
+
+  .ink-book-title {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+    font-size: 13px;
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    max-height: 100%;
+    overflow: hidden;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  }
+
+  .ink-book-author {
+    flex: none;
+    max-width: calc(100% - 8px);
+    margin-top: 2px;
+    font-size: 9.5px;
+    line-height: 1.2;
+    opacity: 0.82;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+  }
+
+  /* 书架木板 */
+  .ink-bs-plank {
+    height: 14px;
+    border-radius: 2px 2px 3px 3px;
+    background: linear-gradient(
+      180deg,
+      var(--bs-plank-top) 0%,
+      var(--bs-plank-mid) 42%,
+      var(--bs-plank-bottom) 100%
+    );
+    box-shadow:
+      0 10px 18px var(--bs-plank-shadow),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+
+  /* 两侧立柱装饰 */
+  .ink-bs-endcap {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .ink-bs-endcap-left {
+    left: 0;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.16), transparent);
+  }
+
+  .ink-bs-endcap-right {
+    right: 0;
+    background: linear-gradient(270deg, rgba(0, 0, 0, 0.16), transparent);
+  }
+
+  /* 底部预览条 */
+  .ink-book-preview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border: 1px solid var(--bs-card-border);
+    border-radius: 10px;
+    background: var(--bs-card-bg);
+    min-height: 44px;
+  }
+
+  .ink-book-preview-main {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .ink-book-preview-title {
+    font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--bs-text-strong);
+  }
+
+  .ink-book-preview-meta {
+    font-size: 11.5px;
+    color: var(--bs-faint);
+  }
+
+  .ink-book-preview-note {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--bs-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ink-book-preview-link {
+    flex: none;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--bs-accent);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 768px) {
+    .ink-bookshelf {
+      --book-scale: 0.86;
+    }
+
+    .ink-bs-track {
+      padding: 20px 18px 0;
+    }
+
+    .ink-bs-books {
+      min-height: 200px;
+      gap: 4px;
+    }
+
+    .ink-book-title {
+      font-size: 12px;
+    }
+
+    .ink-book-preview {
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      padding: 9px 12px;
+    }
+
+    .ink-book-preview-note {
+      flex-basis: 100%;
+      order: 3;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .ink-bs-top {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ink-bookshelf {
+      --book-scale: 0.8;
+    }
+
+    .ink-bs-track {
+      padding: 16px 14px 0;
+    }
+  }
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  var root = document.getElementById("inkBookshelf");
+  if (!root || root.dataset.bsInit === "1") return;
+  root.dataset.bsInit = "1";
+
+  var books = Array.prototype.slice.call(root.querySelectorAll(".ink-book"));
+  var filters = Array.prototype.slice.call(root.querySelectorAll(".ink-bs-filter"));
+  var countEl = document.getElementById("inkBsCount");
+  var emptyEl = document.getElementById("inkBsEmptyFilter");
+
+  var previewTitle = document.getElementById("inkBookPreviewTitle");
+  var previewMeta = document.getElementById("inkBookPreviewMeta");
+  var previewNote = document.getElementById("inkBookPreviewNote");
+  var previewLink = document.getElementById("inkBookPreviewLink");
+
+  if (!books.length) return;
+
+  var total = books.length;
+  var currentStatus = "all";
+
+  function bookData(book) {
+    return {
+      title: book.dataset.title || "",
+      author: book.dataset.author || "",
+      status: book.dataset.status || "",
+      note: book.dataset.note || "",
+      url: book.dataset.url || ""
+    };
+  }
+
+  function updatePreview(book) {
+    if (!book || !previewTitle) return;
+    var d = bookData(book);
+
+    previewTitle.textContent = d.title || "未命名";
+
+    var metaParts = [];
+    if (d.author) metaParts.push(d.author);
+    if (d.status) metaParts.push(d.status);
+    previewMeta.textContent = metaParts.join(" · ");
+
+    previewNote.textContent = d.note || "";
+    previewLink.textContent = d.url ? "查看笔记 →" : "暂无关联文章";
+  }
+
+  function getVisibleBooks() {
+    return books.filter(function (b) {
+      return !b.hidden;
+    });
+  }
+
+  function applyFilter(status) {
+    currentStatus = status;
+    var visibleCount = 0;
+
+    books.forEach(function (book) {
+      var show = status === "all" || book.dataset.status === status;
+      book.hidden = !show;
+      if (show) visibleCount++;
+    });
+
+    filters.forEach(function (btn) {
+      btn.classList.toggle("active", btn.dataset.status === status);
+    });
+
+    if (countEl) {
+      countEl.textContent =
+        status === "all"
+          ? "共 " + total + " 本"
+          : "显示 " + visibleCount + " / " + total + " 本";
+    }
+
+    if (emptyEl) {
+      emptyEl.hidden = visibleCount !== 0;
+    }
+
+    var visible = getVisibleBooks();
+    if (visible.length) {
+      updatePreview(visible[0]);
+    } else if (previewTitle) {
+      previewTitle.textContent = "";
+      previewMeta.textContent = "";
+      previewNote.textContent = "";
+      previewLink.textContent = "";
+    }
+  }
+
+  filters.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      applyFilter(btn.dataset.status);
+    });
+  });
+
+  books.forEach(function (book) {
+    book.addEventListener("mouseenter", function () {
+      updatePreview(book);
+    });
+
+    book.addEventListener("focus", function () {
+      updatePreview(book);
+    });
+  });
+
+  applyFilter("all");
+})();
+</script>
