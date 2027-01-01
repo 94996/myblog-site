@@ -15,26 +15,7 @@
         target="_blank"
         rel="license noopener noreferrer"
         title="查看 CC BY-SA 4.0 协议说明"
-      >
-        <span class="cc-icons" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/>
-            <text x="12" y="15.2" text-anchor="middle" font-size="8.5" font-weight="800" font-family="Arial, sans-serif" fill="currentColor">CC</text>
-          </svg>
-          <svg viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/>
-            <circle cx="12" cy="8.2" r="1.7" fill="currentColor"/>
-            <path d="M9.2 11.2h5.6v1.5h-1.8v4.1h-1.5v-2.1h-1v2.1H9.5v-4.1H7.7v-1.5z" fill="currentColor"/>
-          </svg>
-          <svg viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/>
-            <path d="M15.8 9.6A4.5 4.5 0 0 0 8 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M8.2 14.4A4.5 4.5 0 0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M16.3 8v2.2h-2.2M7.7 16v-2.2h2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </span>
-        <span class="cc-badge-text">CC BY-SA 4.0</span>
-      </a>
+      >CC BY-SA 4.0</a>
     </div>
 
     <div class="cc-deed-note">
@@ -61,18 +42,18 @@
     display: block;
   }
 
-  /* 版权与 CC 徽章同一行内流，窄屏时徽章紧跟在版权文字后面 */
+  /* 版权与 CC 字样同一行，窄屏自动跟随换行 */
   .footer-copyright-line {
     display: block;
     width: 100%;
     text-align: left !important;
-    line-height: 1.65;
+    line-height: 1.7;
   }
 
   .apple-footer-copy {
     display: inline;
     font-size: 12px;
-    line-height: 1.65;
+    line-height: 1.7;
     color: #86868b;
   }
 
@@ -85,13 +66,13 @@
     text-decoration: underline;
   }
 
-  /* CC 徽章：与版权字号协调，行内跟随 */
+  /* CC BY-SA 4.0 文字徽章 */
   .apple-footer a.cc-badge {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    justify-content: center;
     height: 20px;
-    padding: 0 6px;
+    padding: 0 7px;
     margin-left: 6px;
     border-radius: 4px;
     border: 1px solid #cfc6b8;
@@ -100,6 +81,7 @@
     font-size: 12px;
     font-weight: 600;
     line-height: 1;
+    letter-spacing: 0.01em;
     text-decoration: none;
     vertical-align: middle;
     white-space: nowrap;
@@ -110,23 +92,6 @@
     border-color: #9f4335;
     color: #9f4335;
     text-decoration: none;
-  }
-
-  .cc-icons {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    line-height: 0;
-  }
-
-  .cc-icons svg {
-    width: 13px;
-    height: 13px;
-    display: block;
-  }
-
-  .cc-badge-text {
-    letter-spacing: 0.01em;
   }
 
   /* 底部授权说明：居中显示 */
@@ -196,12 +161,12 @@
     }
 
     .footer-copyright-line {
-      line-height: 1.7;
+      line-height: 1.75;
     }
 
     .apple-footer a.cc-badge {
       margin-left: 4px;
-      vertical-align: -0.05em;
+      vertical-align: middle;
     }
 
     .cc-deed-note {
