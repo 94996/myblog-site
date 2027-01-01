@@ -1218,6 +1218,7 @@
         makeCoffeeSvg(refSvg)
       );
       link.href = rewardUrl;
+      link.setAttribute("aria-haspopup", "dialog");
       link.style.opacity = baseOpacity;
       link.style.color = computed.color;
 
@@ -1339,12 +1340,16 @@
         return;
       }
 
-      if (el.id === "inkstone-reward-link") {
-        if (e.type === "click") {
-          window.location.href = rewardUrl;
-        }
-        return;
-      }
+     if (el.id === "inkstone-reward-link") {
+  if (e.type === "click") {
+    if (typeof window.openRewardModal === "function") {
+      window.openRewardModal();
+    } else {
+      window.location.href = rewardUrl;
+    }
+  }
+  return;
+     }
 
       if (el.id === "inkstone-github-link") {
         if (e.type === "click") {
