@@ -166,7 +166,6 @@
     box-sizing: border-box;
   }
 
-  /* 顶部搜索框：与地图同宽，去掉上方多余空白 */
   .ink-fp-toolbar {
     display: flex;
     justify-content: stretch;
@@ -262,7 +261,6 @@
     font-size: 12px;
   }
 
-  /* 地图整行铺开 */
   .ink-fp-map-panel {
     width: 100%;
     padding: 10px;
@@ -321,7 +319,6 @@
     z-index: 2;
   }
 
-  /* 搜索结果标题 */
   .ink-fp-result-head {
     display: flex;
     align-items: center;
@@ -345,7 +342,6 @@
     color: var(--fp-faint);
   }
 
-  /* 底部记录区 */
   .ink-footprints-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -382,7 +378,6 @@
     display: none !important;
   }
 
-  /* 卡片文字上下间距收紧 */
   .ink-fp-meta {
     display: flex;
     align-items: center;
@@ -467,7 +462,6 @@
     color: var(--fp-accent);
   }
 
-  /* Leaflet 基础样式 */
   .ink-fp-map .leaflet-container {
     font-family: inherit;
     background: var(--fp-map-bg);
@@ -547,7 +541,6 @@
     white-space: normal;
   }
 
-  /* 深色地图 */
   .ink-fp-map.is-dark-map .leaflet-tile-pane {
     filter: brightness(0.78) contrast(1.08) saturate(0.85);
   }
@@ -658,7 +651,6 @@ window.__INK_FP_CDN__ = {{ .Site.Params.jsdelivrMirror | default "https://cdn.js
   var mapReady = false;
   var leafletPromise = null;
 
-  /* 省份中心兜底，WGS-84 */
   var PROVINCE_CENTER = {
     "北京": [116.4074, 39.9042],
     "天津": [117.2, 39.0842],
@@ -731,12 +723,27 @@ window.__INK_FP_CDN__ = {{ .Site.Params.jsdelivrMirror | default "https://cdn.js
     return [lng + dLng, lat + dLat];
   }
 
+  function bd09ToGcj02(lng, lat) {
+    var x_pi = 3.14159265358979324 * 3000.0 / 180.0;
+    var x = lng - 0.0065;
+    var y = lat - 0.006;
+    var z = Math.sqrt(x * x + y * y) - 0.00002 * Math.sin(y * x_pi);
+    var theta = Math.atan2(y, x) - 0.000003 * Math.cos(x * x_pi);
+    return [z * Math.cos(theta), z * Math.sin(theta)];
+  }
+
+  function normalizeCoord(raw) {
+    return String(raw || "wgs84")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+  }
+
   function resolveLatLng(item) {
     var lat = Number(item.lat);
     var lng = Number(item.lng);
     var usedFallback = false;
 
-    // 防呆：如果疑似经纬度写反，自动对调
+    // 防呆 1：如果 lat 绝对值超过 90，基本确定经纬度写反
     if (
       isFinite(lat) &&
       isFinite(lng) &&
@@ -748,7 +755,16 @@ window.__INK_FP_CDN__ = {{ .Site.Params.jsdelivrMirror | default "https://cdn.js
       lng = tmp;
     }
 
-    // 越界保护：无效坐标走省份中心兜底
+    // 防呆 2：中国范围内经度 73~135、纬度 18~53，若两者落在对方区间则自动对调
+    var latLooksLikeLng = lat >= 73 && lat <= 135;
+    var lngLooksLikeLat = lng >= 18 && lng <= 53;
+    if (latLooksLikeLng && lngLooksLikeLat && lng < 73) {
+      var tmp2 = lat;
+      lat = lng;
+      lng = tmp2;
+    }
+
+    // 越界或无坐标时，按省份中心兜底
     if (
       !isFinite(lat) ||
       !isFinite(lng) ||
@@ -764,11 +780,27 @@ window.__INK_FP_CDN__ = {{ .Site.Params.jsdelivrMirror | default "https://cdn.js
       usedFallback = true;
     }
 
-    var coord = usedFallback
-      ? "wgs84"
-      : String(item.coord || "wgs84").toLowerCase();
+    var coord = usedFallback ? "wgs84" : normalizeCoord(item.coord);
 
-    var out = coord === "gcj02" ? [lng, lat] : wgs84ToGcj02(lng, lat);
+    // 高德 / 腾讯：已经是 GCJ-02，直接返回 [lat, lng]
+    if (
+      coord === "gcj02" ||
+      coord === "amap" ||
+      coord === "gaode" ||
+      coord === "tencent" ||
+      coord === "qq"
+    ) {
+      return [lat, lng];
+    }
+
+    // 百度 BD-09 -> GCJ-02
+    if (coord === "bd09" || coord === "baidu") {
+      var gcj = bd09ToGcj02(lng, lat);
+      return [gcj[1], gcj[0]];
+    }
+
+    // 默认 WGS-84 -> GCJ-02
+    var out = wgs84ToGcj02(lng, lat);
     return [out[1], out[0]];
   }
 
