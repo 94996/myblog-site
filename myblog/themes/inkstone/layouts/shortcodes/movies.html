@@ -1,0 +1,1085 @@
+{{- $data := .Site.Data.movies | default slice -}}
+{{- $declaredCats := slice -}}
+{{- $raw := slice -}}
+
+{{- if reflect.IsMap $data -}}
+  {{- with $data.categories -}}
+    {{- range . -}}
+      {{- $c := printf "%v" . -}}
+      {{- if and $c (not (in $declaredCats $c)) -}}
+        {{- $declaredCats = $declaredCats | append $c -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $data.movies -}}{{- $raw = . -}}{{- end -}}
+{{- else -}}
+  {{- $raw = $data -}}
+{{- end -}}
+
+{{- $palette := slice "#4a3f35" "#2c3e50" "#3e5c47" "#6e3b52" "#43464d" "#5b4334" "#3f5d5b" "#8f3b2e" "#41486e" "#8b7556" -}}
+{{- $categories := slice -}}
+{{- range $declaredCats -}}
+  {{- if not (in $categories .) -}}{{- $categories = $categories | append . -}}{{- end -}}
+{{- end -}}
+{{- $items := slice -}}
+
+{{- range $i, $it := $raw -}}
+  {{- if reflect.IsMap $it -}}
+    {{- $title := printf "%v" ($it.title | default "") -}}
+    {{- if $title -}}
+      {{- $category := strings.TrimSpace (printf "%v" ($it.category | default "未分类")) -}}
+      {{- if not $category -}}{{- $category = "未分类" -}}{{- end -}}
+      {{- $original := printf "%v" ($it.original_title | default ($it.original | default "")) -}}
+      {{- $year := printf "%v" ($it.year | default "") -}}
+      {{- $director := printf "%v" ($it.director | default "") -}}
+      {{- $rating := printf "%v" ($it.rating | default "") -}}
+      {{- $dateRaw := printf "%v" ($it.date | default "") -}}
+      {{- $date := index (split $dateRaw " ") 0 -}}
+      {{- $note := printf "%v" ($it.note | default "") -}}
+      {{- $url := printf "%v" ($it.url | default "") -}}
+      {{- $color := printf "%v" ($it.color | default (index $palette (mod $i (len $palette)))) -}}
+      {{- $poster := printf "%v" ($it.poster | default ($it.cover | default ($it.image | default ($it.img | default "")))) -}}
+      {{- if $poster -}}
+        {{- if not (or (hasPrefix $poster "http://") (hasPrefix $poster "https://") (hasPrefix $poster "//") (hasPrefix $poster "/") (hasPrefix $poster "data:")) -}}
+          {{- $poster = $poster | relURL -}}
+        {{- end -}}
+      {{- end -}}
+
+      {{- if not (in $categories $category) -}}
+        {{- $categories = $categories | append $category -}}
+      {{- end -}}
+
+      {{- $items = $items | append (dict
+          "id" (printf "mv-%d" $i)
+          "title" $title
+          "original_title" $original
+          "year" $year
+          "category" $category
+          "director" $director
+          "rating" $rating
+          "date" $date
+          "note" $note
+          "url" $url
+          "color" $color
+          "poster" $poster
+      ) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $sorted := sort $items "date" "desc" -}}
+
+<section class="ink-movies" id="inkMovies">
+  <div class="ink-mv-search-wrap">
+    <div class="ink-mv-search">
+      <svg class="ink-mv-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <input
+        id="inkMvSearchInput"
+        class="ink-mv-search-input"
+        type="search"
+        placeholder="搜索片名、导演、年份、短评…"
+        autocomplete="off"
+        aria-label="搜索电影"
+      />
+      <button
+        id="inkMvSearchClear"
+        class="ink-mv-search-clear"
+        type="button"
+        aria-label="清空搜索"
+        hidden
+      >×</button>
+    </div>
+  </div>
+
+  <div class="ink-mv-shell">
+    <div class="ink-mv-topbar">
+      <div class="ink-mv-cats" id="inkMvCats" role="tablist" aria-label="电影分类"></div>
+      <div class="ink-mv-count" id="inkMvCount"></div>
+    </div>
+
+    <div class="ink-mv-viewport" id="inkMvViewport">
+      <div class="ink-mv-grid" id="inkMvGrid"></div>
+      <div class="ink-mv-empty" id="inkMvEmpty" hidden></div>
+    </div>
+  </div>
+</section>
+
+<div class="ink-mv-modal" id="inkMvModal" aria-hidden="true">
+  <div class="ink-mv-modal-box" role="dialog" aria-modal="true" aria-label="电影详情">
+    <button class="ink-mv-modal-close" id="inkMvModalClose" type="button" aria-label="关闭">×</button>
+    <div class="ink-mv-modal-body">
+      <div class="ink-mv-modal-poster" id="inkMvModalPoster"></div>
+      <div class="ink-mv-modal-info">
+        <h3 class="ink-mv-modal-title" id="inkMvModalTitle"></h3>
+        <div class="ink-mv-modal-original" id="inkMvModalOriginal"></div>
+        <div class="ink-mv-modal-meta" id="inkMvModalMeta"></div>
+        <p class="ink-mv-modal-note" id="inkMvModalNote"></p>
+        <div class="ink-mv-modal-actions" id="inkMvModalActions"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ink-movies {
+    --mv-bg: #fffefc;
+    --mv-border: #e3ddd2;
+    --mv-text: #24211d;
+    --mv-strong: #141210;
+    --mv-muted: #71685e;
+    --mv-faint: #978d80;
+    --mv-accent: #9f4335;
+    --mv-tab-bg: #efeae0;
+    --mv-tab-text: #71685e;
+    --mv-wall: #f1ece3;
+    --mv-poster-shadow: rgba(30, 20, 10, 0.16);
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0 0 32px;
+    color: var(--mv-text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  html[data-theme="dark"] .ink-movies {
+    --mv-bg: #26221e;
+    --mv-border: #38322b;
+    --mv-text: #d8d1c7;
+    --mv-strong: #f3eee7;
+    --mv-muted: #a09689;
+    --mv-faint: #7f7569;
+    --mv-accent: #de7a68;
+    --mv-tab-bg: #332e28;
+    --mv-tab-text: #a09689;
+    --mv-wall: #1c1916;
+    --mv-poster-shadow: rgba(0, 0, 0, 0.5);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) .ink-movies {
+      --mv-bg: #26221e;
+      --mv-border: #38322b;
+      --mv-text: #d8d1c7;
+      --mv-strong: #f3eee7;
+      --mv-muted: #a09689;
+      --mv-faint: #7f7569;
+      --mv-accent: #de7a68;
+      --mv-tab-bg: #332e28;
+      --mv-tab-text: #a09689;
+      --mv-wall: #1c1916;
+      --mv-poster-shadow: rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  .ink-movies *,
+  .ink-movies *::before,
+  .ink-movies *::after {
+    box-sizing: border-box;
+  }
+
+  /* 顶部搜索框：与主体同宽 */
+  .ink-mv-search-wrap {
+    width: 100%;
+    margin: 0 0 10px;
+  }
+
+  .ink-mv-search {
+    position: relative;
+    width: 100%;
+  }
+
+  .ink-mv-search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    width: 15px;
+    height: 15px;
+    transform: translateY(-50%);
+    color: var(--mv-faint);
+    pointer-events: none;
+  }
+
+  .ink-mv-search-input {
+    width: 100%;
+    height: 36px;
+    padding: 0 34px 0 34px;
+    border: 1px solid var(--mv-border);
+    border-radius: 10px;
+    background: var(--mv-bg);
+    color: var(--mv-strong);
+    font-size: 12.5px;
+    line-height: 1.4;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .ink-mv-search-input::placeholder {
+    color: var(--mv-faint);
+  }
+
+  .ink-mv-search-input:focus {
+    border-color: var(--mv-accent);
+    box-shadow: 0 0 0 3px rgba(159, 67, 53, 0.12);
+  }
+
+  .ink-mv-search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .ink-mv-search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    width: 22px;
+    height: 22px;
+    transform: translateY(-50%);
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--mv-faint);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ink-mv-search-clear:hover {
+    background: var(--mv-tab-bg);
+    color: var(--mv-strong);
+  }
+
+  .ink-mv-search-clear[hidden] {
+    display: none !important;
+  }
+
+  /* 主体容器 */
+  .ink-mv-shell {
+    width: 100%;
+    border: 1px solid var(--mv-border);
+    border-radius: 12px;
+    background: var(--mv-bg);
+    overflow: hidden;
+  }
+
+  .ink-mv-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--mv-border);
+  }
+
+  .ink-mv-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .ink-mv-cat {
+    height: 28px;
+    padding: 0 11px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--mv-tab-bg);
+    color: var(--mv-tab-text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .ink-mv-cat:hover {
+    color: var(--mv-strong);
+  }
+
+  .ink-mv-cat.active {
+    background: var(--mv-accent);
+    border-color: var(--mv-accent);
+    color: #fff;
+  }
+
+  .ink-mv-count {
+    font-size: 11.5px;
+    color: var(--mv-faint);
+    white-space: nowrap;
+  }
+
+  /* 海报网格视口 */
+  .ink-mv-viewport {
+    width: 100%;
+    max-height: 760px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0.04), transparent 14%),
+      var(--mv-wall);
+    padding: 16px;
+  }
+
+  .ink-mv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(162px, 1fr));
+    gap: 16px 14px;
+    width: 100%;
+    align-content: start;
+  }
+
+  .ink-mv-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: none;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.18s ease;
+  }
+
+  .ink-mv-card:hover,
+  .ink-mv-card:focus-visible {
+    transform: translateY(-4px);
+    outline: none;
+  }
+
+  .ink-mv-card[hidden] {
+    display: none !important;
+  }
+
+  /* 正面海报：2:3 固定比例，cover 填满不压缩变形 */
+  .ink-mv-poster {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: var(--mv-poster-color, #4a3f35);
+    box-shadow:
+      0 6px 14px var(--mv-poster-shadow),
+      0 1px 2px rgba(0, 0, 0, 0.18);
+    transition: box-shadow 0.18s ease;
+  }
+
+  .ink-mv-card:hover .ink-mv-poster,
+  .ink-mv-card:focus-visible .ink-mv-poster {
+    box-shadow:
+      0 12px 24px var(--mv-poster-shadow),
+      0 2px 4px rgba(0, 0, 0, 0.22);
+  }
+
+  .ink-mv-poster img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .ink-mv-poster img[hidden] {
+    display: none !important;
+  }
+
+  /* 无图或加载失败兜底封面 */
+  .ink-mv-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 10px;
+    text-align: center;
+    color: #f8f3e8;
+    background:
+      linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.22) 0%,
+        rgba(255, 255, 255, 0.08) 12%,
+        transparent 45%,
+        rgba(0, 0, 0, 0.18) 100%
+      ),
+      var(--mv-poster-color, #4a3f35);
+  }
+
+  .ink-mv-fallback[hidden] {
+    display: none !important;
+  }
+
+  .ink-mv-fallback-title {
+    font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+    font-size: 14px;
+    line-height: 1.35;
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .ink-mv-fallback-sub {
+    font-size: 10.5px;
+    opacity: 0.78;
+  }
+
+  /* 评分角标 */
+  .ink-mv-rating {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(20, 17, 14, 0.76);
+    color: #ffd479;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    pointer-events: none;
+  }
+
+  /* 海报底部悬停渐层 */
+  .ink-mv-poster::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 42%;
+    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.55));
+    opacity: 0;
+    transition: opacity 0.18s ease;
+    pointer-events: none;
+  }
+
+  .ink-mv-card:hover .ink-mv-poster::after,
+  .ink-mv-card:focus-visible .ink-mv-poster::after {
+    opacity: 1;
+  }
+
+  /* 海报下方文字 */
+  .ink-mv-title {
+    margin: 8px 0 2px;
+    font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+    font-size: 13.5px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--mv-strong);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ink-mv-sub {
+    font-size: 11px;
+    line-height: 1.3;
+    color: var(--mv-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ink-mv-empty {
+    grid-column: 1 / -1;
+    padding: 42px 16px;
+    border: 1px dashed var(--mv-border);
+    border-radius: 10px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--mv-muted);
+  }
+
+  .ink-mv-empty[hidden] {
+    display: none !important;
+  }
+
+  /* 详情弹窗 */
+  .ink-mv-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(0, 0, 0, 0.68);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.18s ease, visibility 0.18s ease;
+  }
+
+  .ink-mv-modal.show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .ink-mv-modal-box {
+    position: relative;
+    width: min(100%, 640px);
+    max-height: calc(100vh - 36px);
+    overflow-y: auto;
+    padding: 18px;
+    border-radius: 14px;
+    background: #fffefc;
+    color: #24211d;
+    border: 1px solid #e3ddd2;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  html[data-theme="dark"] .ink-mv-modal-box {
+    background: #26221e;
+    color: #d8d1c7;
+    border-color: #38322b;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) .ink-mv-modal-box {
+      background: #26221e;
+      color: #d8d1c7;
+      border-color: #38322b;
+    }
+  }
+
+  .ink-mv-modal-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 2;
+  }
+
+  .ink-mv-modal-close:hover {
+    background: rgba(128, 118, 104, 0.14);
+  }
+
+  .ink-mv-modal-body {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .ink-mv-modal-poster {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #4a3f35;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  }
+
+  .ink-mv-modal-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ink-mv-modal-info {
+    min-width: 0;
+    padding-top: 4px;
+  }
+
+  .ink-mv-modal-title {
+    margin: 0 0 4px;
+    font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+    font-size: 20px;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+
+  .ink-mv-modal-original {
+    font-size: 12px;
+    color: inherit;
+    opacity: 0.62;
+    margin-bottom: 10px;
+  }
+
+  .ink-mv-modal-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    opacity: 0.82;
+  }
+
+  .ink-mv-modal-note {
+    margin: 0 0 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    opacity: 0.9;
+    white-space: pre-wrap;
+  }
+
+  .ink-mv-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ink-mv-link-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 8px;
+    background: var(--mv-accent, #9f4335);
+    color: #fff;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .ink-mv-link-btn:hover {
+    opacity: 0.9;
+  }
+
+  /* 手机端适配：竖屏 3 列海报墙，间距与字号收紧 */
+  @media (max-width: 720px) {
+    .ink-mv-topbar {
+      padding: 9px 10px;
+      gap: 8px;
+    }
+
+    .ink-mv-cats {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      width: 100%;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .ink-mv-cats::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ink-mv-cat {
+      flex: none;
+      white-space: nowrap;
+    }
+
+    .ink-mv-viewport {
+      max-height: 68vh;
+      padding: 10px 10px 14px;
+    }
+
+    .ink-mv-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px 8px;
+    }
+
+    .ink-mv-title {
+      margin: 5px 0 1px;
+      font-size: 12px;
+    }
+
+    .ink-mv-sub {
+      font-size: 10px;
+    }
+
+    .ink-mv-rating {
+      top: 4px;
+      right: 4px;
+      padding: 1px 5px;
+      font-size: 9.5px;
+    }
+
+    .ink-mv-fallback {
+      padding: 8px 4px;
+      gap: 4px;
+    }
+
+    .ink-mv-fallback-title {
+      font-size: 11.5px;
+      -webkit-line-clamp: 3;
+    }
+
+    .ink-mv-fallback-sub {
+      display: none;
+    }
+
+    .ink-mv-modal-body {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .ink-mv-modal-poster {
+      width: min(62%, 200px);
+      margin: 0 auto;
+    }
+
+    .ink-mv-modal-title {
+      font-size: 18px;
+      text-align: center;
+    }
+
+    .ink-mv-modal-original {
+      text-align: center;
+    }
+
+    .ink-mv-modal-meta {
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 350px) {
+    .ink-mv-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
+
+<script>
+window.__INK_MOVIES_INIT__ = {
+  categories: {{ $categories | jsonify | safeJS }},
+  movies: {{ $sorted | jsonify | safeJS }}
+};
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var root = document.getElementById("inkMovies");
+  if (!root || root.dataset.mvInit === "1") return;
+  root.dataset.mvInit = "1";
+
+  var RAW = window.__INK_MOVIES_INIT__ || { categories: [], movies: [] };
+  var PALETTE = [
+    "#4a3f35", "#2c3e50", "#3e5c47", "#6e3b52", "#43464d",
+    "#5b4334", "#3f5d5b", "#8f3b2e", "#41486e", "#8b7556"
+  ];
+
+  var state = {
+    categories: [],
+    movies: [],
+    activeCat: "__all__",
+    query: ""
+  };
+
+  var catsEl = document.getElementById("inkMvCats");
+  var gridEl = document.getElementById("inkMvGrid");
+  var emptyEl = document.getElementById("inkMvEmpty");
+  var countEl = document.getElementById("inkMvCount");
+  var searchInput = document.getElementById("inkMvSearchInput");
+  var searchClear = document.getElementById("inkMvSearchClear");
+
+  var modal = document.getElementById("inkMvModal");
+  var modalBox = modal ? modal.querySelector(".ink-mv-modal-box") : null;
+  var modalClose = document.getElementById("inkMvModalClose");
+  var modalPoster = document.getElementById("inkMvModalPoster");
+  var modalTitle = document.getElementById("inkMvModalTitle");
+  var modalOriginal = document.getElementById("inkMvModalOriginal");
+  var modalMeta = document.getElementById("inkMvModalMeta");
+  var modalNote = document.getElementById("inkMvModalNote");
+  var modalActions = document.getElementById("inkMvModalActions");
+
+  function escHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function escAttr(s) {
+    return escHtml(s).replace(/'/g, "&#39;");
+  }
+
+  function normalizeMovie(item, idx) {
+    var title = String(item.title || "未命名");
+    var category = String(item.category || "未分类").trim() || "未分类";
+    return {
+      id: item.id || ("mv-" + idx),
+      title: title,
+      original_title: String(item.original_title || ""),
+      year: String(item.year || ""),
+      category: category,
+      director: String(item.director || ""),
+      rating: String(item.rating || ""),
+      date: String(item.date || ""),
+      note: String(item.note || ""),
+      url: String(item.url || ""),
+      color: String(item.color || PALETTE[idx % PALETTE.length]),
+      poster: String(item.poster || "")
+    };
+  }
+
+  function loadData() {
+    state.categories = [];
+    (RAW.categories || []).forEach(function (c) {
+      var v = String(c || "").trim();
+      if (v && state.categories.indexOf(v) === -1) state.categories.push(v);
+    });
+
+    state.movies = (RAW.movies || []).map(normalizeMovie);
+    state.movies.forEach(function (m) {
+      if (state.categories.indexOf(m.category) === -1) {
+        state.categories.push(m.category);
+      }
+    });
+  }
+
+  function renderCategories() {
+    if (!catsEl) return;
+
+    var counts = {};
+    state.movies.forEach(function (m) {
+      counts[m.category] = (counts[m.category] || 0) + 1;
+    });
+
+    var html =
+      '<button class="ink-mv-cat ' + (state.activeCat === "__all__" ? "active" : "") + '" type="button" data-cat="__all__">全部</button>';
+
+    html += state.categories.map(function (cat) {
+      var active = state.activeCat === cat ? "active" : "";
+      var c = counts[cat] || 0;
+      return (
+        '<button class="ink-mv-cat ' + active + '" type="button" data-cat="' + escAttr(cat) + '">' +
+          escHtml(cat) + ' ' + c +
+        '</button>'
+      );
+    }).join("");
+
+    catsEl.innerHTML = html;
+
+    catsEl.querySelectorAll(".ink-mv-cat").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.activeCat = btn.dataset.cat;
+        state.query = "";
+        if (searchInput) searchInput.value = "";
+        if (searchClear) searchClear.hidden = true;
+        renderCategories();
+        renderGrid();
+      });
+    });
+  }
+
+  function getFilteredMovies() {
+    var q = state.query.trim().toLowerCase();
+    return state.movies.filter(function (m) {
+      if (!q && state.activeCat !== "__all__" && m.category !== state.activeCat) {
+        return false;
+      }
+      if (!q) return true;
+      var text = [
+        m.title,
+        m.original_title,
+        m.year,
+        m.category,
+        m.director,
+        m.rating,
+        m.date,
+        m.note
+      ].join(" ").toLowerCase();
+      return q.split(/\s+/).every(function (token) {
+        return text.indexOf(token) !== -1;
+      });
+    });
+  }
+
+  function renderGrid() {
+    if (!gridEl) return;
+
+    var list = getFilteredMovies();
+    var q = state.query.trim();
+
+    if (countEl) {
+      countEl.textContent = list.length + " 部";
+    }
+
+    if (!list.length) {
+      gridEl.innerHTML = "";
+      if (emptyEl) {
+        emptyEl.hidden = false;
+        emptyEl.textContent = q
+          ? "没有找到匹配的电影，换个关键词试试。"
+          : "这个分类还没有电影记录。";
+      }
+      return;
+    }
+
+    if (emptyEl) emptyEl.hidden = true;
+
+    gridEl.innerHTML = list.map(function (m) {
+      var subParts = [];
+      if (m.year) subParts.push(m.year);
+      if (m.director) subParts.push(m.director);
+
+      var posterHtml = "";
+      if (m.poster) {
+        posterHtml = '<img src="' + escAttr(m.poster) + '" alt="' + escAttr(m.title) + ' 海报" loading="lazy" />';
+      }
+
+      return (
+        '<button class="ink-mv-card" type="button" data-id="' + escAttr(m.id) + '" aria-label="查看 ' + escAttr(m.title) + ' 详情">' +
+          '<div class="ink-mv-poster" style="--mv-poster-color:' + escAttr(m.color) + ';">' +
+            posterHtml +
+            '<div class="ink-mv-fallback"' + (m.poster ? ' hidden' : '') + '>' +
+              '<span class="ink-mv-fallback-title">' + escHtml(m.title) + '</span>' +
+              (m.year ? '<span class="ink-mv-fallback-sub">' + escHtml(m.year) + '</span>' : '') +
+            '</div>' +
+            (m.rating ? '<span class="ink-mv-rating">★ ' + escHtml(m.rating) + '</span>' : '') +
+          '</div>' +
+          '<div class="ink-mv-title">' + escHtml(m.title) + '</div>' +
+          '<div class="ink-mv-sub">' + escHtml(subParts.join(" · ")) + '</div>' +
+        '</button>'
+      );
+    }).join("");
+
+    gridEl.querySelectorAll(".ink-mv-card").forEach(function (card) {
+      var img = card.querySelector("img");
+      var fallback = card.querySelector(".ink-mv-fallback");
+
+      if (img && fallback) {
+        img.addEventListener("error", function () {
+          img.hidden = true;
+          fallback.hidden = false;
+        });
+        if (img.complete && img.naturalWidth === 0) {
+          img.hidden = true;
+          fallback.hidden = false;
+        }
+      }
+
+      card.addEventListener("click", function () {
+        openDetail(card.dataset.id);
+      });
+    });
+  }
+
+  function openDetail(id) {
+    var m = null;
+    for (var i = 0; i < state.movies.length; i++) {
+      if (state.movies[i].id === id) {
+        m = state.movies[i];
+        break;
+      }
+    }
+    if (!m || !modal) return;
+
+    if (modalPoster) {
+      modalPoster.innerHTML = m.poster
+        ? '<img src="' + escAttr(m.poster) + '" alt="' + escAttr(m.title) + ' 海报" />'
+        : '<div class="ink-mv-fallback" style="position:relative;aspect-ratio:2/3;background:' + escAttr(m.color) + ';">' +
+            '<span class="ink-mv-fallback-title">' + escHtml(m.title) + '</span>' +
+          '</div>';
+    }
+
+    if (modalTitle) modalTitle.textContent = m.title;
+    if (modalOriginal) modalOriginal.textContent = m.original_title || "";
+
+    var meta = [];
+    if (m.year) meta.push("年份：" + m.year);
+    if (m.category) meta.push("分类：" + m.category);
+    if (m.director) meta.push("导演：" + m.director);
+    if (m.rating) meta.push("评分：★ " + m.rating);
+    if (m.date) meta.push("观影日期：" + m.date);
+    if (modalMeta) modalMeta.innerHTML = meta.map(function (t) { return '<span>' + escHtml(t) + '</span>'; }).join("");
+
+    if (modalNote) modalNote.textContent = m.note || "暂无短评。";
+
+    if (modalActions) {
+      modalActions.innerHTML = m.url
+        ? '<a class="ink-mv-link-btn" href="' + escAttr(m.url) + '">阅读影评 →</a>'
+        : "";
+    }
+
+    modal.classList.add("show");
+    modal.setAttribute("aria-hidden", "false");
+    if (modalClose) modalClose.focus();
+  }
+
+  function closeDetail() {
+    if (!modal) return;
+    modal.classList.remove("show");
+    modal.setAttribute("aria-hidden", "true");
+  }
+
+  if (modalClose) modalClose.addEventListener("click", closeDetail);
+  if (modal) {
+    modal.addEventListener("click", function (e) {
+      if (e.target === modal) closeDetail();
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal && modal.classList.contains("show")) {
+      closeDetail();
+    }
+  });
+
+  if (searchInput) {
+    searchInput.addEventListener("input", function () {
+      state.query = searchInput.value || "";
+      if (searchClear) searchClear.hidden = !state.query.trim();
+      renderGrid();
+    });
+
+    searchInput.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        searchInput.value = "";
+        state.query = "";
+        if (searchClear) searchClear.hidden = true;
+        renderGrid();
+        searchInput.blur();
+      }
+    });
+  }
+
+  if (searchClear) {
+    searchClear.addEventListener("click", function () {
+      if (searchInput) {
+        searchInput.value = "";
+        searchInput.focus();
+      }
+      state.query = "";
+      searchClear.hidden = true;
+      renderGrid();
+    });
+  }
+
+  loadData();
+  renderCategories();
+  renderGrid();
+})();
+</script>
