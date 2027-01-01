@@ -136,6 +136,7 @@
     --mv-tab-text: #71685e;
     --mv-wall: #f1ece3;
     --mv-poster-shadow: rgba(30, 20, 10, 0.16);
+    --mv-poster-bg: #181512;
 
     width: 100%;
     max-width: 100%;
@@ -158,6 +159,7 @@
     --mv-tab-text: #a09689;
     --mv-wall: #1c1916;
     --mv-poster-shadow: rgba(0, 0, 0, 0.5);
+    --mv-poster-bg: #12100e;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -173,6 +175,7 @@
       --mv-tab-text: #a09689;
       --mv-wall: #1c1916;
       --mv-poster-shadow: rgba(0, 0, 0, 0.5);
+      --mv-poster-bg: #12100e;
     }
   }
 
@@ -330,12 +333,14 @@
     padding: 16px;
   }
 
+  /* 桌面端固定小尺寸卡片，靠左排列 */
   .ink-mv-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(162px, 1fr));
-    gap: 16px 14px;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 132px));
+    gap: 14px 12px;
     width: 100%;
     align-content: start;
+    justify-content: start;
   }
 
   .ink-mv-card {
@@ -343,6 +348,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
+    width: 100%;
     border: none;
     padding: 0;
     background: transparent;
@@ -355,7 +361,7 @@
 
   .ink-mv-card:hover,
   .ink-mv-card:focus-visible {
-    transform: translateY(-4px);
+    transform: translateY(-3px);
     outline: none;
   }
 
@@ -363,16 +369,16 @@
     display: none !important;
   }
 
-  /* 正面海报：2:3 固定比例，cover 填满不压缩变形 */
+  /* 正面海报：标准 2:3 比例，contain 完整显示封面，不裁剪不拉伸 */
   .ink-mv-poster {
     position: relative;
     width: 100%;
     aspect-ratio: 2 / 3;
-    border-radius: 8px;
+    border-radius: 6px;
     overflow: hidden;
-    background-color: var(--mv-poster-color, #4a3f35);
+    background: var(--mv-poster-bg);
     box-shadow:
-      0 6px 14px var(--mv-poster-shadow),
+      0 4px 12px var(--mv-poster-shadow),
       0 1px 2px rgba(0, 0, 0, 0.18);
     transition: box-shadow 0.18s ease;
   }
@@ -380,20 +386,25 @@
   .ink-mv-card:hover .ink-mv-poster,
   .ink-mv-card:focus-visible .ink-mv-poster {
     box-shadow:
-      0 12px 24px var(--mv-poster-shadow),
+      0 10px 20px var(--mv-poster-shadow),
       0 2px 4px rgba(0, 0, 0, 0.22);
   }
 
   .ink-mv-poster img {
+    position: absolute !important;
+    inset: 0 !important;
     display: block !important;
     width: 100% !important;
     height: 100% !important;
-    object-fit: cover !important;
-    object-position: center !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    object-position: center center !important;
     margin: 0 !important;
     border: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
+    background: var(--mv-poster-bg);
   }
 
   .ink-mv-poster img[hidden] {
@@ -408,8 +419,8 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 14px 10px;
+    gap: 5px;
+    padding: 8px 6px;
     text-align: center;
     color: #f8f3e8;
     background:
@@ -429,32 +440,32 @@
 
   .ink-mv-fallback-title {
     font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
-    font-size: 14px;
-    line-height: 1.35;
+    font-size: 11.5px;
+    line-height: 1.3;
     font-weight: 600;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
     word-break: break-word;
     display: -webkit-box;
-    -webkit-line-clamp: 4;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
 
   .ink-mv-fallback-sub {
-    font-size: 10.5px;
+    font-size: 9.5px;
     opacity: 0.78;
   }
 
   /* 评分角标 */
   .ink-mv-rating {
     position: absolute;
-    top: 6px;
-    right: 6px;
-    padding: 2px 6px;
+    top: 4px;
+    right: 4px;
+    padding: 1px 5px;
     border-radius: 999px;
-    background: rgba(20, 17, 14, 0.76);
+    background: rgba(20, 17, 14, 0.78);
     color: #ffd479;
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-weight: 700;
     line-height: 1.25;
     backdrop-filter: blur(4px);
@@ -462,30 +473,11 @@
     pointer-events: none;
   }
 
-  /* 海报底部悬停渐层 */
-  .ink-mv-poster::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 42%;
-    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.55));
-    opacity: 0;
-    transition: opacity 0.18s ease;
-    pointer-events: none;
-  }
-
-  .ink-mv-card:hover .ink-mv-poster::after,
-  .ink-mv-card:focus-visible .ink-mv-poster::after {
-    opacity: 1;
-  }
-
   /* 海报下方文字 */
   .ink-mv-title {
-    margin: 8px 0 2px;
+    margin: 6px 0 1px;
     font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
-    font-size: 13.5px;
+    font-size: 12px;
     line-height: 1.3;
     font-weight: 600;
     color: var(--mv-strong);
@@ -495,7 +487,7 @@
   }
 
   .ink-mv-sub {
-    font-size: 11px;
+    font-size: 10px;
     line-height: 1.3;
     color: var(--mv-muted);
     white-space: nowrap;
@@ -598,19 +590,24 @@
   }
 
   .ink-mv-modal-poster {
+    position: relative;
     width: 100%;
     aspect-ratio: 2 / 3;
     border-radius: 10px;
     overflow: hidden;
-    background: #4a3f35;
+    background: var(--mv-poster-bg);
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
   }
 
   .ink-mv-modal-poster img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
     display: block;
+    background: var(--mv-poster-bg);
   }
 
   .ink-mv-modal-info {
@@ -674,7 +671,7 @@
     opacity: 0.9;
   }
 
-  /* 手机端适配：竖屏 3 列海报墙，间距与字号收紧 */
+  /* 手机端：3 列小海报，完整封面 */
   @media (max-width: 720px) {
     .ink-mv-topbar {
       padding: 9px 10px;
@@ -705,33 +702,38 @@
 
     .ink-mv-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px 8px;
+      gap: 10px 8px;
+      justify-content: stretch;
+    }
+
+    .ink-mv-poster {
+      border-radius: 5px;
     }
 
     .ink-mv-title {
       margin: 5px 0 1px;
-      font-size: 12px;
+      font-size: 11px;
     }
 
     .ink-mv-sub {
-      font-size: 10px;
-    }
-
-    .ink-mv-rating {
-      top: 4px;
-      right: 4px;
-      padding: 1px 5px;
       font-size: 9.5px;
     }
 
+    .ink-mv-rating {
+      top: 3px;
+      right: 3px;
+      padding: 1px 4px;
+      font-size: 8.5px;
+    }
+
     .ink-mv-fallback {
-      padding: 8px 4px;
-      gap: 4px;
+      padding: 6px 4px;
+      gap: 3px;
     }
 
     .ink-mv-fallback-title {
-      font-size: 11.5px;
-      -webkit-line-clamp: 3;
+      font-size: 10px;
+      -webkit-line-clamp: 2;
     }
 
     .ink-mv-fallback-sub {
@@ -744,7 +746,7 @@
     }
 
     .ink-mv-modal-poster {
-      width: min(62%, 200px);
+      width: min(58%, 180px);
       margin: 0 auto;
     }
 
@@ -999,11 +1001,15 @@ window.__INK_MOVIES_INIT__ = {
     if (!m || !modal) return;
 
     if (modalPoster) {
-      modalPoster.innerHTML = m.poster
-        ? '<img src="' + escAttr(m.poster) + '" alt="' + escAttr(m.title) + ' 海报" />'
-        : '<div class="ink-mv-fallback" style="position:relative;aspect-ratio:2/3;background:' + escAttr(m.color) + ';">' +
+      if (m.poster) {
+        modalPoster.innerHTML =
+          '<img src="' + escAttr(m.poster) + '" alt="' + escAttr(m.title) + ' 海报" />';
+      } else {
+        modalPoster.innerHTML =
+          '<div class="ink-mv-fallback" style="position:absolute;inset:0;background:' + escAttr(m.color) + ';">' +
             '<span class="ink-mv-fallback-title">' + escHtml(m.title) + '</span>' +
           '</div>';
+      }
     }
 
     if (modalTitle) modalTitle.textContent = m.title;
