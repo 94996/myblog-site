@@ -5,7 +5,7 @@
   note: 西湖边走了很久，春天刚好。
   lat: 120.246847
   lng: 31.763734
-  coord: gcj02   # 可选，默认 wgs84；如果坐标取自高德/腾讯，填 gcj02
+  coord: wgs84   # 可选，默认 wgs84；如果坐标取自高德/腾讯，填 gcj02
 
 - city: 无锡
   province: 江苏
