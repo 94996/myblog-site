@@ -55,6 +55,30 @@
 {{- end -}}
 
 <section class="ink-bookshelf" id="inkBookshelf">
+  <div class="ink-bs-search-wrap">
+    <div class="ink-bs-search">
+      <svg class="ink-bs-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <input
+        id="inkBsSearchInput"
+        class="ink-bs-search-input"
+        type="search"
+        placeholder="搜索书名、作者…"
+        autocomplete="off"
+        aria-label="搜索书架"
+      />
+      <button
+        id="inkBsSearchClear"
+        class="ink-bs-search-clear"
+        type="button"
+        aria-label="清空搜索"
+        hidden
+      >×</button>
+    </div>
+  </div>
+
   <div class="ink-bs-shell">
     <aside class="ink-bs-sidebar" aria-label="书籍分类">
       <div class="ink-bs-side-title">分类</div>
@@ -91,17 +115,23 @@
     --bs-plank-mid: #bfa885;
     --bs-plank-bottom: #9d815c;
     --bs-plank-shadow: rgba(40, 28, 16, 0.22);
-    --bs-post-color: rgba(0, 0, 0, 0.08);
     --bs-empty-border: rgba(120, 105, 90, 0.24);
 
-    /* 三层书架高度计算：3*(156+10) + 2*10 + 2*12 = 542 */
     --bs-book-h: 156px;
     --bs-plank-h: 10px;
     --bs-row-gap: 10px;
     --bs-view-pad-y: 12px;
-    --bs-view-h: 542px;
     --bs-gap: 4px;
+    --bs-view-h: calc(
+      var(--bs-book-h) * 3 +
+      var(--bs-plank-h) * 3 +
+      var(--bs-row-gap) * 2 +
+      var(--bs-view-pad-y) * 2
+    );
 
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     margin: 0 0 32px;
     color: var(--bs-text);
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
@@ -122,7 +152,6 @@
     --bs-plank-mid: #423325;
     --bs-plank-bottom: #2a1f16;
     --bs-plank-shadow: rgba(0, 0, 0, 0.5);
-    --bs-post-color: rgba(255, 255, 255, 0.06);
     --bs-empty-border: rgba(255, 255, 255, 0.1);
   }
 
@@ -141,7 +170,6 @@
       --bs-plank-mid: #423325;
       --bs-plank-bottom: #2a1f16;
       --bs-plank-shadow: rgba(0, 0, 0, 0.5);
-      --bs-post-color: rgba(255, 255, 255, 0.06);
       --bs-empty-border: rgba(255, 255, 255, 0.1);
     }
   }
@@ -152,9 +180,92 @@
     box-sizing: border-box;
   }
 
+  /* 搜索框：与书架同宽 */
+  .ink-bs-search-wrap {
+    width: 100%;
+    margin: 0 0 10px;
+  }
+
+  .ink-bs-search {
+    position: relative;
+    width: 100%;
+  }
+
+  .ink-bs-search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    width: 15px;
+    height: 15px;
+    transform: translateY(-50%);
+    color: var(--bs-faint);
+    pointer-events: none;
+  }
+
+  .ink-bs-search-input {
+    width: 100%;
+    height: 36px;
+    padding: 0 34px 0 34px;
+    border: 1px solid var(--bs-border);
+    border-radius: 10px;
+    background: var(--bs-bg);
+    color: var(--bs-strong);
+    font-size: 12.5px;
+    line-height: 1.4;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .ink-bs-search-input::placeholder {
+    color: var(--bs-faint);
+  }
+
+  .ink-bs-search-input:focus {
+    border-color: var(--bs-accent);
+    box-shadow: 0 0 0 3px rgba(159, 67, 53, 0.12);
+  }
+
+  .ink-bs-search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .ink-bs-search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    width: 22px;
+    height: 22px;
+    transform: translateY(-50%);
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--bs-faint);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ink-bs-search-clear:hover {
+    background: var(--bs-side-bg);
+    color: var(--bs-strong);
+  }
+
+  .ink-bs-search-clear[hidden] {
+    display: none !important;
+  }
+
   .ink-bs-shell {
     display: grid;
     grid-template-columns: 118px minmax(0, 1fr);
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     border: 1px solid var(--bs-border);
     border-radius: 12px;
     background: var(--bs-bg);
@@ -163,6 +274,7 @@
 
   /* 左侧分类栏 */
   .ink-bs-sidebar {
+    min-width: 0;
     background: var(--bs-side-bg);
     border-right: 1px solid var(--bs-border);
     padding: 12px 8px;
@@ -183,6 +295,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
+    min-width: 0;
   }
 
   .ink-bs-side-empty {
@@ -193,6 +306,7 @@
 
   .ink-bs-cat {
     width: 100%;
+    min-width: 0;
     text-align: left;
     padding: 6px 8px;
     border: none;
@@ -207,6 +321,13 @@
     justify-content: space-between;
     gap: 6px;
     transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .ink-bs-cat span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .ink-bs-cat:hover {
@@ -225,6 +346,7 @@
   }
 
   .ink-bs-cat-count {
+    flex: none;
     font-size: 10px;
     opacity: 0.75;
     font-variant-numeric: tabular-nums;
@@ -233,6 +355,7 @@
   /* 右侧主区域 */
   .ink-bs-main {
     min-width: 0;
+    width: 100%;
     display: flex;
     flex-direction: column;
   }
@@ -250,6 +373,7 @@
     display: flex;
     align-items: baseline;
     gap: 8px;
+    min-width: 0;
   }
 
   .ink-bs-info-title {
@@ -264,11 +388,18 @@
     color: var(--bs-faint);
   }
 
-  /* 书架视口：固定刚好三层，超出滚动 */
+  /* 书架视口：固定刚好三层，内部纵向滚动 */
   .ink-bs-viewport {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     height: var(--bs-view-h);
+    max-height: var(--bs-view-h);
     overflow-y: auto;
     overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
     background:
       linear-gradient(180deg, rgba(0, 0, 0, 0.06), transparent 18%),
       var(--bs-shelf-wall);
@@ -279,29 +410,19 @@
     display: flex;
     flex-direction: column;
     gap: var(--bs-row-gap);
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .ink-bs-row {
     position: relative;
+    flex: none;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
 
-  .ink-bs-row::before,
-  .ink-bs-row::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: var(--bs-plank-h);
-    width: 6px;
-    background: var(--bs-post-color);
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .ink-bs-row::before { left: 0; }
-  .ink-bs-row::after { right: 0; }
-
-  /* 默认靠左排列；放满一行时宽度均分，左右对称 */
   .ink-bs-books {
     position: relative;
     z-index: 1;
@@ -310,9 +431,12 @@
     justify-content: flex-start;
     gap: var(--bs-gap);
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     min-height: var(--bs-book-h);
     padding: 0;
     border: 0;
+    overflow: hidden;
   }
 
   .ink-bs-plank {
@@ -346,6 +470,7 @@
     position: relative;
     flex: 0 0 var(--book-w, 34px);
     width: var(--book-w, 34px);
+    max-width: var(--book-w, 34px);
     height: var(--bs-book-h);
     margin-bottom: -1px;
     border-radius: 3px 4px 2px 2px;
@@ -406,7 +531,6 @@
   .ink-book-band-top { top: 6px; }
   .ink-book-band-bottom { bottom: 5px; }
 
-  /* 书名：中间竖排，略偏左给作者让位 */
   .ink-book-spine {
     position: absolute;
     inset: 0;
@@ -431,7 +555,6 @@
     text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
   }
 
-  /* 作者：右下角竖排，只显示作者名 */
   .ink-book-author {
     position: absolute;
     right: 4px;
@@ -451,36 +574,43 @@
 
   @media (max-width: 720px) {
     .ink-bookshelf {
-      /* 手机端三层高度：3*(128+9) + 2*8 + 2*10 = 447 */
-      --bs-book-h: 128px;
+      --bs-book-h: 126px;
       --bs-plank-h: 9px;
       --bs-row-gap: 8px;
       --bs-view-pad-y: 10px;
-      --bs-view-h: 447px;
       --bs-gap: 3px;
+      --bs-view-h: calc(
+        var(--bs-book-h) * 3 +
+        var(--bs-plank-h) * 3 +
+        var(--bs-row-gap) * 2 +
+        var(--bs-view-pad-y) * 2
+      );
     }
 
     .ink-bs-shell {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .ink-bs-sidebar {
+      width: 100%;
       border-right: none;
       border-bottom: 1px solid var(--bs-border);
       padding: 9px 12px;
     }
 
+    /* 手机端分类自适应均分，不再截断 */
     .ink-bs-cats {
-      flex-direction: row;
-      overflow-x: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
       gap: 6px;
+      width: 100%;
+      overflow: visible;
     }
 
     .ink-bs-cat {
-      width: auto;
-      flex: none;
+      width: 100%;
+      padding: 7px 8px;
       white-space: nowrap;
-      padding: 6px 9px;
     }
 
     .ink-bs-viewport {
@@ -494,6 +624,7 @@
     .ink-book-author {
       font-size: 7.5px;
       bottom: 9px;
+      right: 3px;
     }
   }
 </style>
@@ -522,7 +653,8 @@ window.__INK_BOOKS_INIT__ = {
   var state = {
     categories: [],
     books: [],
-    activeCat: ""
+    activeCat: "",
+    query: ""
   };
 
   var catsEl = document.getElementById("inkBsCats");
@@ -530,6 +662,8 @@ window.__INK_BOOKS_INIT__ = {
   var viewportEl = document.getElementById("inkBsViewport");
   var currentCatEl = document.getElementById("inkBsCurrentCat");
   var countEl = document.getElementById("inkBsCount");
+  var searchInput = document.getElementById("inkBsSearchInput");
+  var searchClear = document.getElementById("inkBsSearchClear");
 
   function escHtml(s) {
     return String(s == null ? "" : s)
@@ -588,7 +722,7 @@ window.__INK_BOOKS_INIT__ = {
     });
 
     catsEl.innerHTML = state.categories.map(function (cat) {
-      var active = state.activeCat === cat ? "active" : "";
+      var active = state.activeCat === cat && !state.query ? "active" : "";
       return (
         '<button class="ink-bs-cat ' + active + '" type="button" data-cat="' + escAttr(cat) + '">' +
           '<span>' + escHtml(cat) + '</span>' +
@@ -600,6 +734,9 @@ window.__INK_BOOKS_INIT__ = {
     catsEl.querySelectorAll(".ink-bs-cat").forEach(function (btn) {
       btn.addEventListener("click", function () {
         state.activeCat = btn.dataset.cat;
+        state.query = "";
+        if (searchInput) searchInput.value = "";
+        if (searchClear) searchClear.hidden = true;
         renderCategories();
         renderShelf();
       });
@@ -607,6 +744,15 @@ window.__INK_BOOKS_INIT__ = {
   }
 
   function getVisibleBooks() {
+    var q = state.query.trim().toLowerCase();
+    if (q) {
+      return state.books.filter(function (b) {
+        return (
+          b.title.toLowerCase().indexOf(q) !== -1 ||
+          b.author.toLowerCase().indexOf(q) !== -1
+        );
+      });
+    }
     if (!state.activeCat) return [];
     return state.books.filter(function (b) {
       return b.category === state.activeCat;
@@ -617,9 +763,10 @@ window.__INK_BOOKS_INIT__ = {
     if (!rowsEl || !viewportEl) return;
 
     var visible = getVisibleBooks();
+    var q = state.query.trim();
 
     if (currentCatEl) {
-      currentCatEl.textContent = state.activeCat || "书架";
+      currentCatEl.textContent = q ? "搜索结果" : (state.activeCat || "书架");
     }
     if (countEl) {
       countEl.textContent = visible.length + " 本";
@@ -628,16 +775,19 @@ window.__INK_BOOKS_INIT__ = {
     var cs = window.getComputedStyle(viewportEl);
     var padLeft = parseFloat(cs.paddingLeft) || 0;
     var padRight = parseFloat(cs.paddingRight) || 0;
-    var innerW = viewportEl.clientWidth - padLeft - padRight;
-    if (!isFinite(innerW) || innerW <= 0) innerW = 600;
+    var rectW = viewportEl.getBoundingClientRect().width || viewportEl.clientWidth || 600;
+    var innerW = Math.floor(rectW - padLeft - padRight);
+    if (!isFinite(innerW) || innerW <= 0) innerW = 320;
 
-    var GAP = innerW <= 520 ? 3 : 4;
-    var TARGET_W = 30;
-    var maxPerRow = Math.floor((innerW + GAP) / (TARGET_W + GAP));
+    var isMobile = innerW <= 520;
+    var GAP = isMobile ? 3 : 4;
+    var minW = isMobile ? 36 : 30;
+
+    var maxPerRow = Math.floor((innerW + GAP) / (minW + GAP));
     maxPerRow = Math.max(4, maxPerRow);
 
     var bookW = (innerW - GAP * (maxPerRow - 1)) / maxPerRow;
-    bookW = Math.max(20, Math.floor(bookW * 10) / 10);
+    bookW = Math.max(20, Math.floor(bookW * 100) / 100);
 
     var rows = [];
     for (var i = 0; i < visible.length; i += maxPerRow) {
@@ -650,9 +800,10 @@ window.__INK_BOOKS_INIT__ = {
 
       if (!rowBooks.length) {
         if (rowIdx === 0) {
-          booksHtml = '<div class="ink-bs-empty">' +
-            (state.books.length ? "这个分类还没有书" : "书架还是空的，在 data/books.yaml 里添加即可") +
-          '</div>';
+          var emptyText = q
+            ? "没有找到匹配的书"
+            : (state.books.length ? "这个分类还没有书" : "书架还是空的，在 data/books.yaml 里添加即可");
+          booksHtml = '<div class="ink-bs-empty">' + emptyText + '</div>';
         }
       } else {
         booksHtml = rowBooks.map(function (b) {
@@ -667,7 +818,7 @@ window.__INK_BOOKS_INIT__ = {
           if (b.url) {
             return (
               '<a class="ink-book" href="' + escAttr(b.url) + '" title="' + escAttr(b.title) + '"' +
-                ' style="--spine-bg:' + escAttr(b.color) + '; --spine-fg:' + escAttr(b.fg) + ';">' +
+                ' style="--book-w:' + bookW + 'px; --spine-bg:' + escAttr(b.color) + '; --spine-fg:' + escAttr(b.fg) + ';">' +
                 inner +
               '</a>'
             );
@@ -675,7 +826,7 @@ window.__INK_BOOKS_INIT__ = {
 
           return (
             '<div class="ink-book is-static" title="' + escAttr(b.title) + '"' +
-              ' style="--spine-bg:' + escAttr(b.color) + '; --spine-fg:' + escAttr(b.fg) + ';">' +
+              ' style="--book-w:' + bookW + 'px; --spine-bg:' + escAttr(b.color) + '; --spine-fg:' + escAttr(b.fg) + ';">' +
               inner +
             '</div>'
           );
@@ -684,7 +835,7 @@ window.__INK_BOOKS_INIT__ = {
 
       return (
         '<div class="ink-bs-row" data-row="' + rowIdx + '">' +
-          '<div class="ink-bs-books" style="--book-w:' + bookW + 'px; --bs-gap:' + GAP + 'px;">' +
+          '<div class="ink-bs-books" style="--bs-gap:' + GAP + 'px;">' +
             booksHtml +
           '</div>' +
           '<div class="ink-bs-plank"></div>' +
@@ -693,10 +844,43 @@ window.__INK_BOOKS_INIT__ = {
     }).join("");
   }
 
+  if (searchInput) {
+    searchInput.addEventListener("input", function () {
+      state.query = searchInput.value || "";
+      if (searchClear) searchClear.hidden = !state.query.trim();
+      renderCategories();
+      renderShelf();
+    });
+
+    searchInput.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        searchInput.value = "";
+        state.query = "";
+        if (searchClear) searchClear.hidden = true;
+        renderCategories();
+        renderShelf();
+        searchInput.blur();
+      }
+    });
+  }
+
+  if (searchClear) {
+    searchClear.addEventListener("click", function () {
+      if (searchInput) {
+        searchInput.value = "";
+        searchInput.focus();
+      }
+      state.query = "";
+      searchClear.hidden = true;
+      renderCategories();
+      renderShelf();
+    });
+  }
+
   var resizeTimer = null;
   window.addEventListener("resize", function () {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(renderShelf, 120);
+    resizeTimer = setTimeout(renderShelf, 100);
   });
 
   loadData();
@@ -704,6 +888,7 @@ window.__INK_BOOKS_INIT__ = {
   renderShelf();
 
   requestAnimationFrame(renderShelf);
-  setTimeout(renderShelf, 120);
+  setTimeout(renderShelf, 150);
+  setTimeout(renderShelf, 400);
 })();
 </script>
