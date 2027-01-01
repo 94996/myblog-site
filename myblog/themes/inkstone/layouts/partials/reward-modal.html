@@ -10,9 +10,8 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="inkRewardTitle"
+    tabindex="-1"
   >
-  
-
     <h2 class="ink-reward-title" id="inkRewardTitle">
       打赏支持 YangQiankun.com
     </h2>
@@ -98,8 +97,8 @@
   var modal = document.getElementById("inkRewardModal");
   if (!modal) return;
 
- 
   var dismissBtn = document.getElementById("inkRewardDismiss");
+  var dialog = modal.querySelector(".ink-reward-dialog");
   var tabs = modal.querySelectorAll(".ink-reward-tab");
   var qrWrap = document.getElementById("inkRewardQrWrap");
   var qrImg = document.getElementById("inkRewardQrImg");
@@ -192,8 +191,10 @@
     }
   }
 
-  qrImg.addEventListener("error", showPlaceholder);
-  qrImg.addEventListener("load", showImage);
+  if (qrImg) {
+    qrImg.addEventListener("error", showPlaceholder);
+    qrImg.addEventListener("load", showImage);
+  }
 
   tabs.forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -202,7 +203,7 @@
   });
 
   function openLightbox() {
-    if (qrImg.hidden || qrImg.style.display === "none") return;
+    if (!qrImg || qrImg.hidden || qrImg.style.display === "none") return;
 
     var item = PAY[current];
     lightboxImg.src = item.src;
@@ -214,6 +215,7 @@
   }
 
   function closeLightbox() {
+    if (!lightbox) return;
     lightbox.classList.remove("show");
     lightbox.setAttribute("aria-hidden", "true");
   }
@@ -225,13 +227,10 @@
     modal.setAttribute("aria-hidden", "false");
     lockScroll(true);
 
-       var dialog = modal.querySelector(".ink-reward-dialog");
     setTimeout(function () {
-      if (dialog) {
-        dialog.setAttribute("tabindex", "-1");
-        dialog.focus();
-      }
+      if (dialog) dialog.focus();
     }, 30);
+  }
 
   function closeModal() {
     closeLightbox();
@@ -247,14 +246,23 @@
     }
   }
 
-  qrWrap.addEventListener("click", openLightbox);
+  // 尽早暴露全局方法，避免后面任何异常导致未定义
+  window.openRewardModal = openModal;
+  window.closeRewardModal = closeModal;
 
-  lightbox.addEventListener("click", function (e) {
-    if (e.target === lightbox) closeLightbox();
-  });
+  if (qrWrap) {
+    qrWrap.addEventListener("click", openLightbox);
+  }
 
-  
-  dismissBtn.addEventListener("click", closeModal);
+  if (lightbox) {
+    lightbox.addEventListener("click", function (e) {
+      if (e.target === lightbox) closeLightbox();
+    });
+  }
+
+  if (dismissBtn) {
+    dismissBtn.addEventListener("click", closeModal);
+  }
 
   modal.addEventListener("click", function (e) {
     if (e.target === modal) closeModal();
@@ -263,15 +271,12 @@
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
 
-    if (lightbox.classList.contains("show")) {
+    if (lightbox && lightbox.classList.contains("show")) {
       closeLightbox();
     } else if (modal.classList.contains("show")) {
       closeModal();
     }
   });
-
-  window.openRewardModal = openModal;
-  window.closeRewardModal = closeModal;
 
   loadPay("wechat");
 })();
