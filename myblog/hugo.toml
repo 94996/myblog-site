@@ -68,9 +68,15 @@ hasCJKLanguage = true
         url  = "/footprints/"
         weight = 5
       [[languages.zh-cn.menu.main]]
+        name = "书架"
+        url  = "/books/"
+        weight = 6
+
+        
+      [[languages.zh-cn.menu.main]]
         name = "模板"
         url  = "/markdown/"
-        weight = 6
+        weight = 7
 
 [markup]
   [markup.goldmark]
