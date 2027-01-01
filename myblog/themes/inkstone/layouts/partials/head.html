@@ -378,6 +378,8 @@
     color: inherit !important;
     text-decoration: none !important;
     cursor: pointer !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
   }
 
   #inkstone-github-link svg {
@@ -411,6 +413,23 @@
     60% { transform: translateY(0) scale(0.96); }
     80% { transform: translateY(-2px) scale(1.04); }
     100% { transform: translateY(0) scale(1); }
+  }
+
+  /* 页面小墨联动画 */
+  .ink-little-cheer {
+    animation: inkLittleCheer 0.75s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+
+  .ink-little-cheer-inner {
+    animation: inkCheerJump 0.75s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+
+  @keyframes inkLittleCheer {
+    0% { translate: 0 0; }
+    28% { translate: 0 -10px; }
+    55% { translate: 0 0; }
+    78% { translate: 0 -3px; }
+    100% { translate: 0 0; }
   }
 
   .ink-cheer-bubble {
@@ -497,6 +516,7 @@
     var githubUrl = "https://github.com/94996/myblog-site";
     var rewardUrl = "/reward/";
     var observer;
+    var lastCheerAt = 0;
 
     var CHEER_PHRASES = [
       "加油！",
@@ -535,8 +555,7 @@
         m.indexOf("小墨") !== -1 ||
         m.indexOf("角色") !== -1 ||
         m.indexOf("mascot") !== -1 ||
-        m.indexOf("character") !== -1 ||
-        m.indexOf("role") !== -1
+        m.indexOf("character") !== -1
       );
     }
 
@@ -833,7 +852,49 @@
       return svg;
     }
 
-    function showCheerBubble(btn, phrase) {
+    function findLittleGuys() {
+      var found = [];
+      var sels = [
+        "#little-guy",
+        ".little-guy",
+        ".littleGuy",
+        ".little_guy",
+        "[data-little-guy]",
+        ".inkstone-little-guy",
+        ".little-guy-root",
+        ".little-guy-character",
+        "img[alt*='小墨']",
+        "img[alt*='little']",
+        "svg[data-little-guy]"
+      ];
+
+      function add(el) {
+        if (!el) return;
+        if (el.id === "inkstone-cheer-link") return;
+        if (el.closest && el.closest("#inkstone-cheer-link")) return;
+        if (found.indexOf(el) === -1) found.push(el);
+      }
+
+      sels.forEach(function (sel) {
+        var nodes = document.querySelectorAll(sel);
+        for (var i = 0; i < nodes.length; i++) add(nodes[i]);
+      });
+
+      if (!found.length) {
+        var all = document.querySelectorAll("[class*='little'], [id*='little'], [class*='guy'], [id*='guy'], [class*='mascot']");
+        for (var j = 0; j < all.length; j++) {
+          var el = all[j];
+          if (el.closest && el.closest("#inkstone-cheer-link")) continue;
+          if (el.offsetWidth || el.offsetHeight || el.getClientRects().length) {
+            add(el);
+          }
+        }
+      }
+
+      return found;
+    }
+
+    function getBubble() {
       var bubble = document.getElementById("inkstone-cheer-bubble");
       if (!bubble) {
         bubble = document.createElement("div");
@@ -841,36 +902,78 @@
         bubble.className = "ink-cheer-bubble";
         document.body.appendChild(bubble);
       }
+      return bubble;
+    }
 
-      var rect = btn.getBoundingClientRect();
+    function showBubbleAt(rect, phrase) {
+      if (!rect || (!rect.width && !rect.height)) return;
+      var bubble = getBubble();
       bubble.textContent = phrase;
-      bubble.style.left = (rect.left + rect.width / 2) + "px";
-      bubble.style.top = Math.max(12, rect.top - 6) + "px";
+      bubble.style.left = Math.max(30, Math.min(window.innerWidth - 30, rect.left + rect.width / 2)) + "px";
+      bubble.style.top = Math.max(24, rect.top - 4) + "px";
       bubble.classList.remove("show");
       void bubble.offsetWidth;
       bubble.classList.add("show");
-
       clearTimeout(bubble.__inkTimer);
       bubble.__inkTimer = setTimeout(function () {
         bubble.classList.remove("show");
-      }, 1800);
+      }, 1900);
     }
 
-    function bindCheerClick(btn) {
-      function react(e) {
-        if (e) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-        btn.classList.remove("ink-cheering");
-        void btn.offsetWidth;
-        btn.classList.add("ink-cheering");
-        var phrase = CHEER_PHRASES[Math.floor(Math.random() * CHEER_PHRASES.length)];
-        showCheerBubble(btn, phrase);
+    function animateLittleGuy(guy) {
+      if (!guy) return;
+      guy.classList.remove("ink-little-cheer");
+      void guy.offsetWidth;
+      guy.classList.add("ink-little-cheer");
+
+      var inner = guy.querySelector("svg, img");
+      if (inner) {
+        inner.classList.remove("ink-little-cheer-inner");
+        void inner.offsetWidth;
+        inner.classList.add("ink-little-cheer-inner");
       }
 
-      btn.addEventListener("click", react, true);
-      btn.addEventListener("click", react, false);
+      clearTimeout(guy.__inkCheerTimer);
+      guy.__inkCheerTimer = setTimeout(function () {
+        guy.classList.remove("ink-little-cheer");
+        if (inner) inner.classList.remove("ink-little-cheer-inner");
+      }, 900);
+    }
+
+    function triggerCheer(from) {
+      var now = Date.now();
+      if (now - lastCheerAt < 180) return;
+      lastCheerAt = now;
+
+      var phrase = CHEER_PHRASES[Math.floor(Math.random() * CHEER_PHRASES.length)];
+      var cheerBtn = document.getElementById("inkstone-cheer-link");
+
+      if (from !== "page" && cheerBtn) {
+        cheerBtn.classList.remove("ink-cheering");
+        void cheerBtn.offsetWidth;
+        cheerBtn.classList.add("ink-cheering");
+        setTimeout(function () {
+          cheerBtn.classList.remove("ink-cheering");
+        }, 750);
+        showBubbleAt(cheerBtn.getBoundingClientRect(), phrase);
+      }
+
+      if (from !== "toolbar") {
+        findLittleGuys().forEach(function (guy) {
+          animateLittleGuy(guy);
+          var rect = guy.getBoundingClientRect();
+          if (rect && (rect.width || rect.height)) {
+            if (from === "page") {
+              showBubbleAt(rect, phrase);
+            } else {
+              // 工具栏点击时，小墨也弹一个气泡（稍错开一点位置）
+              setTimeout(function () {
+                showBubbleAt(guy.getBoundingClientRect(), phrase);
+              }, 120);
+            }
+          }
+        });
+      }
     }
 
     function stripFunctionalAttrs(el) {
@@ -894,6 +997,10 @@
       el.removeAttribute("media");
       el.removeAttribute("ping");
       el.removeAttribute("referrerpolicy");
+      el.removeAttribute("disabled");
+      el.removeAttribute("aria-disabled");
+      el.removeAttribute("tabindex");
+      el.removeAttribute("hidden");
     }
 
     function ensureCheerButton() {
@@ -922,26 +1029,26 @@
         }
       });
 
-      // 隐藏多余的小墨/角色/其他按钮，只留一个欢呼小人
       extras.forEach(function (el) {
-        if (classifyIcon(el) === "littleguy" || classifyIcon(el) === "other") {
+        var t = classifyIcon(el);
+        if (t === "littleguy" || t === "other") {
           el.style.display = "none";
         }
       });
 
       if (existingCheer) {
         existingCheer.style.display = "";
+        existingCheer.style.pointerEvents = "auto";
+        existingCheer.removeAttribute("disabled");
         return;
       }
 
       var ref = originalTarget || searchItem || items[0];
       if (!ref || !ref.parentElement) return;
 
-      // 用全新克隆节点剥离原事件，避免点击触发隐藏侧边栏/无障碍等原有逻辑
       var cheer = ref.cloneNode(false);
       stripFunctionalAttrs(cheer);
 
-      // 移除可能触发功能判断的 class，保留布局 class
       var cleanClass = String(ref.className || "")
         .replace(/\b(search|theme|dark|light|rss|feed|accessibility|a11y|font|little|guy|little-guy|toggle|active|is-open|immersive|sidebar)\b/gi, "")
         .trim();
@@ -954,6 +1061,7 @@
       cheer.id = "inkstone-cheer-link";
       cheer.setAttribute("title", "欢呼小人");
       cheer.setAttribute("aria-label", "欢呼小人");
+      cheer.style.pointerEvents = "auto";
 
       if (cheer.tagName.toLowerCase() === "button") {
         cheer.setAttribute("type", "button");
@@ -970,8 +1078,6 @@
       cheer.style.opacity = baseOpacity;
       cheer.style.color = computed.color;
       cheer.style.display = "";
-
-      bindCheerClick(cheer);
 
       cheer.addEventListener("mouseenter", function () {
         cheer.style.opacity = "1";
@@ -1003,6 +1109,7 @@
       link.id = id;
       link.title = title;
       link.setAttribute("aria-label", title);
+      link.style.pointerEvents = "auto";
 
       while (link.firstChild) {
         link.removeChild(link.firstChild);
@@ -1250,6 +1357,26 @@
       }
     }
 
+    function handleDocumentCheerClick(e) {
+      var target = e.target;
+      if (!target || !target.closest) return;
+
+      var cheerBtn = target.closest("#inkstone-cheer-link");
+      if (cheerBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        triggerCheer("toolbar");
+        return;
+      }
+
+      var little = target.closest(
+        "#little-guy, .little-guy, .littleGuy, .little_guy, [data-little-guy], .inkstone-little-guy"
+      );
+      if (little && !little.closest("#inkstone-cheer-link")) {
+        triggerCheer("page");
+      }
+    }
+
     function runEnhancements() {
       try { replaceSiteTitle(); } catch (e) {}
       try { ensureCheerButton(); } catch (e) {}
@@ -1274,6 +1401,14 @@
         }, 10000);
       }
     }
+
+    document.addEventListener("click", handleDocumentCheerClick, true);
+    document.addEventListener("pointerdown", function (e) {
+      if (!e.target || !e.target.closest) return;
+      if (e.target.closest("#inkstone-cheer-link")) {
+        triggerCheer("toolbar");
+      }
+    }, true);
 
     runEnhancements();
     if (document.documentElement) {
