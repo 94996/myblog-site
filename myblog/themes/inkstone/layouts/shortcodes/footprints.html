@@ -125,7 +125,8 @@
     --fp-tab-text: #71685e;
     --fp-map-bg: #eef1f3;
 
-    margin: 18px 0 32px;
+    margin: 0 0 32px;
+    padding: 0;
     color: var(--fp-text);
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
       "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -165,21 +166,23 @@
     box-sizing: border-box;
   }
 
-  /* 顶部搜索框 */
+  /* 顶部搜索框：与地图同宽，去掉上方多余空白 */
   .ink-fp-toolbar {
     display: flex;
-    justify-content: flex-end;
-    margin-bottom: 10px;
+    justify-content: stretch;
+    margin: 0 0 10px;
+    padding: 0;
   }
 
   .ink-fp-search {
     position: relative;
-    width: min(100%, 320px);
+    width: 100%;
+    max-width: none;
   }
 
   .ink-fp-search-icon {
     position: absolute;
-    left: 10px;
+    left: 12px;
     top: 50%;
     width: 15px;
     height: 15px;
@@ -190,10 +193,10 @@
 
   .ink-fp-search-input {
     width: 100%;
-    height: 34px;
-    padding: 0 30px 0 32px;
+    height: 36px;
+    padding: 0 34px 0 34px;
     border: 1px solid var(--fp-card-border);
-    border-radius: 8px;
+    border-radius: 10px;
     background: var(--fp-card-bg);
     color: var(--fp-text-strong);
     font-size: 12.5px;
@@ -220,7 +223,7 @@
 
   .ink-fp-search-clear {
     position: absolute;
-    right: 6px;
+    right: 8px;
     top: 50%;
     width: 22px;
     height: 22px;
@@ -266,7 +269,7 @@
     border: 1px solid var(--fp-card-border);
     border-radius: 12px;
     background: var(--fp-card-bg);
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
 
   .ink-fp-map-head {
@@ -346,11 +349,11 @@
   .ink-footprints-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 10px;
   }
 
   .ink-fp-card {
-    padding: 12px 14px;
+    padding: 10px 13px;
     border: 1px solid var(--fp-card-border);
     border-radius: 10px;
     background: var(--fp-card-bg);
@@ -379,14 +382,15 @@
     display: none !important;
   }
 
+  /* 卡片文字上下间距收紧 */
   .ink-fp-meta {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     flex-wrap: wrap;
-    margin-bottom: 4px;
+    margin: 0 0 2px;
     font-size: 11px;
-    line-height: 1.35;
+    line-height: 1.25;
     color: var(--fp-faint);
   }
 
@@ -399,25 +403,25 @@
   }
 
   .ink-fp-city {
-    margin: 0 0 4px;
+    margin: 0 0 2px;
     font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
-    font-size: 16px;
-    line-height: 1.3;
+    font-size: 15px;
+    line-height: 1.25;
     font-weight: 600;
     color: var(--fp-text-strong);
   }
 
   .ink-fp-note {
-    margin: 0 0 6px;
-    font-size: 12.5px;
-    line-height: 1.55;
+    margin: 0 0 3px;
+    font-size: 12px;
+    line-height: 1.45;
     color: var(--fp-muted);
   }
 
   .ink-fp-loc-btn {
     display: inline-block;
     font-size: 11px;
-    line-height: 1.2;
+    line-height: 1.15;
     color: var(--fp-accent);
     opacity: 0.85;
   }
@@ -438,7 +442,7 @@
   .ink-fp-more-wrap {
     display: flex;
     justify-content: center;
-    margin-top: 14px;
+    margin-top: 12px;
   }
 
   .ink-fp-more-wrap[hidden] {
@@ -593,14 +597,6 @@
     .ink-fp-map {
       height: 300px;
     }
-
-    .ink-fp-toolbar {
-      justify-content: stretch;
-    }
-
-    .ink-fp-search {
-      width: 100%;
-    }
   }
 
   @media (max-width: 640px) {
@@ -613,7 +609,7 @@
     }
 
     .ink-fp-card {
-      padding: 11px 13px;
+      padding: 9px 12px;
     }
   }
 </style>
@@ -935,7 +931,6 @@ window.__INK_FP_CDN__ = {{ .Site.Params.jsdelivrMirror | default "https://cdn.js
     });
   }
 
-  /* 搜索：同步过滤卡片 + 地图 */
   function syncMapWithFilter(items) {
     if (!mapReady) return;
 
@@ -1185,9 +1180,7 @@ window.__INK_FP_CDN__ = {{ .Site.Params.jsdelivrMirror | default "https://cdn.js
     }
   }
 
-  // 初始化
   updateCardsVisibility();
-
   syncThemeClass();
 
   if (window.MutationObserver) {
