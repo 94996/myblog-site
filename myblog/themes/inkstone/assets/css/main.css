@@ -53,3 +53,5 @@
 
 /* T12: print stylesheet + 404 page */
 @import "./release.css";
+
+@import "./reward-modal.css";
