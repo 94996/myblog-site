@@ -450,48 +450,6 @@
     transform: translate(-50%, -115%);
   }
 
-  /* 首页横幅图片：固定容器比例，图片 cover 填充不变形，解决手机端被压成细条的问题 */
-  .home-banner {
-    position: relative;
-    display: block;
-    width: 100%;
-    aspect-ratio: 21 / 8;
-    max-height: 260px;
-    margin: 14px 0 20px !important;
-    padding: 0 !important;
-    overflow: hidden;
-    border-radius: 10px;
-    border: 1px solid rgba(128, 118, 104, 0.18);
-    background: rgba(128, 118, 104, 0.06);
-  }
-
-  .home-banner img {
-    display: block !important;
-    width: 100% !important;
-    height: 100% !important;
-    max-height: none !important;
-    object-fit: cover !important;
-    object-position: center !important;
-    margin: 0 !important;
-    border: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-  }
-
-  html[data-theme="dark"] .home-banner {
-    border-color: rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.04);
-  }
-
-  @media (max-width: 640px) {
-    .home-banner {
-      aspect-ratio: 16 / 9;
-      max-height: none;
-      margin: 10px 0 16px !important;
-      border-radius: 8px;
-    }
-  }
-
   @media (prefers-color-scheme: light) {
     html:not([data-theme="dark"]),
     html:not([data-theme="dark"]) body,
@@ -983,6 +941,7 @@
       );
       if (canvas) return true;
 
+      // 没有明确证据时默认开启，避免初始误显示关闭
       return true;
     }
 
@@ -1031,6 +990,7 @@
         } catch (e) {}
       }
 
+      // 切换后同步状态并显示提示气泡
       setTimeout(function () {
         syncCheerState();
         var cheer = document.getElementById("inkstone-cheer-link");
@@ -1082,6 +1042,7 @@
         }
       });
 
+      // 隐藏多余的 littleguy / other 按钮，只留一个欢呼小人
       items.forEach(function (el) {
         if (el === ref) return;
         var t = classifyIcon(el);
@@ -1139,6 +1100,7 @@
 
       ref.parentElement.insertBefore(cheer, ref.nextSibling);
 
+      // 隐藏被替换的原按钮，防止重复显示
       if (
         classifyIcon(ref) === "littleguy" ||
         classifyIcon(ref) === "a11y" ||
@@ -1378,16 +1340,16 @@
         return;
       }
 
-      if (el.id === "inkstone-reward-link") {
-        if (e.type === "click") {
-          if (typeof window.openRewardModal === "function") {
-            window.openRewardModal();
-          } else {
-            window.location.href = rewardUrl;
-          }
-        }
-        return;
-      }
+     if (el.id === "inkstone-reward-link") {
+  if (e.type === "click") {
+    if (typeof window.openRewardModal === "function") {
+      window.openRewardModal();
+    } else {
+      window.location.href = rewardUrl;
+    }
+  }
+  return;
+     }
 
       if (el.id === "inkstone-github-link") {
         if (e.type === "click") {
