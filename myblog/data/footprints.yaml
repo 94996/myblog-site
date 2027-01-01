@@ -1,32 +1,32 @@
-- city: 杭州
-  province: 浙江
-  country: 中国
-  date: "2025-04-12"
-  note: 西湖边走了很久，春天刚好。
-  lat: 30.2741
-  lng: 120.1551
-  coord: wgs84   # 可选，默认 wgs84；如果坐标取自高德/腾讯，填 gcj02
-
-- city: 成都
-  province: 四川
-  country: 中国
-  date: "2025-08-03"
-  note: 吃了很多顿火锅，也去了趟书店。
-  lat: 30.5728
-  lng: 104.0668
-
-- city: 北京
-  province: 北京
-  country: 中国
-  date: "2024-11-20"
-  note: 秋天很短，银杏很好看。
-  lat: 39.9042
-  lng: 116.4074
-
-- city: 苏州
+- city: 无锡
   province: 江苏
   country: 中国
-  date: "2024-06-15"
-  note: 园林适合慢慢逛。
-  lat: 31.2989
-  lng: 120.5853
+  date: "2025-03-31"
+  note: 西湖边走了很久，春天刚好。
+  lat: 120.246847
+  lng: 31.763734
+  coord: gcj02   # 可选，默认 wgs84；如果坐标取自高德/腾讯，填 gcj02
+
+- city: 无锡
+  province: 江苏
+  country: 中国
+  date: "2025-04-01"
+  note: 工作的地方，从事非标自动化行业。
+  lat: 120.269808
+  lng: 31.708144
+
+- city: 大同
+  province: 山西
+  country: 中国
+  date: "2020-06-12"
+  note: 第一份工作的地方，工地从事安装部分管理工作。
+  lat: 113.271323
+  lng: 40.071146
+
+- city: 上海
+  province: 上海
+  country: 中国
+  date: "2019-01-01"
+  note: 第一次打工的地方。
+  lat: 121.517465
+  lng: 31.300202
