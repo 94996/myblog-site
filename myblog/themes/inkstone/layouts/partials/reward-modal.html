@@ -98,7 +98,7 @@
   var modal = document.getElementById("inkRewardModal");
   if (!modal) return;
 
-  var closeBtn = document.getElementById("inkRewardClose");
+ 
   var dismissBtn = document.getElementById("inkRewardDismiss");
   var tabs = modal.querySelectorAll(".ink-reward-tab");
   var qrWrap = document.getElementById("inkRewardQrWrap");
@@ -225,10 +225,13 @@
     modal.setAttribute("aria-hidden", "false");
     lockScroll(true);
 
+       var dialog = modal.querySelector(".ink-reward-dialog");
     setTimeout(function () {
-      if (closeBtn) closeBtn.focus();
+      if (dialog) {
+        dialog.setAttribute("tabindex", "-1");
+        dialog.focus();
+      }
     }, 30);
-  }
 
   function closeModal() {
     closeLightbox();
@@ -250,7 +253,7 @@
     if (e.target === lightbox) closeLightbox();
   });
 
-  closeBtn.addEventListener("click", closeModal);
+  
   dismissBtn.addEventListener("click", closeModal);
 
   modal.addEventListener("click", function (e) {
