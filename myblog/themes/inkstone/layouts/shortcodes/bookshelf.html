@@ -36,6 +36,12 @@
       {{- $url := printf "%v" ($it.url | default "") -}}
       {{- $color := printf "%v" ($it.color | default (index $palette (mod $i (len $palette)))) -}}
       {{- $fg := printf "%v" ($it.fg | default "#f8f3e8") -}}
+      {{- $cover := printf "%v" ($it.cover | default ($it.image | default ($it.img | default ""))) -}}
+      {{- if $cover -}}
+        {{- if not (or (hasPrefix $cover "http://") (hasPrefix $cover "https://") (hasPrefix $cover "//") (hasPrefix $cover "/") (hasPrefix $cover "data:")) -}}
+          {{- $cover = $cover | relURL -}}
+        {{- end -}}
+      {{- end -}}
 
       {{- if not (in $categories $category) -}}
         {{- $categories = $categories | append $category -}}
@@ -49,6 +55,7 @@
           "url" $url
           "color" $color
           "fg" $fg
+          "cover" $cover
       ) -}}
     {{- end -}}
   {{- end -}}
@@ -465,12 +472,12 @@
     color: var(--bs-faint);
   }
 
-  /* 书脊 */
+  /* 书脊基础 */
   .ink-book {
     position: relative;
-    flex: 0 0 var(--book-w, 34px);
-    width: var(--book-w, 34px);
-    max-width: var(--book-w, 34px);
+    flex: 0 0 var(--book-w, 28px);
+    width: var(--book-w, 28px);
+    max-width: var(--book-w, 28px);
     height: var(--bs-book-h);
     margin-bottom: -1px;
     border-radius: 3px 4px 2px 2px;
@@ -481,6 +488,17 @@
     cursor: pointer;
     user-select: none;
     overflow: hidden;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    box-shadow:
+      2px 4px 9px rgba(0, 0, 0, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+  }
+
+  /* 无封面：纯色书脊渐变 */
+  .ink-book:not(.has-cover) {
     background-image:
       linear-gradient(
         90deg,
@@ -497,10 +515,30 @@
         transparent 84%,
         rgba(0, 0, 0, 0.18)
       );
-    box-shadow:
-      2px 4px 9px rgba(0, 0, 0, 0.22),
-      inset 0 1px 0 rgba(255, 255, 255, 0.18);
-    transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+  }
+
+  /* 有封面：图片 cover 裁切填充，不压缩变形；叠一层书脊立体光影 */
+  .ink-book.has-cover {
+    background-image:
+      linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.42) 0%,
+        rgba(255, 255, 255, 0.10) 12%,
+        rgba(255, 255, 255, 0.02) 46%,
+        rgba(0, 0, 0, 0.22) 86%,
+        rgba(0, 0, 0, 0.48) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.28) 0%,
+        transparent 22%,
+        transparent 76%,
+        rgba(0, 0, 0, 0.38) 100%
+      ),
+      var(--spine-img);
+    background-position: center center, center center, center center;
+    background-repeat: no-repeat;
+    background-size: 100% 100%, 100% 100%, cover;
   }
 
   .ink-book.is-static {
@@ -513,18 +551,18 @@
     box-shadow:
       4px 11px 18px rgba(0, 0, 0, 0.34),
       inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    filter: brightness(1.06);
+    filter: brightness(1.05);
     z-index: 2;
     outline: none;
   }
 
   .ink-book-band {
     position: absolute;
-    left: 4px;
-    right: 4px;
+    left: 3px;
+    right: 3px;
     height: 1.5px;
-    background: rgba(255, 244, 214, 0.4);
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22);
+    background: rgba(255, 244, 214, 0.45);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
     pointer-events: none;
   }
 
@@ -537,7 +575,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 10px 8px 22px 0;
+    padding: 9px 5px 20px 0;
     overflow: hidden;
   }
 
@@ -545,40 +583,44 @@
     writing-mode: vertical-rl;
     text-orientation: mixed;
     font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
-    font-size: 11.5px;
+    font-size: 11px;
     line-height: 1.05;
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     white-space: nowrap;
     max-height: 100%;
     overflow: hidden;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+    text-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.85),
+      0 0 2px rgba(0, 0, 0, 0.65);
   }
 
   .ink-book-author {
     position: absolute;
-    right: 4px;
-    bottom: 11px;
+    right: 2px;
+    bottom: 10px;
     writing-mode: vertical-rl;
     text-orientation: mixed;
-    font-size: 8px;
+    font-size: 7.5px;
     line-height: 1.05;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     max-height: 42%;
     overflow: hidden;
     white-space: nowrap;
-    opacity: 0.82;
+    opacity: 0.9;
     pointer-events: none;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+    text-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.85),
+      0 0 2px rgba(0, 0, 0, 0.65);
   }
 
   @media (max-width: 720px) {
     .ink-bookshelf {
-      --bs-book-h: 126px;
+      --bs-book-h: 124px;
       --bs-plank-h: 9px;
       --bs-row-gap: 8px;
       --bs-view-pad-y: 10px;
-      --bs-gap: 3px;
+      --bs-gap: 2.5px;
       --bs-view-h: calc(
         var(--bs-book-h) * 3 +
         var(--bs-plank-h) * 3 +
@@ -598,7 +640,6 @@
       padding: 9px 12px;
     }
 
-    /* 手机端分类自适应均分，不再截断 */
     .ink-bs-cats {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
@@ -614,17 +655,27 @@
     }
 
     .ink-bs-viewport {
-      padding: var(--bs-view-pad-y) 12px;
+      padding: var(--bs-view-pad-y) 10px;
+    }
+
+    .ink-book-spine {
+      padding: 8px 4px 18px 0;
     }
 
     .ink-book-title {
-      font-size: 10.5px;
+      font-size: 9.5px;
+      letter-spacing: 0.04em;
     }
 
     .ink-book-author {
-      font-size: 7.5px;
-      bottom: 9px;
-      right: 3px;
+      font-size: 6.5px;
+      bottom: 8px;
+      right: 1.5px;
+    }
+
+    .ink-book-band {
+      left: 2px;
+      right: 2px;
     }
   }
 </style>
@@ -687,7 +738,8 @@ window.__INK_BOOKS_INIT__ = {
       author: String(item.author || ""),
       url: String(item.url || ""),
       color: String(item.color || PALETTE[idx % PALETTE.length]),
-      fg: String(item.fg || "#f8f3e8")
+      fg: String(item.fg || "#f8f3e8"),
+      cover: String(item.cover || "")
     };
   }
 
@@ -780,14 +832,14 @@ window.__INK_BOOKS_INIT__ = {
     if (!isFinite(innerW) || innerW <= 0) innerW = 320;
 
     var isMobile = innerW <= 520;
-    var GAP = isMobile ? 3 : 4;
-    var minW = isMobile ? 36 : 30;
+    var GAP = isMobile ? 2.5 : 4;
+    var minW = isMobile ? 24 : 28;
 
     var maxPerRow = Math.floor((innerW + GAP) / (minW + GAP));
-    maxPerRow = Math.max(4, maxPerRow);
+    maxPerRow = Math.max(6, maxPerRow);
 
     var bookW = (innerW - GAP * (maxPerRow - 1)) / maxPerRow;
-    bookW = Math.max(20, Math.floor(bookW * 100) / 100);
+    bookW = Math.max(18, Math.floor(bookW * 100) / 100);
 
     var rows = [];
     for (var i = 0; i < visible.length; i += maxPerRow) {
@@ -815,18 +867,25 @@ window.__INK_BOOKS_INIT__ = {
             (b.author ? '<span class="ink-book-author">' + escHtml(b.author) + '</span>' : '') +
             '<span class="ink-book-band ink-book-band-bottom"></span>';
 
+          var cls = "ink-book" + (b.cover ? " has-cover" : "");
+          var style =
+            "--book-w:" + bookW + "px;" +
+            "--spine-bg:" + escAttr(b.color) + ";" +
+            "--spine-fg:" + escAttr(b.fg) + ";" +
+            (b.cover ? "--spine-img:url('" + escAttr(b.cover) + "');" : "");
+
           if (b.url) {
             return (
-              '<a class="ink-book" href="' + escAttr(b.url) + '" title="' + escAttr(b.title) + '"' +
-                ' style="--book-w:' + bookW + 'px; --spine-bg:' + escAttr(b.color) + '; --spine-fg:' + escAttr(b.fg) + ';">' +
+              '<a class="' + cls + '" href="' + escAttr(b.url) + '" title="' + escAttr(b.title) + '"' +
+                ' style="' + style + '">' +
                 inner +
               '</a>'
             );
           }
 
           return (
-            '<div class="ink-book is-static" title="' + escAttr(b.title) + '"' +
-              ' style="--book-w:' + bookW + 'px; --spine-bg:' + escAttr(b.color) + '; --spine-fg:' + escAttr(b.fg) + ';">' +
+            '<div class="' + cls + ' is-static" title="' + escAttr(b.title) + '"' +
+              ' style="' + style + '">' +
               inner +
             '</div>'
           );
