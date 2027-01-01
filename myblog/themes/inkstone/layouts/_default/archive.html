@@ -1,32 +1,46 @@
-{{/*
-  Archive page — selected via `layout: archive` frontmatter
-  on content/archive.md. Year-grouped full timeline of the
-  posts/ section. Items show inline mini-tags for triangulation.
-*/}}
+{{/* Archive page — selected via `layout: archive` frontmatter on content/archive.md. */}}
 {{ define "main" }}
   {{ $posts := where .Site.RegularPages "Section" "posts" }}
-  <header class="page-header">
-    <h1 class="page-title">{{ .Title }}</h1>
-    <p class="page-desc">{{ i18n "archive_count" (dict "Count" (len $posts)) }}</p>
-    {{ with .Content }}{{ . }}{{ end }}
-  </header>
+  {{ $currentYear := now.Format "2006" }}
 
-  <section class="posts-list archive-list">
-    {{ range $posts.GroupByDate "2006" }}
-      <h2 class="posts-year">{{ .Key }} · {{ i18n "archive_year_count" (dict "Count" (len .Pages)) }}</h2>
-      <ul class="posts-list-year">
-        {{ range .Pages }}
-          <li class="posts-item">
-            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01-02" }}</time>
-            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-            {{ with .Params.tags }}
-              <span class="posts-item-tags">
-                {{ range . }}<a class="tag-mini" href="{{ (printf "tags/%s/" (. | urlize)) | relLangURL }}">#{{ . }}</a>{{ end }}
-              </span>
-            {{ end }}
-          </li>
+  # {{ .Title }}
+
+  {{ i18n "archive_count" (dict "Count" (len $posts)) }}
+  {{ with .Content }}{{ . }}{{ end }}
+
+  {{ range $posts.GroupByDate "2006" }}
+    {{ $year := .Key }}
+    <details class="archive-year">
+      <summary class="archive-year-summary">
+        <span class="archive-year-title">{{ $year }}</span>
+        <span class="archive-year-count">{{ i18n "archive_year_count" (dict "Count" (len .Pages)) }}</span>
+      </summary>
+
+      <div class="archive-year-content">
+        {{ range .Pages.GroupByDate "01" }}
+          {{ $month := .Key }}
+          <details class="archive-month">
+            <summary class="archive-month-summary">
+              <span class="archive-month-title">{{ $month }} 月</span>
+              <span class="archive-month-count">{{ len .Pages }} 篇</span>
+            </summary>
+
+            <ul class="archive-month-list">
+              {{ range .Pages }}
+                <li class="archive-item">
+                  <span class="archive-item-date">{{ .Date.Format "01-02" }}</span>
+                  <a class="archive-item-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+                  {{ with .Params.tags }}
+                    <span class="archive-item-tags">
+                      {{ range . }}<span class="tag-mini">#{{ . }}</span>{{ end }}
+                    </span>
+                  {{ end }}
+                </li>
+              {{ end }}
+            </ul>
+          </details>
         {{ end }}
-      </ul>
-    {{ end }}
-  </section>
+      </div>
+    </details>
+  {{ end }}
 {{ end }}
