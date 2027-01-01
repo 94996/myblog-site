@@ -1,0 +1,247 @@
+{{- $items := slice -}}
+{{- with .Site.Data.footprints -}}
+  {{- range . -}}
+    {{- $items = $items | append . -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $sorted := sort $items "date" "desc" -}}
+
+{{- $cities := slice -}}
+{{- $years := slice -}}
+{{- range $sorted -}}
+  {{- with .city -}}
+    {{- $cities = $cities | append (printf "%v" .) -}}
+  {{- end -}}
+  {{- with .date -}}
+    {{- $years = $years | append (substr (printf "%v" .) 0 4) -}}
+  {{- end -}}
+{{- end -}}
+{{- $cities = $cities | uniq -}}
+{{- $years = $years | uniq -}}
+
+<section class="ink-footprints" id="inkFootprints">
+  <div class="ink-footprints-head">
+    <div>
+      <h2 class="ink-footprints-title">足迹</h2>
+      <p class="ink-footprints-sub">
+        已记录 {{ len $cities }} 座城市 · {{ len $years }} 个年份
+      </p>
+    </div>
+
+    <div class="ink-footprints-filter" role="tablist" aria-label="按年份筛选">
+      <button class="ink-fp-filter active" type="button" data-year="all">全部</button>
+      {{- range $years }}
+        <button class="ink-fp-filter" type="button" data-year="{{ . }}">{{ . }}</button>
+      {{- end }}
+    </div>
+  </div>
+
+  <div class="ink-footprints-list">
+    {{- range $sorted -}}
+      {{- $year := substr (printf "%v" .date) 0 4 -}}
+      <article class="ink-fp-card" data-year="{{ $year }}">
+        <div class="ink-fp-meta">
+          <span class="ink-fp-date">{{ .date }}</span>
+          <span class="ink-fp-loc">
+            {{ .country }}{{ with .province }} · {{ . }}{{ end }} · {{ .city }}
+          </span>
+        </div>
+        <h3 class="ink-fp-city">{{ .city }}</h3>
+        {{- with .note }}
+          <p class="ink-fp-note">{{ . }}</p>
+        {{- end }}
+      </article>
+    {{- end -}}
+  </div>
+</section>
+
+<style>
+  .ink-footprints {
+    --fp-card-bg: #fffefc;
+    --fp-card-border: #e3ddd2;
+    --fp-text: #24211d;
+    --fp-text-strong: #141210;
+    --fp-muted: #71685e;
+    --fp-faint: #978d80;
+    --fp-accent: #9f4335;
+    --fp-tab-bg: #efeae0;
+    --fp-tab-text: #71685e;
+
+    margin: 32px 0;
+    color: var(--fp-text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  html[data-theme="dark"] .ink-footprints {
+    --fp-card-bg: #26221e;
+    --fp-card-border: #38322b;
+    --fp-text: #d8d1c7;
+    --fp-text-strong: #f3eee7;
+    --fp-muted: #a09689;
+    --fp-faint: #7f7569;
+    --fp-accent: #de7a68;
+    --fp-tab-bg: #332e28;
+    --fp-tab-text: #a09689;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) .ink-footprints {
+      --fp-card-bg: #26221e;
+      --fp-card-border: #38322b;
+      --fp-text: #d8d1c7;
+      --fp-text-strong: #f3eee7;
+      --fp-muted: #a09689;
+      --fp-faint: #7f7569;
+      --fp-accent: #de7a68;
+      --fp-tab-bg: #332e28;
+      --fp-tab-text: #a09689;
+    }
+  }
+
+  .ink-footprints-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .ink-footprints-title {
+    margin: 0 0 6px;
+    font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--fp-text-strong);
+  }
+
+  .ink-footprints-sub {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--fp-muted);
+  }
+
+  .ink-footprints-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ink-fp-filter {
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--fp-tab-bg);
+    color: var(--fp-tab-text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .ink-fp-filter:hover {
+    color: var(--fp-text-strong);
+  }
+
+  .ink-fp-filter.active {
+    background: var(--fp-accent);
+    border-color: var(--fp-accent);
+    color: #fff;
+  }
+
+  .ink-footprints-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .ink-fp-card {
+    padding: 16px 18px;
+    border: 1px solid var(--fp-card-border);
+    border-radius: 12px;
+    background: var(--fp-card-bg);
+    transition: transform 0.16s ease, border-color 0.16s ease;
+  }
+
+  .ink-fp-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--fp-faint);
+  }
+
+  .ink-fp-card[hidden] {
+    display: none !important;
+  }
+
+  .ink-fp-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+    font-size: 11.5px;
+    color: var(--fp-faint);
+  }
+
+  .ink-fp-date {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ink-fp-loc {
+    color: var(--fp-muted);
+  }
+
+  .ink-fp-city {
+    margin: 0 0 6px;
+    font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--fp-text-strong);
+  }
+
+  .ink-fp-note {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--fp-muted);
+  }
+
+  @media (max-width: 640px) {
+    .ink-footprints-list {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  var root = document.getElementById("inkFootprints");
+  if (!root || root.dataset.fpInit === "1") return;
+  root.dataset.fpInit = "1";
+
+  var buttons = root.querySelectorAll(".ink-fp-filter");
+  var cards = root.querySelectorAll(".ink-fp-card");
+
+  buttons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var year = btn.dataset.year;
+
+      buttons.forEach(function (b) {
+        b.classList.toggle("active", b === btn);
+      });
+
+      cards.forEach(function (card) {
+        if (year === "all" || card.dataset.year === year) {
+          card.hidden = false;
+        } else {
+          card.hidden = true;
+        }
+      });
+    });
+  });
+})();
+</script>
