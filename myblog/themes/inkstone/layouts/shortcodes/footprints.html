@@ -736,7 +736,26 @@ window.__INK_FP_CDN__ = {{ .Site.Params.jsdelivrMirror | default "https://cdn.js
     var lng = Number(item.lng);
     var usedFallback = false;
 
-    if (!isFinite(lat) || !isFinite(lng) || (lat === 0 && lng === 0)) {
+    // 防呆：如果疑似经纬度写反，自动对调
+    if (
+      isFinite(lat) &&
+      isFinite(lng) &&
+      Math.abs(lat) > 90 &&
+      Math.abs(lng) <= 90
+    ) {
+      var tmp = lat;
+      lat = lng;
+      lng = tmp;
+    }
+
+    // 越界保护：无效坐标走省份中心兜底
+    if (
+      !isFinite(lat) ||
+      !isFinite(lng) ||
+      Math.abs(lat) > 90 ||
+      Math.abs(lng) > 180 ||
+      (lat === 0 && lng === 0)
+    ) {
       var prov = String(item.province || "").replace(/(省|市|壮族自治区|回族自治区|维吾尔自治区|自治区|特别行政区)$/g, "");
       var center = PROVINCE_CENTER[prov] || PROVINCE_CENTER[item.province];
       if (!center) return null;
