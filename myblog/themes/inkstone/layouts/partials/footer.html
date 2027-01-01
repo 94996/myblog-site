@@ -15,7 +15,26 @@
         target="_blank"
         rel="license noopener noreferrer"
         title="查看 CC BY-SA 4.0 协议说明"
-      >CC BY-SA 4.0</a>
+      >
+        <span class="cc-icons" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/>
+            <text x="12" y="15.2" text-anchor="middle" font-size="8.5" font-weight="800" font-family="Arial, sans-serif" fill="currentColor">CC</text>
+          </svg>
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/>
+            <circle cx="12" cy="8.2" r="1.7" fill="currentColor"/>
+            <path d="M9.2 11.2h5.6v1.5h-1.8v4.1h-1.5v-2.1h-1v2.1H9.5v-4.1H7.7v-1.5z" fill="currentColor"/>
+          </svg>
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M15.8 9.6A4.5 4.5 0 0 0 8 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M8.2 14.4A4.5 4.5 0 0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M16.3 8v2.2h-2.2M7.7 16v-2.2h2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="cc-badge-text">CC BY-SA 4.0</span>
+      </a>
     </div>
 
     <div class="cc-deed-note">
@@ -31,7 +50,7 @@
     border-top: 1px solid #d2d2d7;
     font-family: inherit;
     font-size: 12px;
-    line-height: 1.6;
+    line-height: 1.65;
     color: #86868b;
   }
 
@@ -42,18 +61,18 @@
     display: block;
   }
 
-  /* 版权与 CC 字样同一行，窄屏自动跟随换行 */
+  /* 版权与 CC 署名同一行 */
   .footer-copyright-line {
     display: block;
     width: 100%;
     text-align: left !important;
-    line-height: 1.7;
+    line-height: 1.75;
   }
 
   .apple-footer-copy {
     display: inline;
     font-size: 12px;
-    line-height: 1.7;
+    line-height: 1.75;
     color: #86868b;
   }
 
@@ -66,32 +85,49 @@
     text-decoration: underline;
   }
 
-  /* CC BY-SA 4.0 文字徽章 */
+  /* CC 署名：无背景无边框，字号和位置与版权看齐 */
   .apple-footer a.cc-badge {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    height: 20px;
-    padding: 0 7px;
+    gap: 4px;
+    height: auto;
+    padding: 0;
     margin-left: 6px;
-    border-radius: 4px;
-    border: 1px solid #cfc6b8;
-    background: #f3ede3;
-    color: #24211d;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: #86868b;
     font-size: 12px;
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: 0.01em;
+    font-weight: 400;
+    line-height: 1.75;
+    letter-spacing: 0;
     text-decoration: none;
-    vertical-align: middle;
+    vertical-align: baseline;
     white-space: nowrap;
-    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    transition: color 0.15s ease;
   }
 
   .apple-footer a.cc-badge:hover {
-    border-color: #9f4335;
     color: #9f4335;
     text-decoration: none;
+  }
+
+  .cc-icons {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    line-height: 0;
+    transform: translateY(-0.5px);
+  }
+
+  .cc-icons svg {
+    width: 13px;
+    height: 13px;
+    display: block;
+  }
+
+  .cc-badge-text {
+    line-height: inherit;
   }
 
   /* 底部授权说明：居中显示 */
@@ -115,13 +151,12 @@
   }
 
   html[data-theme="dark"] .apple-footer a.cc-badge {
-    background: #332e28;
-    border-color: #4c443b;
-    color: #e6dfd5;
+    background: transparent;
+    border: none;
+    color: #86868b;
   }
 
   html[data-theme="dark"] .apple-footer a.cc-badge:hover {
-    border-color: #de7a68;
     color: #de7a68;
   }
 
@@ -140,13 +175,12 @@
     }
 
     html:not([data-theme="light"]) .apple-footer a.cc-badge {
-      background: #332e28;
-      border-color: #4c443b;
-      color: #e6dfd5;
+      background: transparent;
+      border: none;
+      color: #86868b;
     }
 
     html:not([data-theme="light"]) .apple-footer a.cc-badge:hover {
-      border-color: #de7a68;
       color: #de7a68;
     }
 
@@ -161,12 +195,11 @@
     }
 
     .footer-copyright-line {
-      line-height: 1.75;
+      line-height: 1.8;
     }
 
     .apple-footer a.cc-badge {
       margin-left: 4px;
-      vertical-align: middle;
     }
 
     .cc-deed-note {
