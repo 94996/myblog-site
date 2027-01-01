@@ -1,0 +1,57 @@
+# 书架数据
+# 字段说明：
+# title: 书名（显示在书脊上）
+# author: 作者 / 年份（可选）
+# status: 已读 / 在读 / 想读（可选，用于筛选）
+# url: 笔记文章地址（推荐填相对路径，如 /influence-book-note/）
+# slug: 或填文章 slug，自动匹配 /posts/ 下的文章
+# post_title: 或填文章标题，自动匹配
+# color: 书脊底色（可选，不填则自动轮换配色）
+# height: 书脊高度 px（可选，默认 196~224 自动错落）
+# width: 书脊厚度 px（可选，默认根据书名长度 38~52）
+# note: 简介 / 摘录（可选，显示在下方预览条）
+
+- title: "《影响力》读书笔记"
+  author: "罗伯特·西奥迪尼"
+  status: "已读"
+  url: "/influence-book-note/"
+  color: "#8f3b2e"
+  height: 218
+  width: 50
+  note: "读过的书与摘录，认识顺从背后的心理机制。"
+
+- title: "认识小墨"
+  author: "站内随笔"
+  status: "已读"
+  url: "/认识小墨/"
+  color: "#35506b"
+  height: 204
+  width: 42
+  note: "记录博客与小人角色的由来。"
+
+- title: "一年之约"
+  author: "2025"
+  status: "在读"
+  url: "/year-promise/"
+  color: "#3e5c47"
+  height: 212
+  width: 44
+  note: "写给一年后的自己。"
+
+- title: "阅读书单使用说明"
+  author: "说明"
+  status: "想读"
+  url: "/reading-list-guide/"
+  color: "#99642a"
+  height: 198
+  width: 48
+  note: "如何维护和阅读书单。"
+
+- title: "一出四喷雾检测机调试"
+  author: "技术折腾"
+  status: "已读"
+  url: "/spray-detector-debug/"
+  color: "#6e3b52"
+  height: 222
+  width: 52
+  note: "现场调试记录与问题复盘。"
