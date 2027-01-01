@@ -373,7 +373,8 @@
   }
 
   #inkstone-github-link,
-  #inkstone-reward-link {
+  #inkstone-reward-link,
+  #inkstone-cheer-link {
     color: inherit !important;
     text-decoration: none !important;
     cursor: pointer !important;
@@ -393,6 +394,7 @@
     stroke-linejoin: round !important;
   }
 
+  #inkstone-cheer-link svg,
   svg[data-inkstone-a11y="1"] {
     display: block !important;
     color: inherit !important;
@@ -459,7 +461,12 @@
     var observer;
 
     function isInjectedIcon(el) {
-      return !!(el && (el.id === "inkstone-github-link" || el.id === "inkstone-reward-link"));
+      return !!(
+        el &&
+        (el.id === "inkstone-github-link" ||
+          el.id === "inkstone-reward-link" ||
+          el.id === "inkstone-cheer-link")
+      );
     }
 
     function metaOf(el) {
@@ -470,6 +477,20 @@
         String(el.className || "") + " " +
         (el.id || "")
       ).toLowerCase();
+    }
+
+    function isLittleGuy(el) {
+      var m = metaOf(el);
+      return (
+        m.indexOf("little") !== -1 ||
+        m.indexOf("little-guy") !== -1 ||
+        m.indexOf("littleguy") !== -1 ||
+        m.indexOf("小墨") !== -1 ||
+        m.indexOf("角色") !== -1 ||
+        m.indexOf("mascot") !== -1 ||
+        m.indexOf("character") !== -1 ||
+        m.indexOf("role") !== -1
+      );
     }
 
     function replaceSiteTitle() {
@@ -572,6 +593,7 @@
       if (!el) return "other";
       if (el.id === "inkstone-github-link") return "github";
       if (el.id === "inkstone-reward-link") return "reward";
+      if (el.id === "inkstone-cheer-link") return "cheer";
 
       var href = (el.getAttribute("href") || "").toLowerCase();
       var aria = (el.getAttribute("aria-label") || "").toLowerCase();
@@ -603,6 +625,9 @@
         text.indexOf("阅读") !== -1
       ) {
         return "font";
+      }
+      if (isLittleGuy(el)) {
+        return "littleguy";
       }
       return "other";
     }
@@ -759,73 +784,96 @@
       return svg;
     }
 
-    function replaceA11yIcon() {
-      var found = findToolbarContainer();
-      if (!found || !found.items || !found.items.length) return;
+    function injectCheerIcon() {
+      if (document.getElementById("inkstone-cheer-link")) return;
 
+      var found = findToolbarContainer();
+      if (!found || !found.container || !found.items.length) return;
+
+      var container = found.container;
       var items = found.items.filter(function (el) {
         return !isInjectedIcon(el);
       });
       if (!items.length) return;
 
-      var candidates = [];
+      var searchItem = null;
+      var a11yTarget = null;
+      var others = [];
 
       items.forEach(function (el) {
         var type = classifyIcon(el);
-        if (
-          type === "search" ||
-          type === "rss" ||
-          type === "theme" ||
-          type === "github" ||
-          type === "reward"
-        ) {
-          return;
+        if (type === "search") searchItem = el;
+        else if (type === "a11y" || type === "font") a11yTarget = el;
+        else if (type !== "rss" && type !== "theme" && type !== "github" && type !== "reward") {
+          others.push(el);
         }
-        candidates.push(el);
       });
 
-      if (!candidates.length) return;
-
-      var target = null;
-
-      // 优先无障碍/字体按钮，否则取最后一个候选
-      for (var i = candidates.length - 1; i >= 0; i--) {
-        var el = candidates[i];
-        var type = classifyIcon(el);
-        var meta = metaOf(el);
-        if (
-          type === "a11y" ||
-          type === "font" ||
-          meta.indexOf("accessibility") !== -1 ||
-          meta.indexOf("a11y") !== -1 ||
-          meta.indexOf("无障碍") !== -1 ||
-          meta.indexOf("font") !== -1 ||
-          meta.indexOf("字号") !== -1 ||
-          meta.indexOf("字体") !== -1
-        ) {
-          target = el;
-          break;
-        }
-      }
-
-      if (!target) target = candidates[candidates.length - 1];
-
-      // 只保留一个图标：隐藏其余候选（小墨/角色/其他）
-      candidates.forEach(function (el) {
-        if (el !== target) {
+      // 隐藏多余的小墨/角色工具栏按钮
+      others.forEach(function (el) {
+        if (classifyIcon(el) === "littleguy") {
           el.style.display = "none";
         }
       });
 
-      // 确保目标显示
-      target.style.display = "";
+      if (a11yTarget) {
+        // 有原生无障碍/字体按钮：保留原节点和功能，只替换图标
+        a11yTarget.id = "inkstone-cheer-link";
+        a11yTarget.style.display = "";
+        var oldSvg = a11yTarget.querySelector("svg");
+        if (oldSvg && oldSvg.getAttribute("data-inkstone-a11y") !== "1") {
+          oldSvg.parentNode.replaceChild(makeCheerPersonSvg(oldSvg), oldSvg);
+        }
+        return;
+      }
 
-      var oldSvg = target.querySelector("svg");
-      if (!oldSvg) return;
-      if (oldSvg.getAttribute("data-inkstone-a11y") === "1") return;
+      // 首页没有原生无障碍按钮：在搜索图标后面主动注入一个
+      var ref = searchItem || items[0];
+      if (!ref || !ref.parentElement) return;
 
-      var newSvg = makeCheerPersonSvg(oldSvg);
-      oldSvg.parentNode.replaceChild(newSvg, oldSvg);
+      var cheer = ref.cloneNode(false);
+      cheer.removeAttribute("href");
+      cheer.removeAttribute("id");
+      cheer.removeAttribute("onclick");
+      cheer.removeAttribute("data-theme-toggle");
+      cheer.removeAttribute("aria-controls");
+      cheer.removeAttribute("aria-expanded");
+      cheer.removeAttribute("aria-pressed");
+      cheer.removeAttribute("aria-label");
+      cheer.removeAttribute("title");
+
+      var cleanClass = String(ref.className || "")
+        .replace(/\b(search|theme|dark|light|rss|feed|accessibility|a11y|font|little|guy|toggle|active|is-open)\b/gi, "")
+        .trim();
+      if (cleanClass) {
+        cheer.className = cleanClass;
+      } else {
+        cheer.removeAttribute("class");
+      }
+
+      cheer.id = "inkstone-cheer-link";
+      cheer.setAttribute("title", "欢呼小人");
+      cheer.setAttribute("aria-label", "欢呼小人");
+
+      if (cheer.tagName.toLowerCase() === "button") {
+        cheer.setAttribute("type", "button");
+        cheer.addEventListener("click", function (e) {
+          e.preventDefault();
+        });
+      }
+
+      while (cheer.firstChild) {
+        cheer.removeChild(cheer.firstChild);
+      }
+      cheer.appendChild(makeCheerPersonSvg(ref.querySelector("svg")));
+
+      var computed = window.getComputedStyle(ref);
+      var baseOpacity = computed.opacity;
+      if (!baseOpacity || baseOpacity === "1") baseOpacity = "0.72";
+      cheer.style.opacity = baseOpacity;
+      cheer.style.color = computed.color;
+
+      ref.parentElement.insertBefore(cheer, ref.nextSibling);
     }
 
     function cloneToolbarLink(lastItem, id, title, svgNode) {
@@ -1009,7 +1057,7 @@
 
     function runEnhancements() {
       try { replaceSiteTitle(); } catch (e) {}
-      try { replaceA11yIcon(); } catch (e) {}
+      try { injectCheerIcon(); } catch (e) {}
       try { injectGithubIcon(); } catch (e) {}
       try { injectRewardIcon(); } catch (e) {}
     }
