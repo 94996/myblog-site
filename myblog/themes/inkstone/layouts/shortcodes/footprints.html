@@ -30,46 +30,28 @@
 
 {{- $sorted := sort $norm "date" "desc" -}}
 
-{{- $cities := slice -}}
 {{- $years := slice -}}
 {{- range $sorted -}}
-  {{- if and .city (not (in $cities .city)) -}}
-    {{- $cities = $cities | append .city -}}
-  {{- end -}}
   {{- if and .year (not (in $years .year)) -}}
     {{- $years = $years | append .year -}}
   {{- end -}}
 {{- end -}}
 
 <section class="ink-footprints" id="inkFootprints">
-  <div class="ink-footprints-head">
-    <div>
-      <h2 class="ink-footprints-title">足迹</h2>
-      <p class="ink-footprints-sub">
-        {{ if $sorted }}
-          已记录 {{ len $cities }} 座城市 · {{ len $years }} 个年份
-        {{ else }}
-          还没有足迹记录
-        {{ end }}
-      </p>
-    </div>
-
-    {{ if $sorted }}
-    <div class="ink-footprints-filter" role="tablist" aria-label="按年份筛选">
-      <button class="ink-fp-filter active" type="button" data-year="all">全部</button>
-      {{- range $years }}
-        <button class="ink-fp-filter" type="button" data-year="{{ . }}">{{ . }}</button>
-      {{- end }}
-    </div>
-    {{ end }}
-  </div>
-
   {{ if not $sorted }}
     <div class="ink-fp-empty">
       还没有足迹数据，在 <code>data/footprints.yaml</code> 里添加即可。
     </div>
   {{ else }}
-  <div class="ink-fp-layout">
+    <div class="ink-fp-toolbar">
+      <div class="ink-footprints-filter" role="tablist" aria-label="按年份筛选">
+        <button class="ink-fp-filter active" type="button" data-year="all">全部</button>
+        {{- range $years }}
+          <button class="ink-fp-filter" type="button" data-year="{{ . }}">{{ . }}</button>
+        {{- end }}
+      </div>
+    </div>
+
     <div class="ink-fp-map-panel" id="inkFpMapPanel">
       <div class="ink-fp-map-head">
         <span class="ink-fp-map-title">地图足迹</span>
@@ -81,7 +63,7 @@
       </div>
     </div>
 
-    <div class="ink-footprints-list">
+    <div class="ink-footprints-list" id="inkFpList">
       {{- range $sorted -}}
         <article
           class="ink-fp-card"
@@ -105,7 +87,10 @@
         </article>
       {{- end -}}
     </div>
-  </div>
+
+    <div class="ink-fp-more-wrap" id="inkFpMoreWrap" hidden>
+      <button class="ink-fp-more-btn" id="inkFpToggleAll" type="button">展开全部足迹</button>
+    </div>
   {{ end }}
 </section>
 
@@ -122,7 +107,7 @@
     --fp-tab-text: #71685e;
     --fp-map-bg: #eef1f3;
 
-    margin: 28px 0 32px;
+    margin: 18px 0 32px;
     color: var(--fp-text);
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
       "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -162,27 +147,10 @@
     box-sizing: border-box;
   }
 
-  .ink-footprints-head {
+  .ink-fp-toolbar {
     display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-  }
-
-  .ink-footprints-title {
-    margin: 0 0 4px;
-    font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
-    font-size: 21px;
-    font-weight: 600;
-    color: var(--fp-text-strong);
-  }
-
-  .ink-footprints-sub {
-    margin: 0;
-    font-size: 12px;
-    color: var(--fp-muted);
+    justify-content: flex-end;
+    margin-bottom: 10px;
   }
 
   .ink-footprints-filter {
@@ -227,20 +195,14 @@
     font-size: 12px;
   }
 
-  .ink-fp-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    gap: 14px;
-    align-items: start;
-  }
-
+  /* 地图整行铺开 */
   .ink-fp-map-panel {
-    position: sticky;
-    top: 88px;
+    width: 100%;
     padding: 10px;
     border: 1px solid var(--fp-card-border);
     border-radius: 12px;
     background: var(--fp-card-bg);
+    margin-bottom: 14px;
   }
 
   .ink-fp-map-head {
@@ -273,7 +235,7 @@
 
   .ink-fp-map {
     width: 100%;
-    height: 395px;
+    height: 460px;
     background: var(--fp-map-bg);
   }
 
@@ -292,15 +254,15 @@
     z-index: 2;
   }
 
-  /* 右侧列表：紧凑纵向排列 */
+  /* 记录区：桌面两列，一行显示 2 条 */
   .ink-footprints-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .ink-fp-card {
-    padding: 11px 14px;
+    padding: 12px 14px;
     border: 1px solid var(--fp-card-border);
     border-radius: 10px;
     background: var(--fp-card-bg);
@@ -349,16 +311,16 @@
   }
 
   .ink-fp-city {
-    margin: 0 0 3px;
+    margin: 0 0 4px;
     font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
-    font-size: 15.5px;
+    font-size: 16px;
     line-height: 1.3;
     font-weight: 600;
     color: var(--fp-text-strong);
   }
 
   .ink-fp-note {
-    margin: 0 0 5px;
+    margin: 0 0 6px;
     font-size: 12.5px;
     line-height: 1.55;
     color: var(--fp-muted);
@@ -370,6 +332,34 @@
     line-height: 1.2;
     color: var(--fp-accent);
     opacity: 0.85;
+  }
+
+  .ink-fp-more-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 14px;
+  }
+
+  .ink-fp-more-wrap[hidden] {
+    display: none !important;
+  }
+
+  .ink-fp-more-btn {
+    height: 32px;
+    padding: 0 16px;
+    border: 1px solid var(--fp-card-border);
+    border-radius: 8px;
+    background: var(--fp-card-bg);
+    color: var(--fp-muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+
+  .ink-fp-more-btn:hover {
+    border-color: var(--fp-accent);
+    color: var(--fp-accent);
   }
 
   /* Leaflet 基础样式 */
@@ -498,25 +488,15 @@
     background: #332e28;
   }
 
-  @media (max-width: 860px) {
-    .ink-fp-layout {
-      grid-template-columns: 1fr;
-    }
-
-    .ink-fp-map-panel {
-      position: static;
-    }
-
+  @media (max-width: 768px) {
     .ink-fp-map {
       height: 300px;
     }
   }
 
-  @media (max-width: 520px) {
-    .ink-footprints-head {
-      align-items: flex-start;
-      flex-direction: column;
-      gap: 10px;
+  @media (max-width: 640px) {
+    .ink-footprints-list {
+      grid-template-columns: 1fr;
     }
 
     .ink-fp-map-hint {
@@ -524,7 +504,7 @@
     }
 
     .ink-fp-card {
-      padding: 10px 13px;
+      padding: 11px 13px;
     }
   }
 </style>
@@ -552,17 +532,16 @@ window.__INK_FP_CDN__ = {{ .Site.Params.jsdelivrMirror | default "https://cdn.js
   var loadingEl = document.getElementById("inkFpMapLoading");
   var cards = Array.prototype.slice.call(root.querySelectorAll(".ink-fp-card"));
   var filterBtns = Array.prototype.slice.call(root.querySelectorAll(".ink-fp-filter"));
+  var moreWrap = document.getElementById("inkFpMoreWrap");
+  var toggleAllBtn = document.getElementById("inkFpToggleAll");
 
   var cardById = {};
-  var dataById = {};
   cards.forEach(function (card) {
     cardById[card.dataset.id] = card;
   });
-  ALL.forEach(function (item) {
-    dataById[item.id] = item;
-  });
 
   var currentYear = "all";
+  var isExpanded = false;
   var map = null;
   var layerGroup = null;
   var markersById = {};
@@ -691,6 +670,38 @@ window.__INK_FP_CDN__ = {{ .Site.Params.jsdelivrMirror | default "https://cdn.js
     });
   }
 
+  function updateCardsVisibility() {
+    var visible = getVisibleItems();
+    var idxMap = {};
+    visible.forEach(function (item, idx) {
+      idxMap[item.id] = idx;
+    });
+
+    cards.forEach(function (card) {
+      var idx = idxMap[card.dataset.id];
+      if (idx === undefined) {
+        card.hidden = true;
+        card.classList.remove("is-active");
+      } else if (!isExpanded && idx >= 2) {
+        card.hidden = true;
+        card.classList.remove("is-active");
+      } else {
+        card.hidden = false;
+      }
+    });
+
+    if (moreWrap && toggleAllBtn) {
+      if (visible.length <= 2) {
+        moreWrap.hidden = true;
+      } else {
+        moreWrap.hidden = false;
+        toggleAllBtn.textContent = isExpanded
+          ? "收起"
+          : "展开全部（还有 " + (visible.length - 2) + " 条）";
+      }
+    }
+  }
+
   function clearActive() {
     cards.forEach(function (card) {
       card.classList.remove("is-active");
@@ -718,6 +729,11 @@ window.__INK_FP_CDN__ = {{ .Site.Params.jsdelivrMirror | default "https://cdn.js
     var card = cardById[id];
     if (!card) return;
 
+    if (card.hidden && !isExpanded) {
+      isExpanded = true;
+      updateCardsVisibility();
+    }
+
     cards.forEach(function (c) {
       c.classList.toggle("is-active", c === card);
     });
@@ -732,7 +748,7 @@ window.__INK_FP_CDN__ = {{ .Site.Params.jsdelivrMirror | default "https://cdn.js
         if (marker && marker.openPopup) marker.openPopup();
       }, 360);
 
-      if (window.matchMedia("(max-width: 860px)").matches && mapPanel) {
+      if (window.matchMedia("(max-width: 768px)").matches && mapPanel) {
         mapPanel.scrollIntoView({ behavior: "smooth", block: "center" });
       }
     }
@@ -756,6 +772,13 @@ window.__INK_FP_CDN__ = {{ .Site.Params.jsdelivrMirror | default "https://cdn.js
       }
     });
   });
+
+  if (toggleAllBtn) {
+    toggleAllBtn.addEventListener("click", function () {
+      isExpanded = !isExpanded;
+      updateCardsVisibility();
+    });
+  }
 
   function loadCss(urls, idx) {
     return new Promise(function (resolve, reject) {
@@ -874,15 +897,13 @@ window.__INK_FP_CDN__ = {{ .Site.Params.jsdelivrMirror | default "https://cdn.js
 
   function applyFilter(year) {
     currentYear = year;
+    isExpanded = false;
 
     filterBtns.forEach(function (btn) {
       btn.classList.toggle("active", btn.dataset.year === year);
     });
 
-    cards.forEach(function (card) {
-      var show = year === "all" || card.dataset.year === year;
-      card.hidden = !show;
-    });
+    updateCardsVisibility();
 
     if (mapReady) {
       var visible = getVisibleItems();
@@ -915,7 +936,6 @@ window.__INK_FP_CDN__ = {{ .Site.Params.jsdelivrMirror | default "https://cdn.js
   function initMap(L) {
     map = L.map(mapEl, {
       zoomControl: true,
-      /* 鼠标放到地图上可直接滚轮缩放 */
       scrollWheelZoom: true,
       wheelPxPerZoomLevel: 100,
       minZoom: 3,
@@ -1001,6 +1021,9 @@ window.__INK_FP_CDN__ = {{ .Site.Params.jsdelivrMirror | default "https://cdn.js
       start();
     }
   }
+
+  // 初始化卡片折叠状态
+  updateCardsVisibility();
 
   syncThemeClass();
 
