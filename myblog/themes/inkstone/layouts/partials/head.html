@@ -19,9 +19,9 @@
 <meta name="twitter:description" content="{{ $description }}">
 
 {{/* Favicon */}}
-<link rel="icon" type="image/svg+xml" href="{{ "favicon.svg" | relURL }}">
-<link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon-32.png" | relURL }}">
-<link rel="apple-touch-icon" sizes="180x180" href="{{ "favicon-180.png" | relURL }}">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon-32.png" | relURL }}?v=20261223">
+<link rel="shortcut icon" href="{{ "favicon-32.png" | relURL }}?v=20261223">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ "favicon-32.png" | relURL }}?v=20261223">
 
 {{/* Canonical + sitemap */}}
 <link rel="canonical" href="{{ .Permalink }}">
@@ -42,6 +42,27 @@
     {{- end -}}
   {{- end -}}
 {{- end }}
+
+{{/* 统计文章数和字数 */}}
+{{- $pc := 0 -}}
+{{- $wc := 0 -}}
+{{- $posts := where .Site.RegularPages "Section" "posts" -}}
+{{- if eq (len $posts) 0 -}}
+  {{- $allSites := false -}}
+  {{- if lt hugo.Version "0.156.0" -}}{{- $allSites = site.Sites -}}{{- else -}}{{- $allSites = hugo.Sites -}}{{- end -}}
+  {{- range $allSites -}}
+    {{- range where .RegularPages "Section" "posts" -}}
+      {{- $pc = add $pc 1 -}}
+      {{- $wc = add $wc (strings.RuneCount (replaceRE `\s+` "" .Plain)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- else -}}
+  {{- range $posts -}}
+    {{- $pc = add $pc 1 -}}
+    {{- $wc = add $wc (strings.RuneCount (replaceRE `\s+` "" .Plain)) -}}
+  {{- end -}}
+{{- end -}}
+
 <script>
   (function () {
     try {
@@ -65,7 +86,10 @@
     codeExpand: {{ i18n "code_expand" | jsonify | safeJS }},
     codeCollapse: {{ i18n "code_collapse" | jsonify | safeJS }}
   });
+  window.__SITE_POST_COUNT__ = {{ $pc }};
+  window.__SITE_WORD_COUNT__ = {{ $wc }};
 </script>
+
 {{- $fontPreloads := slice
   (dict "href" "fonts/noto-serif-sc-400-latin.woff2" "weight" "400")
   (dict "href" "fonts/noto-serif-sc-400-cjk-common.woff2" "weight" "400")
@@ -91,3 +115,1277 @@
 {{ with resources.Get "js/search.js" | fingerprint }}<script type="module" src="{{ .RelPermalink }}" defer></script>{{ end }}
 
 {{ partial "mathjax.html" . }}
+
+{{/* 文章密码门 */}}
+{{- with .Params.password }}
+<style>
+  html.ink-locked main,
+  html.ink-locked article,
+  html.ink-locked .prose {
+    visibility: hidden !important;
+  }
+
+  .ink-lock-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(20, 17, 14, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .ink-lock-box {
+    width: min(92vw, 360px);
+    padding: 24px 20px;
+    border-radius: 16px;
+    background: #f8f6f1;
+    color: #24211d;
+    border: 1px solid #cfc6b8;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Microsoft YaHei", sans-serif;
+  }
+
+  html[data-theme="dark"] .ink-lock-box {
+    background: #26221e;
+    color: #e6dfd5;
+    border-color: #4c443b;
+  }
+
+  .ink-lock-title {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .ink-lock-desc {
+    margin: 0 0 16px;
+    font-size: 13px;
+    line-height: 1.6;
+    opacity: 0.72;
+  }
+
+  .ink-lock-input {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid #bdb4a6;
+    background: transparent;
+    color: inherit;
+    font-size: 15px;
+    outline: none;
+    margin-bottom: 12px;
+  }
+
+  .ink-lock-input:focus {
+    border-color: #9f4335;
+  }
+
+  .ink-lock-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .ink-lock-btn {
+    flex: 1;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid #bdb4a6;
+    background: transparent;
+    color: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .ink-lock-btn.primary {
+    background: #9f4335;
+    border-color: #9f4335;
+    color: #fff;
+  }
+
+  .ink-lock-error {
+    min-height: 18px;
+    margin: 10px 0 0;
+    font-size: 12px;
+    color: #c0392b;
+  }
+</style>
+
+<script>
+(function () {
+  var password = {{ . | jsonify | safeJS }};
+  var storageKey = "inkstone-unlock:" + location.pathname;
+
+  document.documentElement.classList.add("ink-locked");
+
+  function unlock() {
+    document.documentElement.classList.remove("ink-locked");
+    var overlay = document.getElementById("ink-lock-overlay");
+    if (overlay) overlay.remove();
+  }
+
+  function showLock() {
+    if (document.getElementById("ink-lock-overlay")) return;
+
+    var overlay = document.createElement("div");
+    overlay.id = "ink-lock-overlay";
+    overlay.className = "ink-lock-overlay";
+    overlay.innerHTML =
+      '<div class="ink-lock-box">' +
+        '<h2 class="ink-lock-title">这篇文章已加密</h2>' +
+        '<p class="ink-lock-desc">请输入访问密码后查看正文。</p>' +
+        '<input class="ink-lock-input" id="ink-lock-input" type="password" placeholder="输入密码" autocomplete="off" />' +
+        '<div class="ink-lock-actions">' +
+          '<button class="ink-lock-btn" type="button" id="ink-lock-cancel">返回首页</button>' +
+          '<button class="ink-lock-btn primary" type="button" id="ink-lock-submit">确认</button>' +
+        '</div>' +
+        '<p class="ink-lock-error" id="ink-lock-error"></p>' +
+      '</div>';
+
+    document.body.appendChild(overlay);
+
+    var input = document.getElementById("ink-lock-input");
+    var submit = document.getElementById("ink-lock-submit");
+    var cancel = document.getElementById("ink-lock-cancel");
+    var error = document.getElementById("ink-lock-error");
+
+    function check() {
+      var val = input.value.trim();
+      if (val === String(password)) {
+        try { sessionStorage.setItem(storageKey, "1"); } catch (e) {}
+        unlock();
+      } else {
+        error.textContent = "密码不正确，请重试";
+        input.select();
+      }
+    }
+
+    submit.addEventListener("click", check);
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") check();
+    });
+
+    cancel.addEventListener("click", function () {
+      location.href = "/";
+    });
+
+    setTimeout(function () { input.focus(); }, 50);
+  }
+
+  function init() {
+    var saved = "";
+    try { saved = sessionStorage.getItem(storageKey) || ""; } catch (e) {}
+
+    if (saved === "1") {
+      unlock();
+    } else {
+      showLock();
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+{{- end }}
+
+<link rel="preload" as="image" href="{{ "logo.png" | relURL }}">
+<style>
+  :root {
+    --paper-bg-color: #f8f6f1;
+    --paper-bg-image: none;
+  }
+
+  .inkstone-logo-img {
+    height: 28px !important;
+    max-height: 52px !important;
+    width: auto !important;
+    vertical-align: middle;
+    display: inline-block;
+    object-fit: contain;
+    filter: none !important;
+  }
+
+  html[data-theme="dark"] .inkstone-logo-img,
+  body[data-theme="dark"] .inkstone-logo-img,
+  [data-theme="dark"] .inkstone-logo-img,
+  html.dark .inkstone-logo-img {
+    filter: invert(1) !important;
+  }
+
+  html[data-theme="light"],
+  html[data-theme="light"] body,
+  html[data-theme="light"] main,
+  html[data-theme="light"] .site {
+    background-color: var(--paper-bg-color) !important;
+    background-image: var(--paper-bg-image) !important;
+  }
+
+  html[data-theme="dark"],
+  html[data-theme="dark"] body,
+  html[data-theme="dark"] main,
+  html[data-theme="dark"] .site {
+    background-color: #1e1b18 !important;
+    background-image: none !important;
+  }
+
+  html[data-theme="light"] article,
+  html[data-theme="light"] .container,
+  html[data-theme="light"] .main,
+  html[data-theme="light"] .sidebar,
+  html[data-theme="light"] aside,
+  html[data-theme="light"] header,
+  html[data-theme="light"] footer,
+  html[data-theme="light"] nav,
+  html[data-theme="light"] .site-header,
+  html[data-theme="light"] .site-sidebar {
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+
+  html[data-theme="light"] .sidebar,
+  html[data-theme="light"] aside,
+  html[data-theme="light"] .site-sidebar {
+    border-color: rgba(90, 80, 65, 0.14) !important;
+  }
+
+  html[data-theme="dark"] article,
+  html[data-theme="dark"] .container,
+  html[data-theme="dark"] .main,
+  html[data-theme="dark"] .sidebar,
+  html[data-theme="dark"] aside,
+  html[data-theme="dark"] header,
+  html[data-theme="dark"] footer,
+  html[data-theme="dark"] nav,
+  html[data-theme="dark"] .site-header,
+  html[data-theme="dark"] .site-sidebar {
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+
+  #inkstone-github-link,
+  #inkstone-reward-link,
+  #inkstone-cheer-link {
+    color: inherit !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+  }
+
+  #inkstone-github-link svg {
+    display: block !important;
+    fill: currentColor !important;
+    stroke: none !important;
+  }
+
+  #inkstone-reward-link svg {
+    display: block !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+  }
+
+  #inkstone-cheer-link svg,
+  svg[data-inkstone-a11y="1"] {
+    display: block !important;
+    color: inherit !important;
+    transform-origin: center bottom;
+  }
+
+  #inkstone-cheer-link.ink-cheering svg {
+    animation: inkCheerJump 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes inkCheerJump {
+    0% { transform: translateY(0) scale(1); }
+    30% { transform: translateY(-7px) scale(1.12); }
+    60% { transform: translateY(0) scale(0.96); }
+    80% { transform: translateY(-2px) scale(1.04); }
+    100% { transform: translateY(0) scale(1); }
+  }
+
+  .ink-cheer-bubble {
+    position: fixed;
+    transform: translate(-50%, -100%);
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: #26221e;
+    color: #f5f0e8;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 12px;
+    line-height: 1.4;
+    white-space: nowrap;
+    z-index: 99998;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Microsoft YaHei", sans-serif;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  }
+
+  .ink-cheer-bubble.show {
+    opacity: 1;
+    transform: translate(-50%, -115%);
+  }
+
+  @media (prefers-color-scheme: light) {
+    html:not([data-theme="dark"]),
+    html:not([data-theme="dark"]) body,
+    html:not([data-theme="dark"]) main,
+    html:not([data-theme="dark"]) .site {
+      background-color: var(--paper-bg-color) !important;
+      background-image: none !important;
+    }
+    html:not([data-theme="dark"]) .inkstone-logo-img {
+      filter: none !important;
+    }
+    html:not([data-theme="dark"]) article,
+    html:not([data-theme="dark"]) .container,
+    html:not([data-theme="dark"]) .main,
+    html:not([data-theme="dark"]) .sidebar,
+    html:not([data-theme="dark"]) aside,
+    html:not([data-theme="dark"]) header,
+    html:not([data-theme="dark"]) footer,
+    html:not([data-theme="dark"]) nav,
+    html:not([data-theme="dark"]) .site-header,
+    html:not([data-theme="dark"]) .site-sidebar {
+      background-color: transparent !important;
+      background-image: none !important;
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]),
+    html:not([data-theme="light"]) body,
+    html:not([data-theme="light"]) main,
+    html:not([data-theme="light"]) .site {
+      background-color: #1e1b18 !important;
+      background-image: none !important;
+    }
+    html:not([data-theme="light"]) .inkstone-logo-img {
+      filter: invert(1) !important;
+    }
+    html:not([data-theme="light"]) article,
+    html:not([data-theme="light"]) .container,
+    html:not([data-theme="light"]) .main,
+    html:not([data-theme="light"]) .sidebar,
+    html:not([data-theme="light"]) aside,
+    html:not([data-theme="light"]) header,
+    html:not([data-theme="light"]) footer,
+    html:not([data-theme="light"]) nav,
+    html:not([data-theme="light"]) .site-header,
+    html:not([data-theme="light"]) .site-sidebar {
+      background-color: transparent !important;
+      background-image: none !important;
+    }
+  }
+</style>
+<script>
+  (function () {
+    "use strict";
+
+    var siteTitle = {{ .Site.Title | jsonify | safeJS }};
+    var logoUrl = {{ "logo.png" | relURL | jsonify | safeJS }};
+    var githubUrl = "https://github.com/94996/myblog-site";
+    var rewardUrl = "/reward/";
+    var observer = null;
+    var lastCheerAt = 0;
+    var lastPointerActAt = 0;
+    var littleGuyHooked = false;
+
+    var CHEER_PHRASES = [
+      "加油！",
+      "今天也要开心呀",
+      "欢迎来到 Yang.Qiankun 的小窝",
+      "辛苦啦，休息一下",
+      "一切都会顺利的！",
+      "记得喝水哦"
+    ];
+
+    function isInjectedIcon(el) {
+      return !!(
+        el &&
+        (el.id === "inkstone-github-link" ||
+          el.id === "inkstone-reward-link" ||
+          el.id === "inkstone-cheer-link")
+      );
+    }
+
+    function metaOf(el) {
+      if (!el) return "";
+      return (
+        (el.getAttribute("aria-label") || "") + " " +
+        (el.getAttribute("title") || "") + " " +
+        String(el.className || "") + " " +
+        (el.id || "")
+      ).toLowerCase();
+    }
+
+    function isLittleGuyButton(el) {
+      var m = metaOf(el);
+      return (
+        m.indexOf("little") !== -1 ||
+        m.indexOf("little-guy") !== -1 ||
+        m.indexOf("littleguy") !== -1 ||
+        m.indexOf("小墨") !== -1 ||
+        m.indexOf("角色") !== -1 ||
+        m.indexOf("mascot") !== -1 ||
+        m.indexOf("character") !== -1
+      );
+    }
+
+    function replaceSiteTitle() {
+      var els = document.querySelectorAll("a, h1, h2, span, div, p");
+      els.forEach(function (el) {
+        if (
+          el.closest("main") ||
+          el.closest("article") ||
+          el.closest("footer") ||
+          el.closest(".prose") ||
+          el.closest(".post-content")
+        ) return;
+
+        if (
+          el.children.length === 0 &&
+          el.textContent.trim() === siteTitle
+        ) {
+          var oldText = el.textContent;
+          var img = document.createElement("img");
+          img.src = logoUrl;
+          img.alt = siteTitle;
+          img.className = "inkstone-logo-img";
+          img.onerror = function () {
+            el.textContent = oldText;
+          };
+          el.textContent = "";
+          el.appendChild(img);
+        }
+      });
+    }
+
+    function isToolbarIcon(el) {
+      if (!el || !el.querySelector) return false;
+      if (el.closest("main") || el.closest("article") || el.closest(".prose") || el.closest(".post-content")) return false;
+      return !!el.querySelector("svg");
+    }
+
+    function getIconItems(container) {
+      var items = [];
+      if (!container) return items;
+      var nodes = container.querySelectorAll("a, button, [role='button']");
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes[i];
+        if (!isToolbarIcon(el)) continue;
+        if (el.parentElement && el.parentElement.closest("a, button, [role='button']")) continue;
+        items.push(el);
+      }
+      return items;
+    }
+
+    function findToolbarContainer() {
+      var all = document.querySelectorAll("a, button, [role='button']");
+      var candidates = [];
+
+      for (var i = 0; i < all.length; i++) {
+        var el = all[i];
+        if (!isToolbarIcon(el)) continue;
+
+        var href = (el.getAttribute("href") || "").toLowerCase();
+        var aria = (el.getAttribute("aria-label") || "").toLowerCase();
+        var title = (el.getAttribute("title") || "").toLowerCase();
+        var cls = String(el.className || "").toLowerCase();
+        var id = (el.id || "").toLowerCase();
+        var text = href + " " + aria + " " + title + " " + cls + " " + id;
+
+        if (
+          text.indexOf("rss") !== -1 ||
+          text.indexOf("feed") !== -1 ||
+          text.indexOf("index.xml") !== -1 ||
+          text.indexOf("theme") !== -1 ||
+          text.indexOf("dark") !== -1 ||
+          text.indexOf("light") !== -1 ||
+          text.indexOf("search") !== -1 ||
+          text.indexOf("accessibility") !== -1 ||
+          text.indexOf("a11y") !== -1 ||
+          text.indexOf("无障碍") !== -1 ||
+          text.indexOf("主题") !== -1 ||
+          text.indexOf("搜索") !== -1 ||
+          text.indexOf("little") !== -1 ||
+          text.indexOf("小墨") !== -1 ||
+          text.indexOf("font") !== -1 ||
+          text.indexOf("inkstone-") !== -1
+        ) {
+          candidates.push(el);
+        }
+      }
+
+      for (var c = 0; c < candidates.length; c++) {
+        var cur = candidates[c].parentElement;
+        for (var up = 0; up < 6 && cur; up++) {
+          var items = getIconItems(cur);
+          if (items.length >= 3) {
+            return { container: cur, items: items };
+          }
+          cur = cur.parentElement;
+        }
+      }
+      return null;
+    }
+
+    function classifyIcon(el) {
+      if (!el) return "other";
+      if (el.id === "inkstone-github-link") return "github";
+      if (el.id === "inkstone-reward-link") return "reward";
+      if (el.id === "inkstone-cheer-link") return "cheer";
+
+      var href = (el.getAttribute("href") || "").toLowerCase();
+      var aria = (el.getAttribute("aria-label") || "").toLowerCase();
+      var title = (el.getAttribute("title") || "").toLowerCase();
+      var cls = String(el.className || "").toLowerCase();
+      var id = (el.id || "").toLowerCase();
+      var text = href + " " + aria + " " + title + " " + cls + " " + id;
+
+      if (text.indexOf("rss") !== -1 || text.indexOf("feed") !== -1 || text.indexOf("index.xml") !== -1 || text.indexOf("订阅") !== -1) {
+        return "rss";
+      }
+      if (text.indexOf("theme") !== -1 || text.indexOf("dark") !== -1 || text.indexOf("light") !== -1 || text.indexOf("主题") !== -1 || text.indexOf("夜间") !== -1 || text.indexOf("白天") !== -1) {
+        return "theme";
+      }
+      if (text.indexOf("search") !== -1 || text.indexOf("搜索") !== -1 || text.indexOf("查找") !== -1) {
+        return "search";
+      }
+      if (isLittleGuyButton(el)) {
+        return "littleguy";
+      }
+      if (
+        text.indexOf("accessibility") !== -1 ||
+        text.indexOf("a11y") !== -1 ||
+        text.indexOf("无障碍") !== -1 ||
+        text.indexOf("font") !== -1 ||
+        text.indexOf("字号") !== -1 ||
+        text.indexOf("字体") !== -1 ||
+        text.indexOf("阅读") !== -1
+      ) {
+        return "a11y";
+      }
+      return "other";
+    }
+
+    function makeCheerPersonSvg(refSvg) {
+      var ns = "http://www.w3.org/2000/svg";
+      var svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", "20 25 80 100");
+      svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+      svg.setAttribute("fill", "currentColor");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+      svg.setAttribute("data-inkstone-a11y", "1");
+
+      var w = refSvg ? refSvg.getAttribute("width") : "18";
+      var h = refSvg ? refSvg.getAttribute("height") : "18";
+      svg.setAttribute("width", w || "18");
+      svg.setAttribute("height", h || "18");
+
+      if (refSvg && refSvg.getAttribute("class")) {
+        svg.setAttribute("class", refSvg.getAttribute("class"));
+      }
+
+      var g = document.createElementNS(ns, "g");
+      g.setAttribute("fill", "currentColor");
+      g.setAttribute("stroke", "currentColor");
+
+      var head = document.createElementNS(ns, "circle");
+      head.setAttribute("cx", "60");
+      head.setAttribute("cy", "42");
+      head.setAttribute("r", "11.5");
+      head.setAttribute("stroke", "none");
+      g.appendChild(head);
+
+      var armL = document.createElementNS(ns, "path");
+      armL.setAttribute("d", "M 49 64 L 30 44");
+      armL.setAttribute("stroke-width", "10.5");
+      armL.setAttribute("stroke-linecap", "round");
+      armL.setAttribute("fill", "none");
+      g.appendChild(armL);
+
+      var armR = document.createElementNS(ns, "path");
+      armR.setAttribute("d", "M 71 64 L 90 44");
+      armR.setAttribute("stroke-width", "10.5");
+      armR.setAttribute("stroke-linecap", "round");
+      armR.setAttribute("fill", "none");
+      g.appendChild(armR);
+
+      var torso = document.createElementNS(ns, "rect");
+      torso.setAttribute("x", "46");
+      torso.setAttribute("y", "58");
+      torso.setAttribute("width", "28");
+      torso.setAttribute("height", "34");
+      torso.setAttribute("rx", "4");
+      torso.setAttribute("stroke", "none");
+      g.appendChild(torso);
+
+      var legL = document.createElementNS(ns, "rect");
+      legL.setAttribute("x", "46");
+      legL.setAttribute("y", "84");
+      legL.setAttribute("width", "12");
+      legL.setAttribute("height", "34");
+      legL.setAttribute("rx", "5");
+      legL.setAttribute("stroke", "none");
+      g.appendChild(legL);
+
+      var legR = document.createElementNS(ns, "rect");
+      legR.setAttribute("x", "62");
+      legR.setAttribute("y", "84");
+      legR.setAttribute("width", "12");
+      legR.setAttribute("height", "34");
+      legR.setAttribute("rx", "5");
+      legR.setAttribute("stroke", "none");
+      g.appendChild(legR);
+
+      svg.appendChild(g);
+      return svg;
+    }
+
+    function makeGithubClassicSvg(refSvg) {
+      var ns = "http://www.w3.org/2000/svg";
+      var svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+      svg.setAttribute("shape-rendering", "geometricPrecision");
+
+      var w = refSvg ? refSvg.getAttribute("width") : "18";
+      var h = refSvg ? refSvg.getAttribute("height") : "18";
+      svg.setAttribute("width", w || "18");
+      svg.setAttribute("height", h || "18");
+
+      if (refSvg && refSvg.getAttribute("class")) {
+        svg.setAttribute("class", refSvg.getAttribute("class"));
+      }
+
+      var g = document.createElementNS(ns, "g");
+      g.setAttribute("transform", "translate(12 11.9) scale(0.84) translate(-12 -12)");
+
+      var path = document.createElementNS(ns, "path");
+      path.setAttribute("fill", "currentColor");
+      path.setAttribute(
+        "d",
+        "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
+      );
+      g.appendChild(path);
+      svg.appendChild(g);
+      return svg;
+    }
+
+    function makeCoffeeSvg(refSvg) {
+      var ns = "http://www.w3.org/2000/svg";
+      var svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+
+      var w = refSvg ? refSvg.getAttribute("width") : "18";
+      var h = refSvg ? refSvg.getAttribute("height") : "18";
+      var sw = refSvg ? refSvg.getAttribute("stroke-width") : "1.8";
+      svg.setAttribute("width", w || "18");
+      svg.setAttribute("height", h || "18");
+      svg.setAttribute("stroke-width", sw || "1.8");
+
+      if (refSvg && refSvg.getAttribute("class")) {
+        svg.setAttribute("class", refSvg.getAttribute("class"));
+      }
+
+      var cup = document.createElementNS(ns, "path");
+      cup.setAttribute("d", "M5 10h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4v-5z");
+      svg.appendChild(cup);
+
+      var handle = document.createElementNS(ns, "path");
+      handle.setAttribute("d", "M16 11h2a2.5 2.5 0 0 1 0 5h-2");
+      svg.appendChild(handle);
+
+      var steam1 = document.createElementNS(ns, "path");
+      steam1.setAttribute("d", "M9 6c0-1.2.8-1.8.8-3");
+      svg.appendChild(steam1);
+
+      var steam2 = document.createElementNS(ns, "path");
+      steam2.setAttribute("d", "M12.5 6.5c0-1.2.8-1.8.8-3");
+      svg.appendChild(steam2);
+
+      var saucer = document.createElementNS(ns, "path");
+      saucer.setAttribute("d", "M4 21h14");
+      svg.appendChild(saucer);
+
+      return svg;
+    }
+
+    function getBubble() {
+      var bubble = document.getElementById("inkstone-cheer-bubble");
+      if (!bubble) {
+        bubble = document.createElement("div");
+        bubble.id = "inkstone-cheer-bubble";
+        bubble.className = "ink-cheer-bubble";
+        document.body.appendChild(bubble);
+      }
+      return bubble;
+    }
+
+    function showBubbleAt(rect, phrase) {
+      if (!rect || (!rect.width && !rect.height)) return;
+      var bubble = getBubble();
+      bubble.textContent = phrase;
+      bubble.style.left = Math.max(30, Math.min(window.innerWidth - 30, rect.left + rect.width / 2)) + "px";
+      bubble.style.top = Math.max(24, rect.top - 4) + "px";
+      bubble.classList.remove("show");
+      void bubble.offsetWidth;
+      bubble.classList.add("show");
+      clearTimeout(bubble.__inkTimer);
+      bubble.__inkTimer = setTimeout(function () {
+        bubble.classList.remove("show");
+      }, 1900);
+    }
+
+    function findLittleGuyElement() {
+      var api = window.inkstoneLittleGuy;
+      if (api) {
+        if (api.canvas && api.canvas.getBoundingClientRect) return api.canvas;
+        if (api.el && api.el.getBoundingClientRect) return api.el;
+        if (api.element && api.element.getBoundingClientRect) return api.element;
+        if (api.root && api.root.getBoundingClientRect) return api.root;
+      }
+      return (
+        document.querySelector("#little-guy, #little-guy-canvas, .little-guy, .little-guy-canvas, [data-little-guy]") ||
+        null
+      );
+    }
+
+    function invokeLittleGuy(phrase) {
+      var api = window.inkstoneLittleGuy;
+      var canvas = findLittleGuyElement();
+
+      if (api && typeof api.action === "function") {
+        var available = [];
+        try {
+          if (typeof api.actions === "function") {
+            var acts = api.actions();
+            if (Array.isArray(acts)) {
+              available = acts.map(function (x) {
+                return typeof x === "string" ? x : (x && (x.name || x.id || x.key)) || "";
+              });
+            } else if (acts && typeof acts === "object") {
+              available = Object.keys(acts);
+            }
+          }
+        } catch (e) {}
+
+        function pick(cands) {
+          for (var i = 0; i < cands.length; i++) {
+            var c = cands[i];
+            for (var j = 0; j < available.length; j++) {
+              var a = String(available[j]);
+              if (a.toLowerCase() === c.toLowerCase() || a.indexOf(c) !== -1) {
+                return available[j];
+              }
+            }
+            if (!available.length) return c;
+          }
+          return null;
+        }
+
+        var mainAction = pick(["poke", "戳一戳", "wave", "打招呼", "jump", "跳一跳"]);
+        try {
+          if (mainAction) api.action(mainAction);
+        } catch (e) {}
+
+        var bubbleAction = pick(["say", "bubble", "speak", "气泡", "custom-bubble"]);
+        try {
+          if (bubbleAction) api.action(bubbleAction, phrase);
+        } catch (e) {}
+      }
+
+      if (canvas && canvas.getBoundingClientRect) {
+        var rect = canvas.getBoundingClientRect();
+        if (rect && (rect.width || rect.height)) {
+          showBubbleAt(rect, phrase);
+        }
+      }
+    }
+
+    function animateToolbarCheer() {
+      var cheerBtn = document.getElementById("inkstone-cheer-link");
+      if (!cheerBtn) return;
+      cheerBtn.classList.remove("ink-cheering");
+      void cheerBtn.offsetWidth;
+      cheerBtn.classList.add("ink-cheering");
+      setTimeout(function () {
+        cheerBtn.classList.remove("ink-cheering");
+      }, 750);
+    }
+
+    function triggerCheer(from, phraseOverride) {
+      var now = Date.now();
+      if (now - lastCheerAt < 150) return;
+      lastCheerAt = now;
+
+      var phrase = phraseOverride || CHEER_PHRASES[Math.floor(Math.random() * CHEER_PHRASES.length)];
+      var cheerBtn = document.getElementById("inkstone-cheer-link");
+
+      animateToolbarCheer();
+
+      if (cheerBtn && cheerBtn.getBoundingClientRect) {
+        showBubbleAt(cheerBtn.getBoundingClientRect(), phrase);
+      }
+
+      // 通过主题小墨官方 API 联动页面角色（首页和文章页只要小墨激活都会响应）
+      invokeLittleGuy(phrase);
+    }
+
+    function hookLittleGuy() {
+      if (littleGuyHooked) return;
+      var api = window.inkstoneLittleGuy;
+      if (!api || typeof api.action !== "function" || api.__inkstoneCheerHooked) return;
+
+      var origAction = api.action;
+      try {
+        api.action = function (name) {
+          var s = String(name || "").toLowerCase();
+          if (
+            s.indexOf("poke") !== -1 ||
+            s.indexOf("戳") !== -1 ||
+            s.indexOf("wave") !== -1 ||
+            s.indexOf("打招呼") !== -1
+          ) {
+            animateToolbarCheer();
+            var cheerBtn = document.getElementById("inkstone-cheer-link");
+            if (cheerBtn && cheerBtn.getBoundingClientRect) {
+              showBubbleAt(cheerBtn.getBoundingClientRect(), CHEER_PHRASES[0]);
+            }
+          }
+          return origAction.apply(this, arguments);
+        };
+        api.__inkstoneCheerHooked = true;
+        littleGuyHooked = true;
+      } catch (e) {}
+    }
+
+    function stripFunctionalAttrs(el) {
+      el.removeAttribute("href");
+      el.removeAttribute("onclick");
+      el.removeAttribute("data-theme-toggle");
+      el.removeAttribute("data-a11y");
+      el.removeAttribute("data-immersive");
+      el.removeAttribute("data-font");
+      el.removeAttribute("data-sidebar");
+      el.removeAttribute("data-little-guy");
+      el.removeAttribute("aria-controls");
+      el.removeAttribute("aria-expanded");
+      el.removeAttribute("aria-pressed");
+      el.removeAttribute("aria-label");
+      el.removeAttribute("title");
+      el.removeAttribute("target");
+      el.removeAttribute("rel");
+      el.removeAttribute("download");
+      el.removeAttribute("hreflang");
+      el.removeAttribute("media");
+      el.removeAttribute("ping");
+      el.removeAttribute("referrerpolicy");
+      el.removeAttribute("disabled");
+      el.removeAttribute("aria-disabled");
+      el.removeAttribute("tabindex");
+      el.removeAttribute("hidden");
+    }
+
+    function ensureCheerButton() {
+      var found = findToolbarContainer();
+      if (!found || !found.container || !found.items.length) return;
+
+      var container = found.container;
+      var items = found.items.filter(function (el) {
+        return !isInjectedIcon(el);
+      });
+      if (!items.length) return;
+
+      var existingCheer = document.getElementById("inkstone-cheer-link");
+      var searchItem = null;
+      var ref = null;
+      var extras = [];
+
+      items.forEach(function (el) {
+        var type = classifyIcon(el);
+        if (type === "search") searchItem = el;
+        else if (type === "littleguy" || type === "a11y") {
+          if (!ref) ref = el;
+        } else if (type !== "rss" && type !== "theme" && type !== "github" && type !== "reward") {
+          extras.push(el);
+        }
+      });
+
+      // 隐藏多余的小墨/角色/其他按钮，只保留一个欢呼小人
+      items.forEach(function (el) {
+        if (el === ref) return;
+        var t = classifyIcon(el);
+        if (t === "littleguy" || t === "other") {
+          el.style.display = "none";
+        }
+      });
+
+      if (existingCheer) {
+        existingCheer.style.display = "";
+        existingCheer.style.pointerEvents = "auto";
+        existingCheer.removeAttribute("disabled");
+        return;
+      }
+
+      ref = ref || searchItem || items[0];
+      if (!ref || !ref.parentElement) return;
+
+      var cheer = document.createElement("button");
+      cheer.type = "button";
+      cheer.id = "inkstone-cheer-link";
+      cheer.title = "欢呼小人";
+      cheer.setAttribute("aria-label", "欢呼小人");
+      cheer.style.pointerEvents = "auto";
+
+      // 继承相邻图标的布局类，去掉所有功能类，避免触发原主题按钮事件
+      var cleanClass = String(ref.className || "")
+        .replace(/\b(search|theme|dark|light|rss|feed|accessibility|a11y|font|little|guy|little-guy|toggle|active|is-open|immersive|sidebar)\b/gi, "")
+        .trim();
+      if (cleanClass) cheer.className = cleanClass;
+
+      var computed = window.getComputedStyle(ref);
+      var baseOpacity = computed.opacity;
+      if (!baseOpacity || baseOpacity === "1") baseOpacity = "0.72";
+      cheer.style.opacity = baseOpacity;
+      cheer.style.color = computed.color;
+      cheer.style.background = "transparent";
+      cheer.style.border = "none";
+      cheer.style.padding = computed.padding;
+      cheer.style.margin = computed.margin;
+      cheer.style.width = computed.width;
+      cheer.style.height = computed.height;
+      cheer.style.display = "inline-flex";
+      cheer.style.alignItems = "center";
+      cheer.style.justifyContent = "center";
+
+      cheer.appendChild(makeCheerPersonSvg(ref.querySelector("svg")));
+
+      cheer.addEventListener("mouseenter", function () {
+        cheer.style.opacity = "1";
+      });
+      cheer.addEventListener("mouseleave", function () {
+        cheer.style.opacity = baseOpacity;
+      });
+
+      ref.parentElement.insertBefore(cheer, ref.nextSibling);
+
+      // 隐藏被替换掉的原按钮，防止重复显示小人
+      if (classifyIcon(ref) === "littleguy" || classifyIcon(ref) === "a11y" || classifyIcon(ref) === "other") {
+        ref.style.display = "none";
+      }
+    }
+
+    function cloneToolbarLink(lastItem, id, title, svgNode) {
+      var link = document.createElement("a");
+      link.id = id;
+      link.title = title;
+      link.setAttribute("aria-label", title);
+      link.style.pointerEvents = "auto";
+      link.style.cursor = "pointer";
+      link.style.textDecoration = "none";
+
+      var cleanClass = String(lastItem.className || "")
+        .replace(/\b(theme-toggle|search-toggle|accessibility-toggle|a11y-toggle|rss-link|is-open|active|immersive|sidebar)\b/g, "")
+        .trim();
+      if (cleanClass) link.className = cleanClass;
+
+      var computed = window.getComputedStyle(lastItem);
+      var baseOpacity = computed.opacity;
+      if (baseOpacity === "1") baseOpacity = "0.72";
+      link.style.opacity = baseOpacity;
+      link.style.color = computed.color;
+      link.style.display = "inline-flex";
+      link.style.alignItems = "center";
+      link.style.justifyContent = "center";
+
+      link.appendChild(svgNode);
+      return link;
+    }
+
+    function getVisibleLastItem(items) {
+      var visible = items.filter(function (el) {
+        return !isInjectedIcon(el) && el.style.display !== "none";
+      });
+      return visible.length ? visible[visible.length - 1] : items[items.length - 1];
+    }
+
+    function injectGithubIcon() {
+      if (document.getElementById("inkstone-github-link")) return;
+
+      var found = findToolbarContainer();
+      if (!found || !found.container || !found.items.length) return;
+
+      var container = found.container;
+      var items = found.items;
+      var firstItem = items[0];
+      var lastItem = getVisibleLastItem(items);
+      var refSvg = lastItem.querySelector("svg");
+
+      var computed = window.getComputedStyle(firstItem);
+      var baseOpacity = computed.opacity;
+      if (baseOpacity === "1") baseOpacity = "0.72";
+
+      var appendSlot = lastItem;
+      while (appendSlot.parentElement && appendSlot.parentElement !== container) {
+        appendSlot = appendSlot.parentElement;
+      }
+
+      var link = cloneToolbarLink(
+        lastItem,
+        "inkstone-github-link",
+        "GitHub 仓库",
+        makeGithubClassicSvg(refSvg)
+      );
+      link.href = githubUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.style.opacity = baseOpacity;
+      link.style.color = computed.color;
+
+      if (appendSlot !== lastItem && appendSlot.parentElement === container) {
+        var cloneSlot = appendSlot.cloneNode(false);
+        cloneSlot.appendChild(link);
+        container.appendChild(cloneSlot);
+      } else if (lastItem.parentElement) {
+        lastItem.parentElement.insertBefore(link, lastItem.nextSibling);
+      } else {
+        container.appendChild(link);
+      }
+    }
+
+    function injectRewardIcon() {
+      if (document.getElementById("inkstone-reward-link")) return;
+
+      var found = findToolbarContainer();
+      if (!found || !found.container || !found.items.length) return;
+
+      var container = found.container;
+      var items = found.items;
+      var firstItem = items[0];
+      var lastItem = getVisibleLastItem(items);
+      var refSvg = lastItem.querySelector("svg");
+
+      var computed = window.getComputedStyle(firstItem);
+      var baseOpacity = computed.opacity;
+      if (baseOpacity === "1") baseOpacity = "0.72";
+
+      var appendSlot = lastItem;
+      while (appendSlot.parentElement && appendSlot.parentElement !== container) {
+        appendSlot = appendSlot.parentElement;
+      }
+
+      var link = cloneToolbarLink(
+        lastItem,
+        "inkstone-reward-link",
+        "赞赏支持",
+        makeCoffeeSvg(refSvg)
+      );
+      link.href = rewardUrl;
+      link.style.opacity = baseOpacity;
+      link.style.color = computed.color;
+
+      if (appendSlot !== lastItem && appendSlot.parentElement === container) {
+        var cloneSlot = appendSlot.cloneNode(false);
+        cloneSlot.appendChild(link);
+        container.appendChild(cloneSlot);
+      } else if (lastItem.parentElement) {
+        lastItem.parentElement.insertBefore(link, lastItem.nextSibling);
+      } else {
+        container.appendChild(link);
+      }
+    }
+
+    function findIconElementInSlot(slot) {
+      if (!slot) return null;
+      if (
+        slot.matches &&
+        slot.matches("a, button, [role='button']") &&
+        slot.querySelector("svg")
+      ) {
+        return slot;
+      }
+      var nodes = slot.querySelectorAll("a, button, [role='button']");
+      for (var i = 0; i < nodes.length; i++) {
+        if (nodes[i].querySelector("svg")) return nodes[i];
+      }
+      return null;
+    }
+
+    function reorderToolbar() {
+      var found = findToolbarContainer();
+      if (!found || !found.container) return;
+
+      var container = found.container;
+      var items = getIconItems(container);
+      if (items.length < 2) return;
+
+      var slotEntries = [];
+      var seenSlots = [];
+      var originalFirstSlot = null;
+
+      items.forEach(function (el) {
+        var slot = el;
+        while (slot && slot.parentElement && slot.parentElement !== container) {
+          slot = slot.parentElement;
+        }
+        if (!slot || slot.parentElement !== container) return;
+        if (seenSlots.indexOf(slot) !== -1) return;
+        seenSlots.push(slot);
+        if (!originalFirstSlot) originalFirstSlot = slot;
+
+        var iconEl = findIconElementInSlot(slot) || el;
+        var hidden = slot.style.display === "none" || iconEl.style.display === "none";
+
+        slotEntries.push({
+          slot: slot,
+          type: hidden ? "hidden" : classifyIcon(iconEl)
+        });
+      });
+
+      if (slotEntries.length < 2 || !originalFirstSlot) return;
+
+      var ORDER = {
+        search: 1,
+        rss: 2,
+        theme: 3,
+        reward: 4,
+        github: 5,
+        cheer: 6,
+        hidden: 99
+      };
+
+      var beforeTypes = slotEntries.map(function (e) { return e.type; });
+      var sorted = slotEntries.slice().sort(function (a, b) {
+        var oa = ORDER[a.type] || 50;
+        var ob = ORDER[b.type] || 50;
+        return oa - ob;
+      });
+      var afterTypes = sorted.map(function (e) { return e.type; });
+
+      if (beforeTypes.join(",") === afterTypes.join(",")) return;
+
+      var marker = document.createComment("inkstone-order");
+      container.insertBefore(marker, originalFirstSlot);
+
+      slotEntries.forEach(function (entry) {
+        if (entry.slot.parentNode === container) {
+          container.removeChild(entry.slot);
+        }
+      });
+
+      var insertPoint = marker.nextSibling;
+      sorted.forEach(function (entry) {
+        container.insertBefore(entry.slot, insertPoint);
+      });
+
+      if (marker.parentNode) {
+        marker.parentNode.removeChild(marker);
+      }
+    }
+
+    function handleInjectedAction(e) {
+      var target = e.target;
+      if (!target || !target.closest) return;
+      var el = target.closest("#inkstone-cheer-link, #inkstone-reward-link, #inkstone-github-link");
+      if (!el) return;
+
+      // 阻止主题原有按钮的委托/冒泡逻辑，避免点击后隐藏侧栏或切换模式
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+
+      if (el.id === "inkstone-cheer-link") {
+        var now = Date.now();
+        if (now - lastPointerActAt < 220) return;
+        lastPointerActAt = now;
+        triggerCheer("toolbar");
+        return;
+      }
+
+      if (el.id === "inkstone-reward-link") {
+        if (e.type === "click") {
+          window.location.href = rewardUrl;
+        }
+        return;
+      }
+
+      if (el.id === "inkstone-github-link") {
+        if (e.type === "click") {
+          window.open(githubUrl, "_blank", "noopener");
+        }
+      }
+    }
+
+    function runEnhancements() {
+      try { replaceSiteTitle(); } catch (e) {}
+      try { ensureCheerButton(); } catch (e) {}
+      try { injectGithubIcon(); } catch (e) {}
+      try { injectRewardIcon(); } catch (e) {}
+      try { reorderToolbar(); } catch (e) {}
+      try { hookLittleGuy(); } catch (e) {}
+    }
+
+    function startObservers() {
+      if (!observer && document.documentElement) {
+        observer = new MutationObserver(runEnhancements);
+        observer.observe(document.documentElement, {
+          childList: true,
+          subtree: true,
+          characterData: true
+        });
+        setTimeout(function () {
+          if (observer) {
+            observer.disconnect();
+            observer = null;
+          }
+        }, 10000);
+      }
+    }
+
+    ["pointerdown", "mousedown", "touchstart", "click"].forEach(function (evt) {
+      document.addEventListener(evt, handleInjectedAction, true);
+    });
+
+    runEnhancements();
+
+    if (document.documentElement) {
+      startObservers();
+    } else {
+      document.addEventListener("DOMContentLoaded", function () {
+        runEnhancements();
+        startObservers();
+      });
+    }
+
+    setTimeout(runEnhancements, 300);
+    setTimeout(runEnhancements, 1000);
+    setTimeout(runEnhancements, 2000);
+  })();
+</script>
