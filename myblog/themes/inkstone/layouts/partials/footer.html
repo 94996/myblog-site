@@ -7,17 +7,6 @@
     <div class="apple-footer-copy">
       Copyright © {{ $yearText }} <a href="{{ "/" | relURL }}">YangQiankun.com</a> 保留所有权利。
     </div>
-
-    <a
-      class="powered-badge"
-      href="https://hexo.io/"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Powered by Hexo"
-    >
-      <span class="powered-badge-left">Powered by</span>
-      <span class="powered-badge-right">Hexo</span>
-    </a>
   </div>
 </footer>
 
@@ -51,43 +40,6 @@
     text-decoration: underline;
   }
 
-  /* Powered by 徽章 */
-  .apple-footer a.powered-badge {
-    display: inline-flex;
-    align-items: stretch;
-    overflow: hidden;
-    border-radius: 4px;
-    font-family: Verdana, Geneva, "DejaVu Sans", sans-serif;
-    font-size: 12px;
-    line-height: 1;
-    text-decoration: none;
-    vertical-align: middle;
-    flex: none;
-    transition: opacity 0.15s ease;
-  }
-
-  .apple-footer a.powered-badge:hover {
-    opacity: 0.88;
-    text-decoration: none;
-  }
-
-  .powered-badge-left,
-  .powered-badge-right {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 7px 5px;
-    color: #ffffff;
-    white-space: nowrap;
-  }
-
-  .powered-badge-left {
-    background: #555555;
-  }
-
-  .powered-badge-right {
-    background: #0086d6;
-  }
-
   html[data-theme="dark"] .apple-footer {
     border-top-color: rgba(255, 255, 255, 0.15);
     color: #86868b;
@@ -95,10 +47,6 @@
 
   html[data-theme="dark"] .apple-footer a {
     color: #d2d2d7;
-  }
-
-  html[data-theme="dark"] .apple-footer a.powered-badge {
-    color: #ffffff;
   }
 
   @media (max-width: 734px) {
