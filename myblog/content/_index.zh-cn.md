@@ -27,6 +27,10 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
 长期主义者的日常：读一点，写一点
 {{< /random-quote >}}
 
+<figure class="home-banner">
+  <img src="/images/rain-bg.jpg" alt="首页横幅" loading="lazy" />
+</figure>
+
 ### 这里会有些什么内容呢？
 
 - **阅读笔记** — 读过的好书与摘录，阅之随心，于此留迹，对抗遗忘。
