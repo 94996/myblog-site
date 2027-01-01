@@ -4,24 +4,11 @@
   {{- $yearText := cond (eq $startYear $currentYear) (printf "%d" $startYear) (printf "%d–%d" $startYear $currentYear) -}}
 
   <div class="apple-footer-inner">
-    <div class="apple-footer-row">
-      <div class="apple-footer-copy">
+    <div class="cc-license-row">
+      <span class="apple-footer-copy">
         Copyright © {{ $yearText }} <a href="{{ "/" | relURL }}">YangQiankun.com</a> 保留所有权利。
-      </div>
+      </span>
 
-      <a
-        class="powered-badge"
-        href="https://hexo.io/"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Powered by Hexo"
-      >
-        <span class="powered-badge-left">Powered by</span>
-        <span class="powered-badge-right">Hexo</span>
-      </a>
-    </div>
-
-    <div class="cc-license" aria-label="知识共享许可协议">
       <a
         class="cc-badge"
         href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans"
@@ -31,29 +18,27 @@
       >
         <span class="cc-icons" aria-hidden="true">
           <svg viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/>
             <text x="12" y="15.2" text-anchor="middle" font-size="8.5" font-weight="800" font-family="Arial, sans-serif" fill="currentColor">CC</text>
           </svg>
           <svg viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/>
             <circle cx="12" cy="8.2" r="1.7" fill="currentColor"/>
             <path d="M9.2 11.2h5.6v1.5h-1.8v4.1h-1.5v-2.1h-1v2.1H9.5v-4.1H7.7v-1.5z" fill="currentColor"/>
           </svg>
           <svg viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
-            <path d="M15.8 9.6A4.5 4.5 0 0 0 8 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M8.2 14.4A4.5 4.5 0 0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M16.3 8v2.2h-2.2M7.7 16v-2.2h2.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M15.8 9.6A4.5 4.5 0 0 0 8 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M8.2 14.4A4.5 4.5 0 0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M16.3 8v2.2h-2.2M7.7 16v-2.2h2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </span>
         <span class="cc-badge-text">CC BY-SA 4.0</span>
       </a>
+    </div>
 
-      <span class="cc-deed-title">署名—相同方式共享 4.0 协议国际版</span>
-
-      <span class="cc-deed-note">
-        本站原创内容采用 CC BY-SA 4.0 协议授权，转载请注明作者与出处，并以相同方式共享。
-      </span>
+    <div class="cc-deed-note">
+      本站原创内容采用 CC BY-SA 4.0 协议授权，转载请注明作者与出处，并以相同方式共享。
     </div>
   </div>
 </footer>
@@ -75,16 +60,23 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
+    gap: 8px;
+    width: 100%;
   }
 
-  .apple-footer-row {
+  /* 版权与 CC 徽章同一行，垂直居中对齐 */
+  .cc-license-row {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
     flex-wrap: wrap;
-    gap: 8px 16px;
+    gap: 6px 12px;
     width: 100%;
+  }
+
+  .apple-footer-copy {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #86868b;
   }
 
   .apple-footer a {
@@ -92,72 +84,27 @@
     text-decoration: none;
   }
 
-  .apple-footer a:hover {
+  .apple-footer-copy a:hover {
     text-decoration: underline;
   }
 
-  /* Powered by 徽章 */
-  .apple-footer a.powered-badge {
-    display: inline-flex;
-    align-items: stretch;
-    overflow: hidden;
-    border-radius: 4px;
-    font-family: Verdana, Geneva, "DejaVu Sans", sans-serif;
-    font-size: 12px;
-    line-height: 1;
-    text-decoration: none;
-    vertical-align: middle;
-    flex: none;
-    transition: opacity 0.15s ease;
-  }
-
-  .apple-footer a.powered-badge:hover {
-    opacity: 0.88;
-    text-decoration: none;
-  }
-
-  .powered-badge-left,
-  .powered-badge-right {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 7px 5px;
-    color: #ffffff;
-    white-space: nowrap;
-  }
-
-  .powered-badge-left {
-    background: #555555;
-  }
-
-  .powered-badge-right {
-    background: #0086d6;
-  }
-
-  /* CC 署名区 */
-  .cc-license {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-    width: 100%;
-    padding-top: 10px;
-    border-top: 1px dashed rgba(128, 118, 104, 0.22);
-  }
-
+  /* CC 徽章：高度、字号与版权一致，图标大小对齐文字 */
   .apple-footer a.cc-badge {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 4px 9px 4px 7px;
-    border-radius: 999px;
+    gap: 4px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 4px;
     border: 1px solid #cfc6b8;
     background: #f3ede3;
     color: #24211d;
     font-size: 12px;
-    font-weight: 700;
-    line-height: 1.2;
+    font-weight: 600;
+    line-height: 1;
     text-decoration: none;
-    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    vertical-align: middle;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
   }
 
   .apple-footer a.cc-badge:hover {
@@ -169,25 +116,18 @@
   .cc-icons {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    gap: 2px;
+    line-height: 0;
   }
 
   .cc-icons svg {
-    width: 16px;
-    height: 16px;
+    width: 13px;
+    height: 13px;
     display: block;
   }
 
   .cc-badge-text {
-    letter-spacing: 0.02em;
-  }
-
-  .cc-deed-title {
-    font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
-    font-size: 13px;
-    font-weight: 600;
-    color: #24211d;
-    line-height: 1.4;
+    letter-spacing: 0.01em;
   }
 
   .cc-deed-note {
@@ -205,14 +145,6 @@
     color: #d2d2d7;
   }
 
-  html[data-theme="dark"] .apple-footer a.powered-badge {
-    color: #ffffff;
-  }
-
-  html[data-theme="dark"] .cc-license {
-    border-top-color: rgba(255, 255, 255, 0.12);
-  }
-
   html[data-theme="dark"] .apple-footer a.cc-badge {
     background: #332e28;
     border-color: #4c443b;
@@ -222,10 +154,6 @@
   html[data-theme="dark"] .apple-footer a.cc-badge:hover {
     border-color: #de7a68;
     color: #de7a68;
-  }
-
-  html[data-theme="dark"] .cc-deed-title {
-    color: #f3eee7;
   }
 
   html[data-theme="dark"] .cc-deed-note {
@@ -242,14 +170,6 @@
       color: #d2d2d7;
     }
 
-    html:not([data-theme="light"]) .apple-footer a.powered-badge {
-      color: #ffffff;
-    }
-
-    html:not([data-theme="light"]) .cc-license {
-      border-top-color: rgba(255, 255, 255, 0.12);
-    }
-
     html:not([data-theme="light"]) .apple-footer a.cc-badge {
       background: #332e28;
       border-color: #4c443b;
@@ -261,23 +181,16 @@
       color: #de7a68;
     }
 
-    html:not([data-theme="light"]) .cc-deed-title {
-      color: #f3eee7;
-    }
-
     html:not([data-theme="light"]) .cc-deed-note {
       color: #a09689;
     }
   }
 
   @media (max-width: 734px) {
-    .apple-footer-row {
-      flex-direction: column;
+    .cc-license-row {
       align-items: flex-start;
-    }
-
-    .cc-deed-title {
-      font-size: 12.5px;
+      flex-direction: column;
+      gap: 6px;
     }
   }
 </style>
