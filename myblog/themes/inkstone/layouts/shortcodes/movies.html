@@ -185,7 +185,6 @@
     box-sizing: border-box;
   }
 
-  /* 顶部搜索框：与主体同宽 */
   .ink-mv-search-wrap {
     width: 100%;
     margin: 0 0 10px;
@@ -265,7 +264,6 @@
     display: none !important;
   }
 
-  /* 主体容器 */
   .ink-mv-shell {
     width: 100%;
     border: 1px solid var(--mv-border);
@@ -319,7 +317,6 @@
     white-space: nowrap;
   }
 
-  /* 海报网格视口 */
   .ink-mv-viewport {
     width: 100%;
     max-height: 760px;
@@ -327,20 +324,30 @@
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--mv-border) transparent;
     background:
       linear-gradient(180deg, rgba(0, 0, 0, 0.04), transparent 14%),
       var(--mv-wall);
     padding: 16px;
   }
 
-  /* 桌面端固定小尺寸卡片，靠左排列 */
+  .ink-mv-viewport::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .ink-mv-viewport::-webkit-scrollbar-thumb {
+    background: var(--mv-border);
+    border-radius: 999px;
+  }
+
+  /* 桌面端：固定一行 6 本，自动均分宽度 */
   .ink-mv-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(120px, 132px));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 14px 12px;
     width: 100%;
     align-content: start;
-    justify-content: start;
   }
 
   .ink-mv-card {
@@ -369,7 +376,6 @@
     display: none !important;
   }
 
-  /* 正面海报：标准 2:3 比例，contain 完整显示封面，不裁剪不拉伸 */
   .ink-mv-poster {
     position: relative;
     width: 100%;
@@ -411,7 +417,6 @@
     display: none !important;
   }
 
-  /* 无图或加载失败兜底封面 */
   .ink-mv-fallback {
     position: absolute;
     inset: 0;
@@ -456,7 +461,6 @@
     opacity: 0.78;
   }
 
-  /* 评分角标 */
   .ink-mv-rating {
     position: absolute;
     top: 4px;
@@ -473,7 +477,6 @@
     pointer-events: none;
   }
 
-  /* 海报下方文字 */
   .ink-mv-title {
     margin: 6px 0 1px;
     font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
@@ -509,7 +512,6 @@
     display: none !important;
   }
 
-  /* 详情弹窗 */
   .ink-mv-modal {
     position: fixed;
     inset: 0;
@@ -671,7 +673,20 @@
     opacity: 0.9;
   }
 
-  /* 手机端：3 列小海报，完整封面 */
+  /* 中等桌面宽度：降到 5 列避免太挤 */
+  @media (max-width: 1024px) {
+    .ink-mv-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 820px) {
+    .ink-mv-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* 手机端：3 列 */
   @media (max-width: 720px) {
     .ink-mv-topbar {
       padding: 9px 10px;
@@ -703,7 +718,6 @@
     .ink-mv-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px 8px;
-      justify-content: stretch;
     }
 
     .ink-mv-poster {
@@ -807,7 +821,6 @@ window.__INK_MOVIES_INIT__ = {
   var searchClear = document.getElementById("inkMvSearchClear");
 
   var modal = document.getElementById("inkMvModal");
-  var modalBox = modal ? modal.querySelector(".ink-mv-modal-box") : null;
   var modalClose = document.getElementById("inkMvModalClose");
   var modalPoster = document.getElementById("inkMvModalPoster");
   var modalTitle = document.getElementById("inkMvModalTitle");
