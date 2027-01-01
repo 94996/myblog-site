@@ -1,59 +1,112 @@
-{{- $items := slice -}}
-{{- with .Site.Data.footprints -}}
-  {{- range . -}}
-    {{- $items = $items | append . -}}
-  {{- end -}}
+{{- $raw := .Site.Data.footprints | default slice -}}
+{{- $norm := slice -}}
+
+{{- range $i, $it := $raw -}}
+  {{- $city := printf "%v" ($it.city | default "") -}}
+  {{- $province := printf "%v" ($it.province | default "") -}}
+  {{- $country := printf "%v" ($it.country | default "中国") -}}
+  {{- $dateRaw := printf "%v" ($it.date | default "") -}}
+  {{- $date := index (split $dateRaw " ") 0 -}}
+  {{- $year := "" -}}
+  {{- if $date -}}{{- $year = index (split $date "-") 0 -}}{{- end -}}
+  {{- $note := printf "%v" ($it.note | default "") -}}
+  {{- $lat := float ($it.lat | default 0) -}}
+  {{- $lng := float ($it.lng | default 0) -}}
+  {{- $coord := lower (printf "%v" ($it.coord | default "wgs84")) -}}
+  {{- $id := printf "fp-%d" $i -}}
+  {{- $norm = $norm | append (dict
+      "id" $id
+      "city" $city
+      "province" $province
+      "country" $country
+      "date" $date
+      "year" $year
+      "note" $note
+      "lat" $lat
+      "lng" $lng
+      "coord" $coord
+  ) -}}
 {{- end -}}
 
-{{- $sorted := sort $items "date" "desc" -}}
+{{- $sorted := sort $norm "date" "desc" -}}
 
 {{- $cities := slice -}}
 {{- $years := slice -}}
 {{- range $sorted -}}
-  {{- with .city -}}
-    {{- $cities = $cities | append (printf "%v" .) -}}
+  {{- if and .city (not (in $cities .city)) -}}
+    {{- $cities = $cities | append .city -}}
   {{- end -}}
-  {{- with .date -}}
-    {{- $years = $years | append (substr (printf "%v" .) 0 4) -}}
+  {{- if and .year (not (in $years .year)) -}}
+    {{- $years = $years | append .year -}}
   {{- end -}}
 {{- end -}}
-{{- $cities = $cities | uniq -}}
-{{- $years = $years | uniq -}}
 
 <section class="ink-footprints" id="inkFootprints">
   <div class="ink-footprints-head">
     <div>
       <h2 class="ink-footprints-title">足迹</h2>
       <p class="ink-footprints-sub">
-        已记录 {{ len $cities }} 座城市 · {{ len $years }} 个年份
+        {{ if $sorted }}
+          已记录 {{ len $cities }} 座城市 · {{ len $years }} 个年份
+        {{ else }}
+          还没有足迹记录
+        {{ end }}
       </p>
     </div>
 
+    {{ if $sorted }}
     <div class="ink-footprints-filter" role="tablist" aria-label="按年份筛选">
       <button class="ink-fp-filter active" type="button" data-year="all">全部</button>
       {{- range $years }}
         <button class="ink-fp-filter" type="button" data-year="{{ . }}">{{ . }}</button>
       {{- end }}
     </div>
+    {{ end }}
   </div>
 
-  <div class="ink-footprints-list">
-    {{- range $sorted -}}
-      {{- $year := substr (printf "%v" .date) 0 4 -}}
-      <article class="ink-fp-card" data-year="{{ $year }}">
-        <div class="ink-fp-meta">
-          <span class="ink-fp-date">{{ .date }}</span>
-          <span class="ink-fp-loc">
-            {{ .country }}{{ with .province }} · {{ . }}{{ end }} · {{ .city }}
-          </span>
-        </div>
-        <h3 class="ink-fp-city">{{ .city }}</h3>
-        {{- with .note }}
-          <p class="ink-fp-note">{{ . }}</p>
-        {{- end }}
-      </article>
-    {{- end -}}
+  {{ if not $sorted }}
+    <div class="ink-fp-empty">
+      还没有足迹数据，在 <code>data/footprints.yaml</code> 里添加即可。
+    </div>
+  {{ else }}
+  <div class="ink-fp-layout">
+    <div class="ink-fp-map-panel" id="inkFpMapPanel">
+      <div class="ink-fp-map-head">
+        <span class="ink-fp-map-title">地图足迹</span>
+        <span class="ink-fp-map-hint">点击标记或卡片联动</span>
+      </div>
+      <div class="ink-fp-map-wrap">
+        <div id="inkFootprintMap" class="ink-fp-map" aria-label="足迹地图"></div>
+        <div class="ink-fp-map-loading" id="inkFpMapLoading">地图进入视口后加载…</div>
+      </div>
+    </div>
+
+    <div class="ink-footprints-list">
+      {{- range $sorted -}}
+        <article
+          class="ink-fp-card"
+          tabindex="0"
+          role="button"
+          aria-label="在地图中查看 {{ .city }}"
+          data-id="{{ .id }}"
+          data-year="{{ .year }}"
+        >
+          <div class="ink-fp-meta">
+            <span class="ink-fp-date">{{ .date }}</span>
+            <span class="ink-fp-loc">
+              {{ .country }}{{ with .province }} · {{ . }}{{ end }} · {{ .city }}
+            </span>
+          </div>
+          <h3 class="ink-fp-city">{{ .city }}</h3>
+          {{- with .note }}
+            <p class="ink-fp-note">{{ . }}</p>
+          {{- end }}
+          <span class="ink-fp-loc-btn">在地图中查看 →</span>
+        </article>
+      {{- end -}}
+    </div>
   </div>
+  {{ end }}
 </section>
 
 <style>
@@ -67,6 +120,7 @@
     --fp-accent: #9f4335;
     --fp-tab-bg: #efeae0;
     --fp-tab-text: #71685e;
+    --fp-map-bg: #eef1f3;
 
     margin: 32px 0;
     color: var(--fp-text);
@@ -84,6 +138,7 @@
     --fp-accent: #de7a68;
     --fp-tab-bg: #332e28;
     --fp-tab-text: #a09689;
+    --fp-map-bg: #1f2024;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -97,7 +152,14 @@
       --fp-accent: #de7a68;
       --fp-tab-bg: #332e28;
       --fp-tab-text: #a09689;
+      --fp-map-bg: #1f2024;
     }
+  }
+
+  .ink-footprints *,
+  .ink-footprints *::before,
+  .ink-footprints *::after {
+    box-sizing: border-box;
   }
 
   .ink-footprints-head {
@@ -152,9 +214,85 @@
     color: #fff;
   }
 
+  .ink-fp-empty {
+    padding: 20px;
+    border: 1px dashed var(--fp-card-border);
+    border-radius: 12px;
+    color: var(--fp-muted);
+    font-size: 13px;
+  }
+
+  .ink-fp-empty code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+
+  .ink-fp-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .ink-fp-map-panel {
+    position: sticky;
+    top: 88px;
+    padding: 12px;
+    border: 1px solid var(--fp-card-border);
+    border-radius: 14px;
+    background: var(--fp-card-bg);
+  }
+
+  .ink-fp-map-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+
+  .ink-fp-map-title {
+    font-weight: 600;
+    color: var(--fp-text-strong);
+  }
+
+  .ink-fp-map-hint {
+    color: var(--fp-faint);
+  }
+
+  .ink-fp-map-wrap {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--fp-card-border);
+    background: var(--fp-map-bg);
+  }
+
+  .ink-fp-map {
+    width: 100%;
+    height: 440px;
+    background: var(--fp-map-bg);
+  }
+
+  .ink-fp-map-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--fp-muted);
+    background: var(--fp-map-bg);
+    pointer-events: none;
+    z-index: 2;
+  }
+
   .ink-footprints-list {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
     gap: 14px;
   }
 
@@ -163,12 +301,25 @@
     border: 1px solid var(--fp-card-border);
     border-radius: 12px;
     background: var(--fp-card-bg);
-    transition: transform 0.16s ease, border-color 0.16s ease;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease,
+      box-shadow 0.16s ease, background 0.16s ease;
   }
 
   .ink-fp-card:hover {
     transform: translateY(-2px);
     border-color: var(--fp-faint);
+  }
+
+  .ink-fp-card:focus {
+    outline: none;
+    border-color: var(--fp-accent);
+    box-shadow: 0 0 0 3px rgba(159, 67, 53, 0.14);
+  }
+
+  .ink-fp-card.is-active {
+    border-color: var(--fp-accent);
+    box-shadow: 0 0 0 3px rgba(159, 67, 53, 0.14);
   }
 
   .ink-fp-card[hidden] {
@@ -202,18 +353,179 @@
   }
 
   .ink-fp-note {
-    margin: 0;
+    margin: 0 0 10px;
     font-size: 13px;
     line-height: 1.7;
     color: var(--fp-muted);
   }
 
-  @media (max-width: 640px) {
-    .ink-footprints-list {
+  .ink-fp-loc-btn {
+    display: inline-block;
+    font-size: 11.5px;
+    color: var(--fp-accent);
+    opacity: 0.85;
+  }
+
+  /* Leaflet 基础样式不依赖外部 css 的图标图 */
+  .ink-fp-map .leaflet-container {
+    font-family: inherit;
+    background: var(--fp-map-bg);
+  }
+
+  .ink-fp-map .leaflet-tile,
+  .ink-fp-map .leaflet-marker-icon,
+  .ink-fp-map .leaflet-marker-shadow,
+  .ink-fp-map .leaflet-popup-content img {
+    max-width: none !important;
+    max-height: none !important;
+  }
+
+  .ink-fp-map .leaflet-control-attribution {
+    font-size: 10px;
+    background: rgba(255, 255, 255, 0.72);
+    color: #555;
+  }
+
+  .ink-fp-marker {
+    background: transparent !important;
+    border: 0 !important;
+  }
+
+  .ink-fp-pin {
+    display: block;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--fp-accent);
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 4px rgba(159, 67, 53, 0.22),
+      0 4px 10px rgba(0, 0, 0, 0.25);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .ink-fp-pin.is-active {
+    transform: scale(1.28);
+    box-shadow: 0 0 0 7px rgba(159, 67, 53, 0.26),
+      0 6px 14px rgba(0, 0, 0, 0.3);
+  }
+
+  .ink-fp-map .leaflet-popup-content-wrapper {
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  }
+
+  .ink-fp-map .leaflet-popup-content {
+    margin: 12px 14px;
+    line-height: 1.6;
+  }
+
+  .ink-fp-popup-date {
+    font-size: 11px;
+    color: #978d80;
+    margin-bottom: 3px;
+  }
+
+  .ink-fp-popup-city {
+    font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: #141210;
+    margin-bottom: 2px;
+  }
+
+  .ink-fp-popup-loc {
+    font-size: 11.5px;
+    color: #71685e;
+    margin-bottom: 6px;
+  }
+
+  .ink-fp-popup-note {
+    margin: 0;
+    font-size: 12px;
+    color: #57534e;
+    white-space: normal;
+  }
+
+  /* 深色地图 */
+  .ink-fp-map.is-dark-map .leaflet-tile-pane {
+    filter: brightness(0.78) contrast(1.08) saturate(0.85);
+  }
+
+  .ink-fp-map.is-dark-map .leaflet-popup-content-wrapper,
+  .ink-fp-map.is-dark-map .leaflet-popup-tip {
+    background: #26221e;
+    color: #e6dfd5;
+  }
+
+  .ink-fp-map.is-dark-map .leaflet-popup-city {
+    color: #f3eee7;
+  }
+
+  .ink-fp-map.is-dark-map .leaflet-popup-loc {
+    color: #a09689;
+  }
+
+  .ink-fp-map.is-dark-map .leaflet-popup-note {
+    color: #d8d1c7;
+  }
+
+  .ink-fp-map.is-dark-map .leaflet-popup-date {
+    color: #7f7569;
+  }
+
+  .ink-fp-map.is-dark-map .leaflet-container a.leaflet-popup-close-button {
+    color: #a09689;
+  }
+
+  .ink-fp-map.is-dark-map .leaflet-control-attribution {
+    background: rgba(38, 34, 30, 0.78);
+    color: #a09689;
+  }
+
+  .ink-fp-map.is-dark-map .leaflet-bar a {
+    background: #26221e;
+    color: #e6dfd5;
+    border-bottom-color: #4c443b;
+  }
+
+  .ink-fp-map.is-dark-map .leaflet-bar a:hover {
+    background: #332e28;
+  }
+
+  @media (max-width: 860px) {
+    .ink-fp-layout {
       grid-template-columns: 1fr;
+    }
+
+    .ink-fp-map-panel {
+      position: static;
+    }
+
+    .ink-fp-map {
+      height: 300px;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .ink-footprints-head {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .ink-fp-map-hint {
+      display: none;
+    }
+
+    .ink-fp-card {
+      padding: 14px 16px;
     }
   }
 </style>
+
+<script>
+window.__INK_FOOTPRINTS__ = {{ $sorted | jsonify | safeJS }};
+window.__INK_FP_CDN__ = {{ .Site.Params.jsdelivrMirror | default "https://cdn.jsdmirror.com" | jsonify | safeJS }};
+</script>
 
 <script>
 (function () {
@@ -223,25 +535,480 @@
   if (!root || root.dataset.fpInit === "1") return;
   root.dataset.fpInit = "1";
 
-  var buttons = root.querySelectorAll(".ink-fp-filter");
-  var cards = root.querySelectorAll(".ink-fp-card");
+  var ALL = Array.isArray(window.__INK_FOOTPRINTS__)
+    ? window.__INK_FOOTPRINTS__
+    : [];
+  if (!ALL.length) return;
 
-  buttons.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var year = btn.dataset.year;
+  var mapEl = document.getElementById("inkFootprintMap");
+  var mapPanel = document.getElementById("inkFpMapPanel");
+  var loadingEl = document.getElementById("inkFpMapLoading");
+  var cards = Array.prototype.slice.call(root.querySelectorAll(".ink-fp-card"));
+  var filterBtns = Array.prototype.slice.call(root.querySelectorAll(".ink-fp-filter"));
 
-      buttons.forEach(function (b) {
-        b.classList.toggle("active", b === btn);
-      });
+  var cardById = {};
+  var dataById = {};
+  cards.forEach(function (card) {
+    cardById[card.dataset.id] = card;
+  });
+  ALL.forEach(function (item) {
+    dataById[item.id] = item;
+  });
 
-      cards.forEach(function (card) {
-        if (year === "all" || card.dataset.year === year) {
-          card.hidden = false;
-        } else {
-          card.hidden = true;
-        }
-      });
+  var currentYear = "all";
+  var map = null;
+  var layerGroup = null;
+  var markersById = {};
+  var mapReady = false;
+  var leafletPromise = null;
+
+  /* 省份中心兜底，WGS-84 */
+  var PROVINCE_CENTER = {
+    "北京": [116.4074, 39.9042],
+    "天津": [117.2, 39.0842],
+    "上海": [121.4737, 31.2304],
+    "重庆": [106.5516, 29.563],
+    "河北": [114.5149, 38.0428],
+    "山西": [112.5492, 37.857],
+    "内蒙古": [111.7492, 40.8426],
+    "辽宁": [123.4315, 41.8057],
+    "吉林": [125.3245, 43.8868],
+    "黑龙江": [126.5349, 45.8038],
+    "江苏": [118.7969, 32.0603],
+    "浙江": [120.1551, 30.2741],
+    "安徽": [117.2272, 31.8206],
+    "福建": [119.2965, 26.0745],
+    "江西": [115.8582, 28.6829],
+    "山东": [117.1201, 36.6512],
+    "河南": [113.6254, 34.7466],
+    "湖北": [114.3055, 30.5928],
+    "湖南": [112.9388, 28.2282],
+    "广东": [113.2644, 23.1291],
+    "广西": [108.3669, 22.817],
+    "海南": [110.1983, 20.044],
+    "四川": [104.0668, 30.5728],
+    "贵州": [106.6302, 26.6477],
+    "云南": [102.8329, 24.8801],
+    "西藏": [91.1322, 29.6604],
+    "陕西": [108.9398, 34.3416],
+    "甘肃": [103.8343, 36.0611],
+    "青海": [101.7782, 36.6171],
+    "宁夏": [106.2309, 38.4872],
+    "新疆": [87.6168, 43.8256],
+    "香港": [114.1694, 22.3193],
+    "澳门": [113.5439, 22.1987],
+    "台湾": [121.5654, 25.033]
+  };
+
+  /* WGS84 -> GCJ02 */
+  function outOfChina(lng, lat) {
+    return !(lng > 73.66 && lng < 135.05 && lat > 3.86 && lat < 53.55);
+  }
+
+  function transformLat(x, y) {
+    var ret = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+    ret += (20.0 * Math.sin(6.0 * x * Math.PI) + 20.0 * Math.sin(2.0 * x * Math.PI)) * 2.0 / 3.0;
+    ret += (20.0 * Math.sin(y * Math.PI) + 40.0 * Math.sin(y / 3.0 * Math.PI)) * 2.0 / 3.0;
+    ret += (160.0 * Math.sin(y / 12.0 * Math.PI) + 320 * Math.sin(y * Math.PI / 30.0)) * 2.0 / 3.0;
+    return ret;
+  }
+
+  function transformLng(x, y) {
+    var ret = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+    ret += (20.0 * Math.sin(6.0 * x * Math.PI) + 20.0 * Math.sin(2.0 * x * Math.PI)) * 2.0 / 3.0;
+    ret += (20.0 * Math.sin(x * Math.PI) + 40.0 * Math.sin(x / 3.0 * Math.PI)) * 2.0 / 3.0;
+    ret += (150.0 * Math.sin(x / 12.0 * Math.PI) + 300.0 * Math.sin(x / 30.0 * Math.PI)) * 2.0 / 3.0;
+    return ret;
+  }
+
+  function wgs84ToGcj02(lng, lat) {
+    if (outOfChina(lng, lat)) return [lng, lat];
+    var a = 6378245.0;
+    var ee = 0.00669342162296594323;
+    var dLat = transformLat(lng - 105.0, lat - 35.0);
+    var dLng = transformLng(lng - 105.0, lat - 35.0);
+    var radLat = lat / 180.0 * Math.PI;
+    var magic = Math.sin(radLat);
+    magic = 1 - ee * magic * magic;
+    var sqrtMagic = Math.sqrt(magic);
+    dLat = (dLat * 180.0) / ((a * (1 - ee)) / (magic * sqrtMagic) * Math.PI);
+    dLng = (dLng * 180.0) / (a / sqrtMagic * Math.cos(radLat) * Math.PI);
+    return [lng + dLng, lat + dLat];
+  }
+
+  function resolveLatLng(item) {
+    var lat = Number(item.lat);
+    var lng = Number(item.lng);
+    var usedFallback = false;
+
+    if (!isFinite(lat) || !isFinite(lng) || (lat === 0 && lng === 0)) {
+      var prov = String(item.province || "").replace(/(省|市|壮族自治区|回族自治区|维吾尔自治区|自治区|特别行政区)$/g, "");
+      var center = PROVINCE_CENTER[prov] || PROVINCE_CENTER[item.province];
+      if (!center) return null;
+      lng = center[0];
+      lat = center[1];
+      usedFallback = true;
+    }
+
+    var coord = usedFallback
+      ? "wgs84"
+      : String(item.coord || "wgs84").toLowerCase();
+
+    var out = coord === "gcj02" ? [lng, lat] : wgs84ToGcj02(lng, lat);
+    return [out[1], out[0]];
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function buildPopup(item) {
+    var loc = [item.country, item.province, item.city].filter(Boolean).join(" · ");
+    return (
+      '<div class="ink-fp-popup">' +
+        '<div class="ink-fp-popup-date">' + esc(item.date) + '</div>' +
+        '<div class="ink-fp-popup-city">' + esc(item.city) + '</div>' +
+        '<div class="ink-fp-popup-loc">' + esc(loc) + '</div>' +
+        (item.note ? '<p class="ink-fp-popup-note">' + esc(item.note) + '</p>' : '') +
+      '</div>'
+    );
+  }
+
+  function getVisibleItems() {
+    return ALL.filter(function (item) {
+      return currentYear === "all" || item.year === currentYear;
+    });
+  }
+
+  function clearActive() {
+    cards.forEach(function (card) {
+      card.classList.remove("is-active");
+    });
+    Object.keys(markersById).forEach(function (id) {
+      var marker = markersById[id];
+      var el = marker.getElement && marker.getElement();
+      if (!el) return;
+      var pin = el.querySelector(".ink-fp-pin");
+      if (pin) pin.classList.remove("is-active");
+    });
+  }
+
+  function setActiveMarker(id) {
+    Object.keys(markersById).forEach(function (key) {
+      var marker = markersById[key];
+      var el = marker.getElement && marker.getElement();
+      if (!el) return;
+      var pin = el.querySelector(".ink-fp-pin");
+      if (pin) pin.classList.toggle("is-active", key === id);
+    });
+  }
+
+  function activateCard(id, fromMap) {
+    var card = cardById[id];
+    if (!card) return;
+
+    cards.forEach(function (c) {
+      c.classList.toggle("is-active", c === card);
+    });
+    setActiveMarker(id);
+
+    if (!fromMap && map && markersById[id]) {
+      var marker = markersById[id];
+      if (marker.__ll) {
+        map.flyTo(marker.__ll, Math.max(map.getZoom(), 7), { duration: 0.6 });
+      }
+      setTimeout(function () {
+        if (marker && marker.openPopup) marker.openPopup();
+      }, 360);
+
+      if (window.matchMedia("(max-width: 860px)").matches && mapPanel) {
+        mapPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    if (fromMap) {
+      var rect = card.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) {
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+  }
+
+  cards.forEach(function (card) {
+    card.addEventListener("click", function () {
+      activateCard(card.dataset.id, false);
+    });
+    card.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        activateCard(card.dataset.id, false);
+      }
     });
   });
+
+  function loadCss(urls, idx) {
+    return new Promise(function (resolve, reject) {
+      if (idx >= urls.length) return reject(new Error("css load failed"));
+      var link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = urls[idx];
+      link.onload = function () { resolve(); };
+      link.onerror = function () {
+        link.remove();
+        loadCss(urls, idx + 1).then(resolve, reject);
+      };
+      document.head.appendChild(link);
+    });
+  }
+
+  function loadScript(urls, idx) {
+    return new Promise(function (resolve, reject) {
+      if (idx >= urls.length) return reject(new Error("script load failed"));
+      var s = document.createElement("script");
+      s.src = urls[idx];
+      s.async = true;
+      s.onload = function () { resolve(); };
+      s.onerror = function () {
+        s.remove();
+        loadScript(urls, idx + 1).then(resolve, reject);
+      };
+      document.head.appendChild(s);
+    });
+  }
+
+  function loadLeaflet() {
+    if (window.L && window.L.map) return Promise.resolve(window.L);
+    if (leafletPromise) return leafletPromise;
+
+    var cdn = window.__INK_FP_CDN__ || "https://cdn.jsdmirror.com";
+    var cssUrls = [
+      cdn + "/npm/leaflet@1.9.4/dist/leaflet.css",
+      "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+    ];
+    var jsUrls = [
+      cdn + "/npm/leaflet@1.9.4/dist/leaflet.js",
+      "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js",
+      "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    ];
+
+    leafletPromise = Promise.all([
+      loadCss(cssUrls, 0),
+      loadScript(jsUrls, 0)
+    ]).then(function () {
+      if (!window.L || !window.L.map) throw new Error("Leaflet unavailable");
+      return window.L;
+    });
+
+    return leafletPromise;
+  }
+
+  function isDarkTheme() {
+    var attr = document.documentElement.getAttribute("data-theme");
+    if (attr === "dark") return true;
+    if (attr === "light") return false;
+    return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  }
+
+  function syncThemeClass() {
+    if (!mapEl) return;
+    mapEl.classList.toggle("is-dark-map", isDarkTheme());
+  }
+
+  function pinIcon(L) {
+    return L.divIcon({
+      className: "ink-fp-marker",
+      html: '<span class="ink-fp-pin"></span>',
+      iconSize: [18, 18],
+      iconAnchor: [9, 9],
+      popupAnchor: [0, -10]
+    });
+  }
+
+  function renderMarkers(items) {
+    if (!map || !layerGroup) return;
+    layerGroup.clearLayers();
+    markersById = {};
+
+    items.forEach(function (item) {
+      var ll = resolveLatLng(item);
+      if (!ll) return;
+
+      var marker = L.marker(ll, { icon: pinIcon(L) });
+      marker.__ll = ll;
+      marker.bindPopup(buildPopup(item));
+      marker.on("click", function () {
+        activateCard(item.id, true);
+      });
+      marker.addTo(layerGroup);
+      markersById[item.id] = marker;
+    });
+  }
+
+  function fitVisible(items) {
+    if (!map) return;
+    var pts = [];
+    items.forEach(function (item) {
+      var ll = resolveLatLng(item);
+      if (ll) pts.push(ll);
+    });
+
+    if (pts.length === 1) {
+      map.setView(pts[0], 7);
+    } else if (pts.length > 1) {
+      map.fitBounds(L.latLngBounds(pts), { padding: [32, 32], maxZoom: 6 });
+    } else {
+      map.setView([35.8617, 104.1954], 4);
+    }
+  }
+
+  function applyFilter(year) {
+    currentYear = year;
+
+    filterBtns.forEach(function (btn) {
+      btn.classList.toggle("active", btn.dataset.year === year);
+    });
+
+    cards.forEach(function (card) {
+      var show = year === "all" || card.dataset.year === year;
+      card.hidden = !show;
+    });
+
+    if (mapReady) {
+      var visible = getVisibleItems();
+      clearActive();
+      renderMarkers(visible);
+      fitVisible(visible);
+
+      var drawable = 0;
+      visible.forEach(function (item) {
+        if (resolveLatLng(item)) drawable++;
+      });
+
+      if (loadingEl) {
+        if (!drawable) {
+          loadingEl.textContent = "暂无可显示的坐标，请在 footprints.yaml 补充 lat / lng";
+          loadingEl.style.display = "flex";
+        } else {
+          loadingEl.style.display = "none";
+        }
+      }
+    }
+  }
+
+  filterBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      applyFilter(btn.dataset.year);
+    });
+  });
+
+  function initMap(L) {
+    map = L.map(mapEl, {
+      zoomControl: true,
+      scrollWheelZoom: false,
+      minZoom: 3,
+      maxZoom: 18,
+      attributionControl: true
+    });
+
+    L.tileLayer(
+      "https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}",
+      {
+        subdomains: ["1", "2", "3", "4"],
+        minZoom: 3,
+        maxZoom: 18,
+        attribution: "&copy; 高德地图"
+      }
+    ).addTo(map);
+
+    layerGroup = L.layerGroup().addTo(map);
+    mapReady = true;
+    syncThemeClass();
+
+    var visible = getVisibleItems();
+    renderMarkers(visible);
+    fitVisible(visible);
+
+    var drawable = 0;
+    visible.forEach(function (item) {
+      if (resolveLatLng(item)) drawable++;
+    });
+
+    if (loadingEl) {
+      if (!drawable) {
+        loadingEl.textContent = "暂无可显示的坐标，请在 footprints.yaml 补充 lat / lng";
+        loadingEl.style.display = "flex";
+      } else {
+        loadingEl.style.display = "none";
+      }
+    }
+
+    setTimeout(function () {
+      if (map) map.invalidateSize();
+    }, 120);
+
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function () {
+        if (map) map.invalidateSize();
+      });
+      ro.observe(mapEl);
+    } else {
+      window.addEventListener("resize", function () {
+        if (map) map.invalidateSize();
+      });
+    }
+  }
+
+  function initMapWhenVisible() {
+    if (!mapEl) return;
+
+    function start() {
+      loadLeaflet()
+        .then(function (L) {
+          initMap(L);
+        })
+        .catch(function () {
+          if (loadingEl) {
+            loadingEl.textContent = "地图资源加载失败，可继续查看足迹列表";
+            loadingEl.style.display = "flex";
+          }
+        });
+    }
+
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            io.disconnect();
+            start();
+          }
+        });
+      }, { rootMargin: "200px 0px" });
+      io.observe(mapEl);
+    } else {
+      start();
+    }
+  }
+
+  syncThemeClass();
+
+  if (window.MutationObserver) {
+    new MutationObserver(syncThemeClass).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"]
+    });
+  }
+
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    if (mq.addEventListener) mq.addEventListener("change", syncThemeClass);
+    else if (mq.addListener) mq.addListener(syncThemeClass);
+  }
+
+  initMapWhenVisible();
 })();
 </script>
