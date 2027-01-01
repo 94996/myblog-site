@@ -301,12 +301,13 @@
   .ink-bs-row::before { left: 0; }
   .ink-bs-row::after { right: 0; }
 
+  /* 默认靠左排列；放满一行时宽度均分，左右对称 */
   .ink-bs-books {
     position: relative;
     z-index: 1;
     display: flex;
     align-items: flex-end;
-    justify-content: center;
+    justify-content: flex-start;
     gap: var(--bs-gap);
     width: 100%;
     min-height: var(--bs-book-h);
