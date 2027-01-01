@@ -3,11 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>赞赏支持 · YangQiankun.com</title>
+  <title>YangQiankun.com · 赞赏弹窗示例</title>
 
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261231">
-  <link rel="shortcut icon" href="/favicon-32.png?v=20261231">
-  <link rel="apple-touch-icon" sizes="180x180" href="/favicon-32.png?v=20261231">
 
   <script>
     (function () {
@@ -30,7 +28,6 @@
       --muted: #57534e;
       --faint: #78716c;
       --accent: #b91c1c;
-      --accent-soft: #fef2f2;
       --tab-bg: #f5f4ef;
       --tab-text: #57534e;
       --wechat: #07c160;
@@ -43,6 +40,7 @@
       --qr-border: #e7e5e4;
       --placeholder-border: #d6d3d1;
       --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      --overlay: rgba(0, 0, 0, 0.45);
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC",
         "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       --font-serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
@@ -57,7 +55,6 @@
       --muted: #a8a29e;
       --faint: #78716c;
       --accent: #f87171;
-      --accent-soft: #450a0a;
       --tab-bg: #3f3a35;
       --tab-text: #a8a29e;
       --wechat: #10b76a;
@@ -70,6 +67,7 @@
       --qr-border: #57534e;
       --placeholder-border: #57534e;
       --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      --overlay: rgba(0, 0, 0, 0.6);
     }
 
     @media (prefers-color-scheme: dark) {
@@ -82,7 +80,6 @@
         --muted: #a8a29e;
         --faint: #78716c;
         --accent: #f87171;
-        --accent-soft: #450a0a;
         --tab-bg: #3f3a35;
         --tab-text: #a8a29e;
         --wechat: #10b76a;
@@ -95,6 +92,7 @@
         --qr-border: #57534e;
         --placeholder-border: #57534e;
         --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        --overlay: rgba(0, 0, 0, 0.6);
       }
     }
 
@@ -113,27 +111,89 @@
       color: var(--text);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
       transition: background 0.2s ease, color 0.2s ease;
     }
 
-    .support-card {
+    /* ===== 模拟原页面内容 ===== */
+    .demo-page {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 80px 24px;
+    }
+
+    .demo-page h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(28px, 5vw, 38px);
+      color: var(--text-strong);
+      margin: 0 0 16px;
+    }
+
+    .demo-page p {
+      font-size: 15px;
+      line-height: 1.9;
+      color: var(--muted);
+      margin: 0 0 24px;
+    }
+
+    .demo-open-btn {
+      height: 38px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .demo-open-btn:hover {
+      opacity: 0.88;
+    }
+
+    /* ===== 弹窗遮罩 ===== */
+    .reward-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: var(--overlay);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.18s ease, visibility 0.18s ease;
+    }
+
+    .reward-modal-overlay.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* ===== 弹窗卡片 ===== */
+    .reward-modal {
       position: relative;
       width: min(100%, 380px);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 12px;
       padding: 28px 28px 22px;
       text-align: center;
       box-shadow: var(--shadow);
-      overflow: hidden;
-      transition: background 0.2s ease, border-color 0.2s ease;
+      transform: translateY(8px) scale(0.98);
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     }
 
-    .close-btn {
+    .reward-modal-overlay.show .reward-modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .reward-close {
       position: absolute;
       top: 12px;
       right: 12px;
@@ -152,12 +212,12 @@
       transition: background 0.15s ease, color 0.15s ease;
     }
 
-    .close-btn:hover {
+    .reward-close:hover {
       background: var(--tab-bg);
       color: var(--text);
     }
 
-    .title {
+    .reward-title {
       margin: 0 0 12px;
       font-family: var(--font-serif);
       font-size: 19px;
@@ -167,7 +227,7 @@
       letter-spacing: -0.01em;
     }
 
-    .lead {
+    .reward-lead {
       margin: 0 auto 20px;
       max-width: 280px;
       font-size: 12.5px;
@@ -175,7 +235,7 @@
       color: var(--muted);
     }
 
-    .tabs {
+    .reward-tabs {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -183,7 +243,7 @@
       margin-bottom: 20px;
     }
 
-    .tab-btn {
+    .reward-tab {
       min-width: 82px;
       height: 34px;
       padding: 0 16px;
@@ -197,31 +257,31 @@
       transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
     }
 
-    .tab-btn:active {
+    .reward-tab:active {
       transform: scale(0.97);
     }
 
-    .tab-btn.active[data-pay="wechat"] {
+    .reward-tab.active[data-pay="wechat"] {
       background: var(--wechat);
-      color: #ffffff;
+      color: #fff;
       border-color: var(--wechat);
     }
 
-    .tab-btn.active[data-pay="wechat"]:hover {
+    .reward-tab.active[data-pay="wechat"]:hover {
       background: var(--wechat-hover);
     }
 
-    .tab-btn.active[data-pay="alipay"] {
+    .reward-tab.active[data-pay="alipay"] {
       background: var(--alipay);
-      color: #ffffff;
+      color: #fff;
       border-color: var(--alipay);
     }
 
-    .tab-btn.active[data-pay="alipay"]:hover {
+    .reward-tab.active[data-pay="alipay"]:hover {
       background: var(--alipay-hover);
     }
 
-    .qr-stage {
+    .reward-qr-stage {
       position: relative;
       width: 196px;
       height: 196px;
@@ -237,12 +297,12 @@
       transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
 
-    .qr-stage:hover {
+    .reward-qr-stage:hover {
       transform: translateY(-2px);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
     }
 
-    .qr-stage img {
+    .reward-qr-stage img {
       width: 100%;
       height: 100%;
       object-fit: contain;
@@ -250,11 +310,11 @@
       border-radius: 6px;
     }
 
-    .qr-stage img[hidden] {
+    .reward-qr-stage img[hidden] {
       display: none !important;
     }
 
-    .qr-placeholder {
+    .reward-qr-placeholder {
       width: 100%;
       height: 100%;
       border: 1px dashed var(--placeholder-border);
@@ -271,17 +331,16 @@
       line-height: 1.6;
     }
 
-    .qr-placeholder[hidden] {
+    .reward-qr-placeholder[hidden] {
       display: none !important;
     }
 
-    .qr-placeholder strong {
+    .reward-qr-placeholder strong {
       color: var(--text-strong);
       font-size: 13px;
     }
 
-    /* 右下角点缀徽标，沿用站点砖红强调色 */
-    .qr-badge {
+    .reward-qr-badge {
       position: absolute;
       right: -6px;
       bottom: -6px;
@@ -297,30 +356,30 @@
       pointer-events: none;
     }
 
-    .qr-badge svg {
+    .reward-qr-badge svg {
       width: 13px;
       height: 13px;
-      fill: #ffffff;
+      fill: #fff;
     }
 
-    .qr-caption {
+    .reward-caption {
       margin: 0 0 16px;
       font-size: 11.5px;
       color: var(--faint);
     }
 
-    .qr-caption a {
+    .reward-caption a {
       color: var(--muted);
       text-decoration: none;
     }
 
-    .qr-caption a:hover {
+    .reward-caption a:hover {
       color: var(--accent);
       text-decoration: underline;
       text-underline-offset: 2px;
     }
 
-    .dismiss-btn {
+    .reward-dismiss {
       height: 30px;
       padding: 0 14px;
       border: none;
@@ -333,35 +392,37 @@
       transition: opacity 0.15s ease, transform 0.12s ease;
     }
 
-    .dismiss-btn:hover {
+    .reward-dismiss:hover {
       opacity: 0.85;
     }
 
-    .dismiss-btn:active {
+    .reward-dismiss:active {
       transform: scale(0.97);
     }
 
-    /* 放大预览 */
-    .lightbox {
+    /* ===== 放大预览 ===== */
+    .reward-lightbox {
       position: fixed;
       inset: 0;
-      z-index: 9999;
+      z-index: 10000;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 24px;
       background: rgba(0, 0, 0, 0.72);
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.16s ease;
+      transition: opacity 0.16s ease, visibility 0.16s ease;
     }
 
-    .lightbox.show {
+    .reward-lightbox.show {
       opacity: 1;
+      visibility: visible;
       pointer-events: auto;
     }
 
-    .lightbox-box {
+    .reward-lightbox-box {
       width: min(86vw, 340px);
       padding: 16px;
       background: #fffefc;
@@ -370,31 +431,31 @@
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
     }
 
-    .lightbox-box img {
+    .reward-lightbox-box img {
       width: 100%;
       height: auto;
       display: block;
       border-radius: 6px;
     }
 
-    .lightbox-label {
+    .reward-lightbox-label {
       margin-top: 12px;
       font-size: 14px;
       font-weight: 600;
       color: #1c1917;
     }
 
-    .lightbox-sub {
+    .reward-lightbox-sub {
       margin-top: 3px;
       font-size: 12px;
       color: #78716c;
     }
 
     @media (max-width: 420px) {
-      .support-card {
+      .reward-modal {
         padding: 24px 20px 20px;
       }
-      .qr-stage {
+      .reward-qr-stage {
         width: 180px;
         height: 180px;
       }
@@ -403,45 +464,54 @@
 </head>
 <body>
 
-  <main class="support-card" aria-label="赞赏支持">
-    <button class="close-btn" id="closeBtn" type="button" title="返回首页" aria-label="关闭">×</button>
+  <!-- 模拟原页面内容 -->
+  <div class="demo-page">
+    <h1>YangQiankun.com</h1>
+    <p>这里是网站原有内容。赞赏弹窗会覆盖在当前页面之上，关闭后仍停留在本页。</p>
+    <button class="demo-open-btn" id="openRewardBtn" type="button">打开赞赏弹窗</button>
+  </div>
 
-    <h1 class="title">赞赏支持 YangQiankun.com</h1>
-    <p class="lead">
-      如果这里的内容对你有价值，不妨支持一下我吧，<br />
-      所得将用于博客维护、阅读与持续写作。
-    </p>
+  <!-- 赞赏弹窗 -->
+  <div class="reward-modal-overlay" id="rewardModal" aria-hidden="true">
+    <div class="reward-modal" role="dialog" aria-modal="true" aria-labelledby="rewardTitle">
+      <button class="reward-close" id="rewardCloseBtn" type="button" aria-label="关闭">×</button>
 
-    <div class="tabs" role="tablist" aria-label="选择赞赏方式">
-      <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-pay="wechat">微信</button>
-      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-pay="alipay">支付宝</button>
-    </div>
+      <h2 class="reward-title" id="rewardTitle">打赏支持 YangQiankun.com</h2>
+      <p class="reward-lead">
+        如果这里的内容对你有价值，不妨支持一下我吧，<br />
+        所得将用于博客维护、阅读与持续写作。
+      </p>
 
-    <div class="qr-stage" id="qrStage" title="点击放大二维码">
-      <img id="qrImg" src="/reward/wechat.png?v=20261231" alt="微信赞赏二维码" />
-      <div class="qr-placeholder" id="qrPlaceholder" hidden>
-        <strong id="phTitle">微信赞赏码</strong>
-        <span id="phDesc">上传图片至<br>static/reward/wechat.png</span>
+      <div class="reward-tabs" role="tablist" aria-label="选择赞赏方式">
+        <button class="reward-tab active" type="button" role="tab" aria-selected="true" data-pay="wechat">微信</button>
+        <button class="reward-tab" type="button" role="tab" aria-selected="false" data-pay="alipay">支付宝</button>
       </div>
-      <span class="qr-badge" aria-hidden="true">
-        <svg viewBox="0 0 24 24">
-          <path d="M2 20h2c.55 0 1-.45 1-1v-9c0-.55-.45-1-1-1H2v11zm19.83-7.12c.11-.25.17-.52.17-.8V11c0-1.1-.9-2-2-2h-5.5l.92-4.65c.05-.22.02-.46-.08-.66-.23-.45-.52-.86-.88-1.22L14 2 7.59 8.41C7.21 8.79 7 9.3 7 9.83v7.84C7 18.95 8.05 20 9.34 20h8.11c.7 0 1.36-.37 1.72-.97l2.66-6.15z"/>
-        </svg>
-      </span>
+
+      <div class="reward-qr-stage" id="rewardQrStage" title="点击放大二维码">
+        <img id="rewardQrImg" src="/reward/wechat.png?v=20261231" alt="微信赞赏二维码" />
+        <div class="reward-qr-placeholder" id="rewardQrPlaceholder" hidden>
+          <strong id="rewardPhTitle">微信赞赏码</strong>
+          <span id="rewardPhDesc">上传图片至<br>static/reward/wechat.png</span>
+        </div>
+        <span class="reward-qr-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M2 20h2c.55 0 1-.45 1-1v-9c0-.55-.45-1-1-1H2v11zm19.83-7.12c.11-.25.17-.52.17-.8V11c0-1.1-.9-2-2-2h-5.5l.92-4.65c.05-.22.02-.46-.08-.66-.23-.45-.52-.86-.88-1.22L14 2 7.59 8.41C7.21 8.79 7 9.3 7 9.83v7.84C7 18.95 8.05 20 9.34 20h8.11c.7 0 1.36-.37 1.72-.97l2.66-6.15z"/>
+          </svg>
+        </span>
+      </div>
+
+      <p class="reward-caption" id="rewardCaption">微信扫一扫，点击二维码可放大</p>
+
+      <button class="reward-dismiss" id="rewardDismissBtn" type="button">下次再说</button>
     </div>
+  </div>
 
-    <p class="qr-caption" id="qrCaption">
-      <a href="mailto:me@yangqiankun.com">YangQiankun 赞赏说明与联系</a>
-    </p>
-
-    <button class="dismiss-btn" id="dismissBtn" type="button">下次再说</button>
-  </main>
-
-  <div class="lightbox" id="lightbox" aria-hidden="true">
-    <div class="lightbox-box">
-      <img id="lightboxImg" src="" alt="赞赏二维码放大图" />
-      <div class="lightbox-label" id="lightboxLabel">微信赞赏</div>
-      <div class="lightbox-sub">点击空白处或按 Esc 关闭</div>
+  <!-- 放大预览 -->
+  <div class="reward-lightbox" id="rewardLightbox" aria-hidden="true">
+    <div class="reward-lightbox-box">
+      <img id="rewardLightboxImg" src="" alt="赞赏二维码放大图" />
+      <div class="reward-lightbox-label" id="rewardLightboxLabel">微信赞赏</div>
+      <div class="reward-lightbox-sub">点击空白处或按 Esc 关闭</div>
     </div>
   </div>
 
@@ -470,17 +540,36 @@
 
       var current = "wechat";
 
-      var tabs = document.querySelectorAll(".tab-btn");
-      var qrImg = document.getElementById("qrImg");
-      var qrPlaceholder = document.getElementById("qrPlaceholder");
-      var phTitle = document.getElementById("phTitle");
-      var phDesc = document.getElementById("phDesc");
-      var qrCaption = document.getElementById("qrCaption");
-      var qrStage = document.getElementById("qrStage");
+      var modal = document.getElementById("rewardModal");
+      var closeBtn = document.getElementById("rewardCloseBtn");
+      var dismissBtn = document.getElementById("rewardDismissBtn");
+      var tabs = document.querySelectorAll(".reward-tab");
+      var qrStage = document.getElementById("rewardQrStage");
+      var qrImg = document.getElementById("rewardQrImg");
+      var qrPlaceholder = document.getElementById("rewardQrPlaceholder");
+      var phTitle = document.getElementById("rewardPhTitle");
+      var phDesc = document.getElementById("rewardPhDesc");
+      var caption = document.getElementById("rewardCaption");
 
-      var lightbox = document.getElementById("lightbox");
-      var lightboxImg = document.getElementById("lightboxImg");
-      var lightboxLabel = document.getElementById("lightboxLabel");
+      var lightbox = document.getElementById("rewardLightbox");
+      var lightboxImg = document.getElementById("rewardLightboxImg");
+      var lightboxLabel = document.getElementById("rewardLightboxLabel");
+
+      function lockScroll(lock) {
+        document.body.style.overflow = lock ? "hidden" : "";
+      }
+
+      function openModal() {
+        modal.classList.add("show");
+        modal.setAttribute("aria-hidden", "false");
+        lockScroll(true);
+      }
+
+      function closeModal() {
+        modal.classList.remove("show");
+        modal.setAttribute("aria-hidden", "true");
+        lockScroll(false);
+      }
 
       function isImageBroken() {
         return qrImg.hidden || qrImg.style.display === "none";
@@ -505,7 +594,7 @@
 
         phTitle.textContent = item.phTitle;
         phDesc.innerHTML = item.phDesc;
-        qrCaption.innerHTML =
+        caption.innerHTML =
           item.caption + ' · <a href="mailto:me@yangqiankun.com">me@yangqiankun.com</a>';
       }
 
@@ -527,7 +616,7 @@
         });
       });
 
-      function openBox() {
+      function openLightbox() {
         if (isImageBroken()) return;
         var item = QR[current];
         lightboxImg.src = item.src;
@@ -537,30 +626,41 @@
         lightbox.setAttribute("aria-hidden", "false");
       }
 
-      function closeBox() {
+      function closeLightbox() {
         lightbox.classList.remove("show");
         lightbox.setAttribute("aria-hidden", "true");
       }
 
-      qrStage.addEventListener("click", openBox);
+      qrStage.addEventListener("click", openLightbox);
 
       lightbox.addEventListener("click", function (e) {
-        if (e.target === lightbox) closeBox();
+        if (e.target === lightbox) closeLightbox();
+      });
+
+      closeBtn.addEventListener("click", closeModal);
+      dismissBtn.addEventListener("click", closeModal);
+
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) closeModal();
       });
 
       document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape") closeBox();
+        if (e.key === "Escape") {
+          if (lightbox.classList.contains("show")) {
+            closeLightbox();
+          } else if (modal.classList.contains("show")) {
+            closeModal();
+          }
+        }
       });
 
-      function goHome() {
-        window.location.href = "/";
-      }
+      // 示例：点击按钮打开弹窗
+      document.getElementById("openRewardBtn").addEventListener("click", openModal);
 
-      document.getElementById("closeBtn").addEventListener("click", goHome);
-      document.getElementById("dismissBtn").addEventListener("click", goHome);
-
+      // 初始化二维码
       loadQR("wechat");
 
+      // 多标签页主题同步
       window.addEventListener("storage", function (e) {
         if (e.key === "theme") {
           if (e.newValue === "dark" || e.newValue === "light") {
@@ -570,6 +670,9 @@
           }
         }
       });
+
+      // 如果需要页面加载后自动弹出，取消下面注释：
+      // openModal();
     })();
   </script>
 </body>
