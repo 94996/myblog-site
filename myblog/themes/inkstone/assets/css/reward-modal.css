@@ -98,32 +98,12 @@ html[data-theme="dark"] .ink-reward-overlay {
     "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
 
+.ink-reward-dialog:focus {
+  outline: none;
+}
+
 .ink-reward-overlay.show .ink-reward-dialog {
   transform: translateY(0) scale(1);
-}
-
-.ink-reward-close {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 30px;
-  height: 30px;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--ir-faint);
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.ink-reward-close:hover {
-  background: var(--ir-tab-bg);
-  color: var(--ir-text);
 }
 
 .ink-reward-title {
@@ -383,13 +363,6 @@ html[data-theme="dark"] .ink-reward-overlay {
 
   .ink-reward-qr-wrap {
     width: min(190px, 62vw);
-  }
-
-  .ink-reward-close {
-    top: 8px;
-    right: 8px;
-    width: 34px;
-    height: 34px;
   }
 
   .ink-reward-actions {
