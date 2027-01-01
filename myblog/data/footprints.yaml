@@ -14,7 +14,7 @@
   note: 工作的地方，从事非标自动化行业。
   lat: 31.708144
   lng: 120.269808
-  coord: wgs84
+  coord: GCJ-02
 
 - city: 大同
   province: 山西
@@ -23,7 +23,7 @@
   note: 第一份工作的地方，工地从事安装部分管理工作。
   lat: 40.071146
   lng: 113.271323
-  coord: wgs84
+  coord: GCJ-02
 
 - city: 上海
   province: 上海
@@ -32,4 +32,4 @@
   note: 第一次打工的地方。
   lat: 31.300202
   lng: 121.517465
-  coord: wgs84
+  coord: GCJ-02
