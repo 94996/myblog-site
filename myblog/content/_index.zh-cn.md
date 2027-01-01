@@ -27,9 +27,6 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
 长期主义者的日常：读一点，写一点
 {{< /random-quote >}}
 
-<div class="home-banner">
-  <img src="/images/rain-bg.jpg" alt="首页横幅" loading="lazy" />
-</div>
 
 ### 这里会有些什么内容呢？
 
