@@ -510,37 +510,3 @@
   transform: none;
 }
 
-
-
-.home-banner {
-  margin: 24px auto 28px;
-  max-width: 100%;
-  text-align: center;
-}
-
-.home-banner img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 320px;
-  object-fit: cover;
-  border-radius: 10px;
-  border: 1px solid var(--color-border, rgba(128, 118, 104, 0.18));
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-}
-
-html[data-theme="dark"] .home-banner img {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-  opacity: 0.92;
-}
-
-@media (max-width: 640px) {
-  .home-banner {
-    margin: 18px auto 22px;
-  }
-
-  .home-banner img {
-    max-height: 200px;
-    border-radius: 8px;
-  }
-}
