@@ -3,7 +3,7 @@ title: " "
 description: "极简双语 Hugo 写作模板，为长读、慢写而生"
 ---
 
-> 欢迎来到我的自留地 **YangQiankun.com**
+> 欢迎来到 **YangQiankun.com**
 
 ### 博客里会有些什么内容呢？
 
