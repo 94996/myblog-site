@@ -41,31 +41,57 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
 <style>
   .itab-search-wrap {
     --accent: #9f4335;
-    --ink: #1f2329;
+    --accent-soft: rgba(159, 67, 53, 0.12);
+    --site-accent: #3e5c47;
+    --site-accent-soft: rgba(62, 92, 71, 0.14);
+    --ink: #24211d;
+    --ink-strong: #141210;
     --ink-2: #71685e;
+    --faint: #978d80;
     --line: #e3ddd2;
     --card: #fffefc;
-    --search-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-    --search-focus-shadow: 0 4px 18px rgba(159, 67, 53, 0.12);
+    --btn-bg: #f3ede3;
+    --btn-border: #cfc6b8;
+    --btn-text: #24211d;
+    --search-shadow: 0 2px 10px rgba(40, 28, 16, 0.05);
+    --search-focus-shadow: 0 4px 18px rgba(159, 67, 53, 0.14);
     width: 100%;
     margin: 14px 0 22px;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   }
   html[data-theme="dark"] .itab-search-wrap {
-    --ink: #e8eaed;
+    --accent: #de7a68;
+    --accent-soft: rgba(222, 122, 104, 0.16);
+    --site-accent: #8fb39a;
+    --site-accent-soft: rgba(143, 179, 154, 0.16);
+    --ink: #e6dfd5;
+    --ink-strong: #f3eee7;
     --ink-2: #a09689;
-    --line: #4a4d52;
-    --card: #2d2f31;
-    --search-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+    --faint: #7f7569;
+    --line: #38322b;
+    --card: #26221e;
+    --btn-bg: #332e28;
+    --btn-border: #4c443b;
+    --btn-text: #d8d1c7;
+    --search-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
     --search-focus-shadow: 0 4px 18px rgba(222, 122, 104, 0.16);
   }
   @media (prefers-color-scheme: dark) {
     html:not([data-theme="light"]) .itab-search-wrap {
-      --ink: #e8eaed;
+      --accent: #de7a68;
+      --accent-soft: rgba(222, 122, 104, 0.16);
+      --site-accent: #8fb39a;
+      --site-accent-soft: rgba(143, 179, 154, 0.16);
+      --ink: #e6dfd5;
+      --ink-strong: #f3eee7;
       --ink-2: #a09689;
-      --line: #4a4d52;
-      --card: #2d2f31;
-      --search-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+      --faint: #7f7569;
+      --line: #38322b;
+      --card: #26221e;
+      --btn-bg: #332e28;
+      --btn-border: #4c443b;
+      --btn-text: #d8d1c7;
+      --search-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
       --search-focus-shadow: 0 4px 18px rgba(222, 122, 104, 0.16);
     }
   }
@@ -81,12 +107,13 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
     height: 42px;
     padding: 0 6px 0 10px;
     background: var(--card) !important;
-    border: 1px solid transparent !important;
+    border: 1px solid var(--line) !important;
     border-radius: 12px;
     box-shadow: var(--search-shadow);
-    transition: all 0.25s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
   }
   .itab-search-wrap .search:focus-within {
+    border-color: var(--accent) !important;
     box-shadow: var(--search-focus-shadow);
     background: var(--card) !important;
   }
@@ -94,31 +121,23 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
     flex: none;
     height: 26px;
     padding: 0 9px;
-    border: none;
+    border: 1px solid transparent;
     border-radius: 6px;
-    background: rgba(159, 67, 53, 0.1);
+    background: var(--accent-soft);
     color: var(--accent);
     font-size: 12px;
     font-weight: 600;
     line-height: 1;
     cursor: pointer;
     white-space: nowrap;
-    transition: background 0.15s ease, color 0.15s ease;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   }
   .itab-search-wrap .mode-btn:hover {
-    background: rgba(159, 67, 53, 0.16);
+    filter: brightness(1.08);
   }
   .itab-search-wrap .mode-btn.is-site {
-    background: rgba(22, 119, 255, 0.12);
-    color: #1677ff;
-  }
-  html[data-theme="dark"] .itab-search-wrap .mode-btn {
-    background: rgba(222, 122, 104, 0.16);
-    color: #de7a68;
-  }
-  html[data-theme="dark"] .itab-search-wrap .mode-btn.is-site {
-    background: rgba(64, 150, 255, 0.16);
-    color: #4096ff;
+    background: var(--site-accent-soft);
+    color: var(--site-accent);
   }
   .itab-search-wrap .search input {
     flex: 1;
@@ -130,11 +149,11 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
     outline: none;
     background: transparent !important;
     font-size: 14px;
-    color: var(--ink) !important;
+    color: var(--ink-strong) !important;
   }
   .itab-search-wrap .search input::placeholder {
-    color: var(--ink-2);
-    opacity: 0.62;
+    color: var(--faint);
+    opacity: 0.9;
   }
   .itab-search-wrap .engine-wrap {
     flex: none;
@@ -157,15 +176,11 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
     cursor: pointer;
     border-radius: 6px;
     white-space: nowrap;
-    transition: 0.15s;
+    transition: background 0.15s ease, color 0.15s ease;
   }
   .itab-search-wrap .engine:hover {
-    color: var(--accent) !important;
-    background: rgba(159, 67, 53, 0.1) !important;
-  }
-  html[data-theme="dark"] .itab-search-wrap .engine:hover {
-    color: #de7a68 !important;
-    background: rgba(222, 122, 104, 0.14) !important;
+    color: var(--ink-strong) !important;
+    background: var(--btn-bg) !important;
   }
   .itab-search-wrap .search-btn {
     flex: none;
@@ -175,45 +190,25 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid #c0c0c0 !important;
+    border: 1px solid var(--btn-border) !important;
     border-radius: 6px;
-    background: linear-gradient(to bottom, #ffffff 0%, #f2f2f2 100%) !important;
-    color: #111111 !important;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+    background: var(--btn-bg) !important;
+    color: var(--btn-text) !important;
+    font-family: inherit !important;
     font-size: 12px;
     font-weight: 500;
     letter-spacing: -0.01em;
     cursor: pointer;
-    box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(0, 0, 0, 0.05) !important;
-    transition: all 0.15s ease;
+    box-shadow: none !important;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
     white-space: nowrap;
   }
+  .itab-search-wrap .search-btn:hover {
+    border-color: var(--accent) !important;
+    color: var(--accent) !important;
+  }
   .itab-search-wrap .search-btn:active {
-    background: linear-gradient(to bottom, #e8e8e8 0%, #f2f2f2 100%) !important;
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1) !important;
     transform: translateY(1px);
-  }
-  html[data-theme="dark"] .itab-search-wrap .search-btn {
-    border-color: #555555 !important;
-    background: linear-gradient(to bottom, #4a4a4a 0%, #333333 100%) !important;
-    color: #e0e0e0 !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.4) !important;
-  }
-  @media (prefers-color-scheme: dark) {
-    html:not([data-theme="light"]) .itab-search-wrap .search-btn {
-      border-color: #555555 !important;
-      background: linear-gradient(to bottom, #4a4a4a 0%, #333333 100%) !important;
-      color: #e0e0e0 !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.4) !important;
-    }
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .itab-search-wrap .search-btn:hover {
-      border-color: #a0a0a0 !important;
-    }
-    html[data-theme="dark"] .itab-search-wrap .search-btn:hover {
-      border-color: #666666 !important;
-    }
   }
   @media (max-width: 768px) {
     .itab-search-wrap {
