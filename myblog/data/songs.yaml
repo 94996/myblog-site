@@ -13,7 +13,7 @@ songs:
     category: "华语"  # 分类，会变成顶部筛选标签
     date: "2025-01-05"   # 你收藏/添加这首歌的日期，用来倒序排列
     cover: "/covers/music/g.jpg"  # 专辑封面路径
-    audio: "/audio/在人间.mp3"   # 音频文件路径，空着就不显示播放按钮
+    audio: "/audio/zairenjian.mp3"   # 音频文件路径，空着就不显示播放按钮
     url: " "  # 外部音乐链接（当前弹窗不显示按钮，可留空）
     note: "在人间"  # 你的一句话短评
     color: "#3e5c47"   # 没有封面时的兜底底色
