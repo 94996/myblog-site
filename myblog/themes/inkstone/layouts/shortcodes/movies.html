@@ -536,6 +536,7 @@
   }
 
   .ink-mv-modal-box {
+    --mv-accent: #9f4335;
     position: relative;
     width: min(100%, 640px);
     max-height: calc(100vh - 36px);
@@ -551,6 +552,7 @@
   }
 
   html[data-theme="dark"] .ink-mv-modal-box {
+    --mv-accent: #de7a68;
     background: #26221e;
     color: #d8d1c7;
     border-color: #38322b;
@@ -558,6 +560,7 @@
 
   @media (prefers-color-scheme: dark) {
     html:not([data-theme="light"]) .ink-mv-modal-box {
+      --mv-accent: #de7a68;
       background: #26221e;
       color: #d8d1c7;
       border-color: #38322b;
@@ -597,7 +600,7 @@
     aspect-ratio: 2 / 3;
     border-radius: 10px;
     overflow: hidden;
-    background: var(--mv-poster-bg);
+    background: var(--mv-poster-bg, #181512);
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
   }
 
@@ -609,7 +612,7 @@
     object-fit: contain;
     object-position: center;
     display: block;
-    background: var(--mv-poster-bg);
+    background: var(--mv-poster-bg, #181512);
   }
 
   .ink-mv-modal-info {
@@ -623,6 +626,22 @@
     font-size: 20px;
     line-height: 1.3;
     font-weight: 600;
+  }
+
+  /* 电影名可点击样式 */
+  .ink-mv-modal-title a {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.15s ease;
+  }
+
+  .ink-mv-modal-title a:hover,
+  .ink-mv-modal-title a:focus-visible {
+    color: var(--mv-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    outline: none;
   }
 
   .ink-mv-modal-original {
@@ -673,7 +692,6 @@
     opacity: 0.9;
   }
 
-  /* 中等桌面宽度：降到 5 列避免太挤 */
   @media (max-width: 1024px) {
     .ink-mv-grid {
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -686,7 +704,6 @@
     }
   }
 
-  /* 手机端：3 列 */
   @media (max-width: 720px) {
     .ink-mv-topbar {
       padding: 9px 10px;
@@ -1025,7 +1042,18 @@ window.__INK_MOVIES_INIT__ = {
       }
     }
 
-    if (modalTitle) modalTitle.textContent = m.title;
+    // 有 url 时，电影名变成可点击链接
+    if (modalTitle) {
+      if (m.url) {
+        modalTitle.innerHTML =
+          '<a href="' + escAttr(m.url) + '" target="_blank" rel="noopener noreferrer" title="点击跳转">' +
+            escHtml(m.title) +
+          '</a>';
+      } else {
+        modalTitle.textContent = m.title;
+      }
+    }
+
     if (modalOriginal) modalOriginal.textContent = m.original_title || "";
 
     var meta = [];
@@ -1034,13 +1062,17 @@ window.__INK_MOVIES_INIT__ = {
     if (m.director) meta.push("导演：" + m.director);
     if (m.rating) meta.push("评分：★ " + m.rating);
     if (m.date) meta.push("观影日期：" + m.date);
-    if (modalMeta) modalMeta.innerHTML = meta.map(function (t) { return '<span>' + escHtml(t) + '</span>'; }).join("");
+    if (modalMeta) {
+      modalMeta.innerHTML = meta.map(function (t) {
+        return '<span>' + escHtml(t) + '</span>';
+      }).join("");
+    }
 
     if (modalNote) modalNote.textContent = m.note || "暂无短评。";
 
     if (modalActions) {
       modalActions.innerHTML = m.url
-        ? '<a class="ink-mv-link-btn" href="' + escAttr(m.url) + '">阅读影评 →</a>'
+        ? '<a class="ink-mv-link-btn" href="' + escAttr(m.url) + '" target="_blank" rel="noopener noreferrer">阅读影评 →</a>'
         : "";
     }
 
