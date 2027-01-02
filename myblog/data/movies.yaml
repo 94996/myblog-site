@@ -14,6 +14,6 @@ movies:
     rating: "9.7"
     date: "2025-01-02"
     poster: "/covers/movies/xskdjs.jpg"
-    url: "/https://movie.douban.com/subject/1292052//"   # 填站内影评路径或外部链接
+    url: "https://movie.douban.com/subject/1292052//"   # 填站内影评路径或外部链接
     note: "希望让人自由，有些鸟儿是关不住的。"
     color: "#4a3f35"
