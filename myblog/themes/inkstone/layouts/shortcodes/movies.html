@@ -36,7 +36,12 @@
       {{- $dateRaw := printf "%v" ($it.date | default "") -}}
       {{- $date := index (split $dateRaw " ") 0 -}}
       {{- $note := printf "%v" ($it.note | default "") -}}
-      {{- $url := printf "%v" ($it.url | default "") -}}
+      {{- $url := strings.TrimSpace (printf "%v" ($it.url | default "")) -}}
+      {{- if $url -}}
+        {{- if not (or (hasPrefix $url "http://") (hasPrefix $url "https://") (hasPrefix $url "//") (hasPrefix $url "mailto:") (hasPrefix $url "/")) -}}
+          {{- $url = $url | relURL -}}
+        {{- end -}}
+      {{- end -}}
       {{- $color := printf "%v" ($it.color | default (index $palette (mod $i (len $palette)))) -}}
       {{- $poster := printf "%v" ($it.poster | default ($it.cover | default ($it.image | default ($it.img | default "")))) -}}
       {{- if $poster -}}
@@ -117,7 +122,6 @@
         <div class="ink-mv-modal-original" id="inkMvModalOriginal"></div>
         <div class="ink-mv-modal-meta" id="inkMvModalMeta"></div>
         <p class="ink-mv-modal-note" id="inkMvModalNote"></p>
-        <div class="ink-mv-modal-actions" id="inkMvModalActions"></div>
       </div>
     </div>
   </div>
@@ -341,7 +345,6 @@
     border-radius: 999px;
   }
 
-  /* 桌面端：固定一行 6 本，自动均分宽度 */
   .ink-mv-grid {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -628,7 +631,6 @@
     font-weight: 600;
   }
 
-  /* 电影名可点击样式 */
   .ink-mv-modal-title a {
     color: inherit;
     text-decoration: none;
@@ -661,35 +663,11 @@
   }
 
   .ink-mv-modal-note {
-    margin: 0 0 16px;
+    margin: 0;
     font-size: 13px;
     line-height: 1.7;
     opacity: 0.9;
     white-space: pre-wrap;
-  }
-
-  .ink-mv-modal-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .ink-mv-link-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 32px;
-    padding: 0 14px;
-    border-radius: 8px;
-    background: var(--mv-accent, #9f4335);
-    color: #fff;
-    text-decoration: none;
-    font-size: 12.5px;
-    font-weight: 600;
-  }
-
-  .ink-mv-link-btn:hover {
-    opacity: 0.9;
   }
 
   @media (max-width: 1024px) {
@@ -844,7 +822,6 @@ window.__INK_MOVIES_INIT__ = {
   var modalOriginal = document.getElementById("inkMvModalOriginal");
   var modalMeta = document.getElementById("inkMvModalMeta");
   var modalNote = document.getElementById("inkMvModalNote");
-  var modalActions = document.getElementById("inkMvModalActions");
 
   function escHtml(s) {
     return String(s == null ? "" : s)
@@ -871,7 +848,7 @@ window.__INK_MOVIES_INIT__ = {
       rating: String(item.rating || ""),
       date: String(item.date || ""),
       note: String(item.note || ""),
-      url: String(item.url || ""),
+      url: String(item.url || "").trim(),
       color: String(item.color || PALETTE[idx % PALETTE.length]),
       poster: String(item.poster || "")
     };
@@ -1042,7 +1019,6 @@ window.__INK_MOVIES_INIT__ = {
       }
     }
 
-    // 有 url 时，电影名变成可点击链接
     if (modalTitle) {
       if (m.url) {
         modalTitle.innerHTML =
@@ -1069,12 +1045,6 @@ window.__INK_MOVIES_INIT__ = {
     }
 
     if (modalNote) modalNote.textContent = m.note || "暂无短评。";
-
-    if (modalActions) {
-      modalActions.innerHTML = m.url
-        ? '<a class="ink-mv-link-btn" href="' + escAttr(m.url) + '" target="_blank" rel="noopener noreferrer">阅读影评 →</a>'
-        : "";
-    }
 
     modal.classList.add("show");
     modal.setAttribute("aria-hidden", "false");
