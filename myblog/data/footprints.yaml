@@ -33,3 +33,12 @@
   lat: 31.300202
   lng: 121.517465
   coord: GCJ-02
+
+  - city: 运城
+  province: 山西
+  country: 中国
+  date: "1999-05-20"
+  note: 我最爱的地方
+  lat: 34.670432
+  lng: 110.522578
+  coord: GCJ-02
