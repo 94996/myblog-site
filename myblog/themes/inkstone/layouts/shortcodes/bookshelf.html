@@ -29,11 +29,16 @@
   {{- if reflect.IsMap $it -}}
     {{- $title := printf "%v" ($it.title | default "") -}}
     {{- if $title -}}
-      {{- $category := printf "%v" ($it.category | default "未分类") -}}
-      {{- $category = strings.TrimSpace $category -}}
+      {{- $category := strings.TrimSpace (printf "%v" ($it.category | default "未分类")) -}}
       {{- if not $category -}}{{- $category = "未分类" -}}{{- end -}}
       {{- $author := printf "%v" ($it.author | default "") -}}
-      {{- $url := printf "%v" ($it.url | default "") -}}
+      {{- $note := printf "%v" ($it.note | default ($it.description | default "")) -}}
+      {{- $url := strings.TrimSpace (printf "%v" ($it.url | default "")) -}}
+      {{- if $url -}}
+        {{- if not (or (hasPrefix $url "http://") (hasPrefix $url "https://") (hasPrefix $url "//") (hasPrefix $url "mailto:") (hasPrefix $url "/")) -}}
+          {{- $url = $url | relURL -}}
+        {{- end -}}
+      {{- end -}}
       {{- $color := printf "%v" ($it.color | default (index $palette (mod $i (len $palette)))) -}}
       {{- $fg := printf "%v" ($it.fg | default "#f8f3e8") -}}
       {{- $cover := printf "%v" ($it.cover | default ($it.image | default ($it.img | default ""))) -}}
@@ -52,6 +57,7 @@
           "title" $title
           "category" $category
           "author" $author
+          "note" $note
           "url" $url
           "color" $color
           "fg" $fg
@@ -106,6 +112,21 @@
     </div>
   </div>
 </section>
+
+<div class="ink-bs-modal" id="inkBsModal" aria-hidden="true">
+  <div class="ink-bs-modal-box" role="dialog" aria-modal="true" aria-label="书籍详情">
+    <button class="ink-bs-modal-close" id="inkBsModalClose" type="button" aria-label="关闭">×</button>
+    <div class="ink-bs-modal-body">
+      <div class="ink-bs-modal-cover" id="inkBsModalCover"></div>
+      <div class="ink-bs-modal-info">
+        <h3 class="ink-bs-modal-title" id="inkBsModalTitle"></h3>
+        <div class="ink-bs-modal-author" id="inkBsModalAuthor"></div>
+        <div class="ink-bs-modal-meta" id="inkBsModalMeta"></div>
+        <p class="ink-bs-modal-note" id="inkBsModalNote"></p>
+      </div>
+    </div>
+  </div>
+</div>
 
 <style>
   .ink-bookshelf {
@@ -187,7 +208,6 @@
     box-sizing: border-box;
   }
 
-  /* 搜索框：与书架同宽 */
   .ink-bs-search-wrap {
     width: 100%;
     margin: 0 0 10px;
@@ -212,7 +232,7 @@
   .ink-bs-search-input {
     width: 100%;
     height: 36px;
-    padding: 0 34px 0 34px;
+    padding: 0 34px;
     border: 1px solid var(--bs-border);
     border-radius: 10px;
     background: var(--bs-bg);
@@ -222,7 +242,7 @@
     outline: none;
     appearance: none;
     -webkit-appearance: none;
-    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    transition: border-color 0.16s ease;
   }
 
   .ink-bs-search-input::placeholder {
@@ -231,7 +251,6 @@
 
   .ink-bs-search-input:focus {
     border-color: var(--bs-accent);
-    box-shadow: 0 0 0 3px rgba(159, 67, 53, 0.12);
   }
 
   .ink-bs-search-input::-webkit-search-cancel-button {
@@ -279,7 +298,6 @@
     overflow: hidden;
   }
 
-  /* 左侧分类栏 */
   .ink-bs-sidebar {
     min-width: 0;
     background: var(--bs-side-bg);
@@ -359,7 +377,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* 右侧主区域 */
   .ink-bs-main {
     min-width: 0;
     width: 100%;
@@ -395,7 +412,6 @@
     color: var(--bs-faint);
   }
 
-  /* 书架视口：固定刚好三层，内部纵向滚动 */
   .ink-bs-viewport {
     width: 100%;
     max-width: 100%;
@@ -472,7 +488,6 @@
     color: var(--bs-faint);
   }
 
-  /* 书脊基础 */
   .ink-book {
     position: relative;
     flex: 0 0 var(--book-w, 28px);
@@ -480,9 +495,12 @@
     max-width: var(--book-w, 28px);
     height: var(--bs-book-h);
     margin-bottom: -1px;
+    border: none;
+    padding: 0;
     border-radius: 3px 4px 2px 2px;
     background-color: var(--spine-bg, #8f3b2e);
     color: var(--spine-fg, #f8f3e8);
+    font-family: inherit;
     text-decoration: none;
     display: block;
     cursor: pointer;
@@ -497,7 +515,6 @@
     transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
   }
 
-  /* 无封面：纯色书脊渐变 */
   .ink-book:not(.has-cover) {
     background-image:
       linear-gradient(
@@ -517,7 +534,6 @@
       );
   }
 
-  /* 有封面：图片 cover 裁切填充，不压缩变形；叠一层书脊立体光影 */
   .ink-book.has-cover {
     background-image:
       linear-gradient(
@@ -539,10 +555,6 @@
     background-position: center center, center center, center center;
     background-repeat: no-repeat;
     background-size: 100% 100%, 100% 100%, cover;
-  }
-
-  .ink-book.is-static {
-    cursor: default;
   }
 
   .ink-book:hover,
@@ -614,6 +626,189 @@
       0 0 2px rgba(0, 0, 0, 0.65);
   }
 
+  /* 书籍详情弹窗 */
+  .ink-bs-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(0, 0, 0, 0.68);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.18s ease, visibility 0.18s ease;
+  }
+
+  .ink-bs-modal.show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .ink-bs-modal-box {
+    --bs-modal-accent: #9f4335;
+    position: relative;
+    width: min(100%, 620px);
+    max-height: calc(100vh - 36px);
+    overflow-y: auto;
+    padding: 18px;
+    border-radius: 14px;
+    background: #fffefc;
+    color: #24211d;
+    border: 1px solid #e3ddd2;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  html[data-theme="dark"] .ink-bs-modal-box {
+    --bs-modal-accent: #de7a68;
+    background: #26221e;
+    color: #d8d1c7;
+    border-color: #38322b;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) .ink-bs-modal-box {
+      --bs-modal-accent: #de7a68;
+      background: #26221e;
+      color: #d8d1c7;
+      border-color: #38322b;
+    }
+  }
+
+  .ink-bs-modal-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 2;
+  }
+
+  .ink-bs-modal-close:hover {
+    background: rgba(128, 118, 104, 0.14);
+  }
+
+  .ink-bs-modal-body {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .ink-bs-modal-cover {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #181512;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  }
+
+  .ink-bs-modal-cover img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+
+  .ink-bs-modal-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 10px;
+    text-align: center;
+    color: #f8f3e8;
+    background:
+      linear-gradient(90deg, rgba(0, 0, 0, 0.28), rgba(255, 255, 255, 0.08) 40%, rgba(0, 0, 0, 0.28)),
+      var(--bs-cover-color, #8f3b2e);
+  }
+
+  .ink-bs-modal-fallback-title {
+    font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+    font-size: 15px;
+    line-height: 1.35;
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  }
+
+  .ink-bs-modal-fallback-author {
+    font-size: 11px;
+    opacity: 0.8;
+  }
+
+  .ink-bs-modal-info {
+    min-width: 0;
+    padding-top: 4px;
+  }
+
+  .ink-bs-modal-title {
+    margin: 0 0 4px;
+    font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+    font-size: 20px;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+
+  .ink-bs-modal-title a {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.15s ease;
+  }
+
+  .ink-bs-modal-title a:hover,
+  .ink-bs-modal-title a:focus-visible {
+    color: var(--bs-modal-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    outline: none;
+  }
+
+  .ink-bs-modal-author {
+    font-size: 13px;
+    opacity: 0.78;
+    margin-bottom: 10px;
+  }
+
+  .ink-bs-modal-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    opacity: 0.82;
+  }
+
+  .ink-bs-modal-note {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.7;
+    opacity: 0.9;
+    white-space: pre-wrap;
+  }
+
   @media (max-width: 720px) {
     .ink-bookshelf {
       --bs-book-h: 124px;
@@ -677,6 +872,31 @@
       left: 2px;
       right: 2px;
     }
+
+    .ink-bs-modal-body {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .ink-bs-modal-cover {
+      width: min(56%, 170px);
+      margin: 0 auto;
+    }
+
+    .ink-bs-modal-title {
+      font-size: 18px;
+      text-align: center;
+    }
+
+    .ink-bs-modal-author,
+    .ink-bs-modal-meta {
+      justify-content: center;
+      text-align: center;
+    }
+
+    .ink-bs-modal-author {
+      text-align: center;
+    }
   }
 </style>
 
@@ -716,6 +936,14 @@ window.__INK_BOOKS_INIT__ = {
   var searchInput = document.getElementById("inkBsSearchInput");
   var searchClear = document.getElementById("inkBsSearchClear");
 
+  var modal = document.getElementById("inkBsModal");
+  var modalClose = document.getElementById("inkBsModalClose");
+  var modalCover = document.getElementById("inkBsModalCover");
+  var modalTitle = document.getElementById("inkBsModalTitle");
+  var modalAuthor = document.getElementById("inkBsModalAuthor");
+  var modalMeta = document.getElementById("inkBsModalMeta");
+  var modalNote = document.getElementById("inkBsModalNote");
+
   function escHtml(s) {
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;")
@@ -736,7 +964,8 @@ window.__INK_BOOKS_INIT__ = {
       title: title,
       category: category,
       author: String(item.author || ""),
-      url: String(item.url || ""),
+      note: String(item.note || ""),
+      url: String(item.url || "").trim(),
       color: String(item.color || PALETTE[idx % PALETTE.length]),
       fg: String(item.fg || "#f8f3e8"),
       cover: String(item.cover || "")
@@ -801,7 +1030,9 @@ window.__INK_BOOKS_INIT__ = {
       return state.books.filter(function (b) {
         return (
           b.title.toLowerCase().indexOf(q) !== -1 ||
-          b.author.toLowerCase().indexOf(q) !== -1
+          b.author.toLowerCase().indexOf(q) !== -1 ||
+          b.category.toLowerCase().indexOf(q) !== -1 ||
+          b.note.toLowerCase().indexOf(q) !== -1
         );
       });
     }
@@ -874,20 +1105,11 @@ window.__INK_BOOKS_INIT__ = {
             "--spine-fg:" + escAttr(b.fg) + ";" +
             (b.cover ? "--spine-img:url('" + escAttr(b.cover) + "');" : "");
 
-          if (b.url) {
-            return (
-              '<a class="' + cls + '" href="' + escAttr(b.url) + '" title="' + escAttr(b.title) + '"' +
-                ' style="' + style + '">' +
-                inner +
-              '</a>'
-            );
-          }
-
           return (
-            '<div class="' + cls + ' is-static" title="' + escAttr(b.title) + '"' +
+            '<button class="' + cls + '" type="button" data-id="' + escAttr(b.id) + '" title="' + escAttr(b.title) + '"' +
               ' style="' + style + '">' +
               inner +
-            '</div>'
+            '</button>'
           );
         }).join("");
       }
@@ -901,7 +1123,93 @@ window.__INK_BOOKS_INIT__ = {
         '</div>'
       );
     }).join("");
+
+    rowsEl.querySelectorAll(".ink-book").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openDetail(btn.dataset.id);
+      });
+    });
   }
+
+  function openDetail(id) {
+    var b = null;
+    for (var i = 0; i < state.books.length; i++) {
+      if (state.books[i].id === id) {
+        b = state.books[i];
+        break;
+      }
+    }
+    if (!b || !modal) return;
+
+    if (modalCover) {
+      if (b.cover) {
+        modalCover.innerHTML =
+          '<img src="' + escAttr(b.cover) + '" alt="' + escAttr(b.title) + ' 封面" />';
+        var img = modalCover.querySelector("img");
+        if (img) {
+          img.addEventListener("error", function () {
+            modalCover.innerHTML =
+              '<div class="ink-bs-modal-fallback" style="background:' + escAttr(b.color) + ';">' +
+                '<span class="ink-bs-modal-fallback-title">' + escHtml(b.title) + '</span>' +
+                (b.author ? '<span class="ink-bs-modal-fallback-author">' + escHtml(b.author) + '</span>' : '') +
+              '</div>';
+          });
+        }
+      } else {
+        modalCover.innerHTML =
+          '<div class="ink-bs-modal-fallback" style="background:' + escAttr(b.color) + ';">' +
+            '<span class="ink-bs-modal-fallback-title">' + escHtml(b.title) + '</span>' +
+            (b.author ? '<span class="ink-bs-modal-fallback-author">' + escHtml(b.author) + '</span>' : '') +
+          '</div>';
+      }
+    }
+
+    if (modalTitle) {
+      if (b.url) {
+        modalTitle.innerHTML =
+          '<a href="' + escAttr(b.url) + '" target="_blank" rel="noopener noreferrer" title="点击跳转">' +
+            escHtml(b.title) +
+          '</a>';
+      } else {
+        modalTitle.textContent = b.title;
+      }
+    }
+
+    if (modalAuthor) {
+      modalAuthor.textContent = b.author || "";
+    }
+
+    if (modalMeta) {
+      modalMeta.innerHTML = '<span>分类：' + escHtml(b.category) + '</span>';
+    }
+
+    if (modalNote) {
+      modalNote.textContent = b.note || "暂无简介。";
+      modalNote.style.display = b.note ? "" : "none";
+    }
+
+    modal.classList.add("show");
+    modal.setAttribute("aria-hidden", "false");
+    if (modalClose) modalClose.focus();
+  }
+
+  function closeDetail() {
+    if (!modal) return;
+    modal.classList.remove("show");
+    modal.setAttribute("aria-hidden", "true");
+  }
+
+  if (modalClose) modalClose.addEventListener("click", closeDetail);
+  if (modal) {
+    modal.addEventListener("click", function (e) {
+      if (e.target === modal) closeDetail();
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal && modal.classList.contains("show")) {
+      closeDetail();
+    }
+  });
 
   if (searchInput) {
     searchInput.addEventListener("input", function () {
