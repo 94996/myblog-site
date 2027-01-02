@@ -42,3 +42,21 @@
   lat: 34.670432
   lng: 110.522578
   coord: gcj02
+
+- city: 宁国
+  province: 安徽
+  country: 中国
+  date: "2026-01-20"
+  note: 安徽高德韦尔精密部件有限公司二厂区
+  lat: 30.697933
+  lng: 118.901177
+  coord: gcj02
+
+- city: 绍兴
+  province: 浙江
+  country: 中国
+  date: "2026-01-20"
+  note: 上盛塑业 扁盖机 果汁盖机器客户
+  lat: 29.924580
+  lng: 120.955812
+  coord: gcj02
