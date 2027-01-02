@@ -74,8 +74,8 @@ hasCJKLanguage = true
         weight = 6
         
       [[languages.zh-cn.menu.main]]
-        name = "音乐"
-        url  = "/music/"
+        name = "模板"
+        url  = "/markdown/"
         weight = 7
 
 [markup]
