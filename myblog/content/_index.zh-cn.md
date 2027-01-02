@@ -41,61 +41,58 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
 <style>
   .itab-search-wrap {
     --accent: #9f4335;
-    --accent-soft: rgba(159, 67, 53, 0.12);
-    --site-accent: #3e5c47;
-    --site-accent-soft: rgba(62, 92, 71, 0.14);
+    --web-soft: rgba(59, 130, 246, 0.12);
+    --web-color: #2563eb;
+    --site-soft: rgba(62, 92, 71, 0.14);
+    --site-color: #3e5c47;
     --ink: #24211d;
     --ink-strong: #141210;
     --ink-2: #71685e;
     --faint: #978d80;
-    --line: #ffffff;
-    --line-focus: #ffffff;
+    --line: #d9d2c7;
+    --line-focus: #b5aa9a;
     --card: #fffefc;
     --btn-bg: #f3ede3;
     --btn-border: #cfc6b8;
     --btn-text: #24211d;
-    --box-glow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 0 10px rgba(255, 255, 255, 0.85);
-    --box-glow-focus: 0 0 0 1px rgba(0, 0, 0, 0.07), 0 0 14px rgba(255, 255, 255, 1);
     width: 100%;
     margin: 14px 0 22px;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   }
   html[data-theme="dark"] .itab-search-wrap {
     --accent: #de7a68;
-    --accent-soft: rgba(222, 122, 104, 0.16);
-    --site-accent: #8fb39a;
-    --site-accent-soft: rgba(143, 179, 154, 0.16);
+    --web-soft: rgba(96, 165, 250, 0.16);
+    --web-color: #93c5fd;
+    --site-soft: rgba(143, 179, 154, 0.18);
+    --site-color: #a3c9ad;
     --ink: #e6dfd5;
     --ink-strong: #f3eee7;
     --ink-2: #a09689;
     --faint: #7f7569;
-    --line: rgba(255, 255, 255, 0.16);
-    --line-focus: rgba(255, 255, 255, 0.32);
+    --line: #38322b;
+    --line-focus: #5c5247;
     --card: #26221e;
     --btn-bg: #332e28;
     --btn-border: #4c443b;
     --btn-text: #d8d1c7;
-    --box-glow: 0 0 9px rgba(255, 255, 255, 0.10), inset 0 0 1px rgba(255, 255, 255, 0.18);
-    --box-glow-focus: 0 0 13px rgba(255, 255, 255, 0.18), inset 0 0 1px rgba(255, 255, 255, 0.30);
   }
   @media (prefers-color-scheme: dark) {
     html:not([data-theme="light"]) .itab-search-wrap {
       --accent: #de7a68;
-      --accent-soft: rgba(222, 122, 104, 0.16);
-      --site-accent: #8fb39a;
-      --site-accent-soft: rgba(143, 179, 154, 0.16);
+      --web-soft: rgba(96, 165, 250, 0.16);
+      --web-color: #93c5fd;
+      --site-soft: rgba(143, 179, 154, 0.18);
+      --site-color: #a3c9ad;
       --ink: #e6dfd5;
       --ink-strong: #f3eee7;
       --ink-2: #a09689;
       --faint: #7f7569;
-      --line: rgba(255, 255, 255, 0.16);
-      --line-focus: rgba(255, 255, 255, 0.32);
+      --line: #38322b;
+      --line-focus: #5c5247;
       --card: #26221e;
       --btn-bg: #332e28;
       --btn-border: #4c443b;
       --btn-text: #d8d1c7;
-      --box-glow: 0 0 9px rgba(255, 255, 255, 0.10), inset 0 0 1px rgba(255, 255, 255, 0.18);
-      --box-glow-focus: 0 0 13px rgba(255, 255, 255, 0.18), inset 0 0 1px rgba(255, 255, 255, 0.30);
     }
   }
   .itab-search-wrap *,
@@ -112,12 +109,12 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
     background: var(--card) !important;
     border: 1px solid var(--line) !important;
     border-radius: 10px;
-    box-shadow: var(--box-glow) !important;
-    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    box-shadow: none !important;
+    transition: border-color 0.16s ease, background 0.16s ease;
   }
   .itab-search-wrap .search:focus-within {
     border-color: var(--line-focus) !important;
-    box-shadow: var(--box-glow-focus) !important;
+    box-shadow: none !important;
     background: var(--card) !important;
   }
   .itab-search-wrap .mode-btn {
@@ -126,8 +123,8 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
     padding: 0 9px;
     border: 1px solid transparent;
     border-radius: 6px;
-    background: var(--accent-soft);
-    color: var(--accent);
+    background: var(--web-soft);
+    color: var(--web-color);
     font-size: 12px;
     font-weight: 600;
     line-height: 1;
@@ -137,11 +134,11 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
     transition: background 0.15s ease, color 0.15s ease;
   }
   .itab-search-wrap .mode-btn:hover {
-    filter: brightness(1.06);
+    filter: brightness(1.05);
   }
   .itab-search-wrap .mode-btn.is-site {
-    background: var(--site-accent-soft);
-    color: var(--site-accent);
+    background: var(--site-soft);
+    color: var(--site-color);
   }
   .itab-search-wrap .search input {
     flex: 1;
