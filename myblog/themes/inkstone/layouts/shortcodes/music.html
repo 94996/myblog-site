@@ -123,7 +123,6 @@
         <div class="ink-mu-modal-meta" id="inkMuModalMeta"></div>
         <p class="ink-mu-modal-note" id="inkMuModalNote"></p>
         <div class="ink-mu-modal-audio" id="inkMuModalAudio"></div>
-        <div class="ink-mu-modal-actions" id="inkMuModalActions"></div>
       </div>
     </div>
   </div>
@@ -194,7 +193,6 @@
     box-sizing: border-box;
   }
 
-  /* 顶部搜索框 */
   .ink-mu-search-wrap {
     width: 100%;
     margin: 0 0 10px;
@@ -273,7 +271,6 @@
     display: none !important;
   }
 
-  /* 主体容器 */
   .ink-mu-shell {
     width: 100%;
     border: 1px solid var(--mu-border);
@@ -327,7 +324,6 @@
     white-space: nowrap;
   }
 
-  /* 网格视口 */
   .ink-mu-viewport {
     width: 100%;
     max-height: 760px;
@@ -352,7 +348,6 @@
     border-radius: 999px;
   }
 
-  /* 桌面端固定一行 6 张封面 */
   .ink-mu-grid {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -387,7 +382,6 @@
     display: none !important;
   }
 
-  /* 方形专辑封面，contain 完整显示不裁剪不拉伸 */
   .ink-mu-cover {
     position: relative;
     width: 100%;
@@ -429,7 +423,6 @@
     display: none !important;
   }
 
-  /* 无封面兜底：黑胶唱片视觉 */
   .ink-mu-fallback {
     position: absolute;
     inset: 0;
@@ -472,7 +465,6 @@
     overflow: hidden;
   }
 
-  /* 右下角小音乐角标 */
   .ink-mu-badge {
     position: absolute;
     right: 4px;
@@ -494,7 +486,6 @@
     fill: currentColor;
   }
 
-  /* 卡片下方文字 */
   .ink-mu-title {
     margin: 7px 0 1px;
     font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
@@ -631,6 +622,68 @@
     background: #1a1714;
   }
 
+  /* 封面正中间播放按钮 */
+  .ink-mu-play-btn {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    border-radius: 50%;
+    background: rgba(20, 17, 14, 0.58);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 3;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .ink-mu-play-btn:hover {
+    background: rgba(20, 17, 14, 0.78);
+    transform: translate(-50%, -50%) scale(1.06);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  }
+
+  .ink-mu-play-btn:active {
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+
+  .ink-mu-play-btn:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.7);
+    outline-offset: 2px;
+  }
+
+  .ink-mu-play-btn[hidden] {
+    display: none !important;
+  }
+
+  .ink-mu-play-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+    display: block;
+  }
+
+  .ink-mu-play-btn .icon-pause {
+    display: none;
+  }
+
+  .ink-mu-play-btn.is-playing .icon-play {
+    display: none;
+  }
+
+  .ink-mu-play-btn.is-playing .icon-pause {
+    display: block;
+  }
+
   .ink-mu-modal-info {
     min-width: 0;
     padding-top: 2px;
@@ -660,61 +713,18 @@
   }
 
   .ink-mu-modal-note {
-    margin: 0 0 14px;
+    margin: 0 0 6px;
     font-size: 13px;
     line-height: 1.7;
     opacity: 0.9;
     white-space: pre-wrap;
   }
 
+  /* 原生音频控件隐藏，仅用封面播放按钮控制 */
   .ink-mu-modal-audio {
-    margin-bottom: 12px;
+    display: none;
   }
 
-  .ink-mu-modal-audio audio {
-    width: 100%;
-    height: 34px;
-    display: block;
-  }
-
-  .ink-mu-modal-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .ink-mu-link-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 32px;
-    padding: 0 14px;
-    border-radius: 8px;
-    background: #9f4335;
-    color: #fff;
-    text-decoration: none;
-    font-size: 12.5px;
-    font-weight: 600;
-    transition: opacity 0.15s ease;
-  }
-
-  .ink-mu-link-btn:hover {
-    opacity: 0.9;
-  }
-
-  html[data-theme="dark"] .ink-mu-link-btn {
-    background: #de7a68;
-    color: #1e1b18;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    html:not([data-theme="light"]) .ink-mu-link-btn {
-      background: #de7a68;
-      color: #1e1b18;
-    }
-  }
-
-  /* 中等宽度降列 */
   @media (max-width: 1024px) {
     .ink-mu-grid {
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -727,7 +737,6 @@
     }
   }
 
-  /* 手机端 3 列 */
   @media (max-width: 720px) {
     .ink-mu-topbar {
       padding: 9px 10px;
@@ -796,6 +805,16 @@
       margin: 0 auto;
     }
 
+    .ink-mu-play-btn {
+      width: 42px;
+      height: 42px;
+    }
+
+    .ink-mu-play-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
     .ink-mu-modal-title,
     .ink-mu-modal-artist {
       text-align: center;
@@ -856,7 +875,6 @@ window.__INK_MUSIC_INIT__ = {
   var modalMeta = document.getElementById("inkMuModalMeta");
   var modalNote = document.getElementById("inkMuModalNote");
   var modalAudio = document.getElementById("inkMuModalAudio");
-  var modalActions = document.getElementById("inkMuModalActions");
 
   function escHtml(s) {
     return String(s == null ? "" : s)
@@ -962,12 +980,23 @@ window.__INK_MUSIC_INIT__ = {
   }
 
   function pauseModalAudio() {
-    if (!modalAudio) return;
-    var audio = modalAudio.querySelector("audio");
-    if (audio) {
-      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+    if (modalAudio) {
+      var audio = modalAudio.querySelector("audio");
+      if (audio) {
+        try {
+          audio.pause();
+          audio.currentTime = 0;
+        } catch (e) {}
+      }
+      modalAudio.innerHTML = "";
     }
-    modalAudio.innerHTML = "";
+    if (modalCover) {
+      var oldBtn = modalCover.querySelector(".ink-mu-play-btn");
+      if (oldBtn) {
+        oldBtn.classList.remove("is-playing");
+        oldBtn.setAttribute("aria-label", "播放");
+      }
+    }
   }
 
   function renderGrid() {
@@ -1052,10 +1081,18 @@ window.__INK_MUSIC_INIT__ = {
 
     pauseModalAudio();
 
+    var playBtnHtml = m.audio
+      ? '<button class="ink-mu-play-btn" id="inkMuPlayBtn" type="button" aria-label="播放">' +
+          '<svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>' +
+          '<svg class="icon-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>' +
+        '</button>'
+      : "";
+
     if (modalCover) {
       if (m.cover) {
         modalCover.innerHTML =
-          '<img src="' + escAttr(m.cover) + '" alt="' + escAttr(m.title) + ' 封面" />';
+          '<img src="' + escAttr(m.cover) + '" alt="' + escAttr(m.title) + ' 封面" />' +
+          playBtnHtml;
         var modalImg = modalCover.querySelector("img");
         if (modalImg) {
           modalImg.addEventListener("error", function () {
@@ -1063,7 +1100,9 @@ window.__INK_MUSIC_INIT__ = {
               '<div class="ink-mu-fallback" style="position:absolute;inset:0;background:' + escAttr(m.color) + ';">' +
                 '<span class="ink-mu-disc" aria-hidden="true"></span>' +
                 '<span class="ink-mu-fallback-title">' + escHtml(m.title) + '</span>' +
-              '</div>';
+              '</div>' +
+              playBtnHtml;
+            bindPlayBtn();
           });
         }
       } else {
@@ -1071,7 +1110,8 @@ window.__INK_MUSIC_INIT__ = {
           '<div class="ink-mu-fallback" style="position:absolute;inset:0;background:' + escAttr(m.color) + ';">' +
             '<span class="ink-mu-disc" aria-hidden="true"></span>' +
             '<span class="ink-mu-fallback-title">' + escHtml(m.title) + '</span>' +
-          '</div>';
+          '</div>' +
+          playBtnHtml;
       }
     }
 
@@ -1091,23 +1131,49 @@ window.__INK_MUSIC_INIT__ = {
     if (modalNote) modalNote.textContent = m.note || "暂无短评。";
 
     if (modalAudio) {
-      if (m.audio) {
-        modalAudio.innerHTML =
-          '<audio controls preload="none" src="' + escAttr(m.audio) + '"></audio>';
-      } else {
-        modalAudio.innerHTML = "";
-      }
-    }
-
-    if (modalActions) {
-      modalActions.innerHTML = m.url
-        ? '<a class="ink-mu-link-btn" href="' + escAttr(m.url) + '" target="_blank" rel="noopener noreferrer">去听 / 查看详情 →</a>'
+      modalAudio.innerHTML = m.audio
+        ? '<audio id="inkMuAudio" preload="metadata" src="' + escAttr(m.audio) + '"></audio>'
         : "";
     }
+
+    bindPlayBtn();
 
     modal.classList.add("show");
     modal.setAttribute("aria-hidden", "false");
     if (modalClose) modalClose.focus();
+  }
+
+  function bindPlayBtn() {
+    var playBtn = document.getElementById("inkMuPlayBtn");
+    var audio = document.getElementById("inkMuAudio");
+    if (!playBtn || !audio) return;
+
+    playBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (audio.paused) {
+        var p = audio.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(function () {});
+        }
+      } else {
+        audio.pause();
+      }
+    });
+
+    audio.addEventListener("play", function () {
+      playBtn.classList.add("is-playing");
+      playBtn.setAttribute("aria-label", "暂停");
+    });
+
+    audio.addEventListener("pause", function () {
+      playBtn.classList.remove("is-playing");
+      playBtn.setAttribute("aria-label", "播放");
+    });
+
+    audio.addEventListener("ended", function () {
+      playBtn.classList.remove("is-playing");
+      playBtn.setAttribute("aria-label", "播放");
+    });
   }
 
   function closeDetail() {
