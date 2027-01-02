@@ -31,7 +31,7 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
 <form class="search" id="searchForm" autocomplete="off">
 <button type="button" class="mode-btn" id="modeBtn" aria-label="切换站内外搜索">站外</button>
 <input id="q" type="text" spellcheck="false" placeholder="搜索全网内容…" aria-label="搜索" />
-<div class="engine-wrap">
+<div class="engine-wrap" id="engineWrap">
 <button type="button" class="engine" id="engineBtn" title="点击切换搜索引擎">百度</button>
 </div>
 <button type="submit" class="search-btn">Search</button>
@@ -48,12 +48,14 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
     --ink-strong: #141210;
     --ink-2: #71685e;
     --faint: #978d80;
-    --line: #d9d2c7;
-    --line-focus: #9f4335;
+    --line: #ffffff;
+    --line-focus: #ffffff;
     --card: #fffefc;
     --btn-bg: #f3ede3;
     --btn-border: #cfc6b8;
     --btn-text: #24211d;
+    --box-glow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 0 10px rgba(255, 255, 255, 0.85);
+    --box-glow-focus: 0 0 0 1px rgba(0, 0, 0, 0.07), 0 0 14px rgba(255, 255, 255, 1);
     width: 100%;
     margin: 14px 0 22px;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -67,12 +69,14 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
     --ink-strong: #f3eee7;
     --ink-2: #a09689;
     --faint: #7f7569;
-    --line: #38322b;
-    --line-focus: #de7a68;
+    --line: rgba(255, 255, 255, 0.16);
+    --line-focus: rgba(255, 255, 255, 0.32);
     --card: #26221e;
     --btn-bg: #332e28;
     --btn-border: #4c443b;
     --btn-text: #d8d1c7;
+    --box-glow: 0 0 9px rgba(255, 255, 255, 0.10), inset 0 0 1px rgba(255, 255, 255, 0.18);
+    --box-glow-focus: 0 0 13px rgba(255, 255, 255, 0.18), inset 0 0 1px rgba(255, 255, 255, 0.30);
   }
   @media (prefers-color-scheme: dark) {
     html:not([data-theme="light"]) .itab-search-wrap {
@@ -84,12 +88,14 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
       --ink-strong: #f3eee7;
       --ink-2: #a09689;
       --faint: #7f7569;
-      --line: #38322b;
-      --line-focus: #de7a68;
+      --line: rgba(255, 255, 255, 0.16);
+      --line-focus: rgba(255, 255, 255, 0.32);
       --card: #26221e;
       --btn-bg: #332e28;
       --btn-border: #4c443b;
       --btn-text: #d8d1c7;
+      --box-glow: 0 0 9px rgba(255, 255, 255, 0.10), inset 0 0 1px rgba(255, 255, 255, 0.18);
+      --box-glow-focus: 0 0 13px rgba(255, 255, 255, 0.18), inset 0 0 1px rgba(255, 255, 255, 0.30);
     }
   }
   .itab-search-wrap *,
@@ -106,12 +112,12 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
     background: var(--card) !important;
     border: 1px solid var(--line) !important;
     border-radius: 10px;
-    box-shadow: none !important;
-    transition: border-color 0.16s ease, background 0.16s ease;
+    box-shadow: var(--box-glow) !important;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
   }
   .itab-search-wrap .search:focus-within {
     border-color: var(--line-focus) !important;
-    box-shadow: none !important;
+    box-shadow: var(--box-glow-focus) !important;
     background: var(--card) !important;
   }
   .itab-search-wrap .mode-btn {
@@ -159,6 +165,9 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
     align-items: center;
     padding-left: 8px;
     border-left: 1px solid var(--line);
+  }
+  .itab-search-wrap .engine-wrap[hidden] {
+    display: none !important;
   }
   .itab-search-wrap .engine {
     border: none;
@@ -254,6 +263,7 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
   var input = document.getElementById("q");
   var modeBtn = document.getElementById("modeBtn");
   var engineBtn = document.getElementById("engineBtn");
+  var engineWrap = document.getElementById("engineWrap");
   var mode = "web";
   var externalIdx = 0;
   var EXTERNAL_ENGINES = [
@@ -271,9 +281,9 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
     modeBtn.textContent = isSite ? "站内" : "站外";
     modeBtn.classList.toggle("is-site", isSite);
     if (input) input.placeholder = PLACEHOLDERS[mode];
+    if (engineWrap) engineWrap.hidden = isSite;
     if (engineBtn) {
       engineBtn.textContent = EXTERNAL_ENGINES[externalIdx].name;
-      engineBtn.style.opacity = isSite ? "0.45" : "1";
     }
   }
   function openSiteSearch(q) {
