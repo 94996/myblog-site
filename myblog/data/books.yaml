@@ -6,6 +6,6 @@ books:
   - title: "《认知觉醒》"
     category: "认知提升"
     author: "周玲"
-    url: "/文章地址/"
+    url: "https://book.douban.com/subject/35193035/"
     color: "#8f3b2e"
     cover: "/covers/rzjx.jpg"
