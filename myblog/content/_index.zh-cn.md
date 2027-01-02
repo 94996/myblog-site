@@ -48,13 +48,12 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
     --ink-strong: #141210;
     --ink-2: #71685e;
     --faint: #978d80;
-    --line: #e3ddd2;
+    --line: #d9d2c7;
+    --line-focus: #9f4335;
     --card: #fffefc;
     --btn-bg: #f3ede3;
     --btn-border: #cfc6b8;
     --btn-text: #24211d;
-    --search-shadow: 0 2px 10px rgba(40, 28, 16, 0.05);
-    --search-focus-shadow: 0 4px 18px rgba(159, 67, 53, 0.14);
     width: 100%;
     margin: 14px 0 22px;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -69,12 +68,11 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
     --ink-2: #a09689;
     --faint: #7f7569;
     --line: #38322b;
+    --line-focus: #de7a68;
     --card: #26221e;
     --btn-bg: #332e28;
     --btn-border: #4c443b;
     --btn-text: #d8d1c7;
-    --search-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
-    --search-focus-shadow: 0 4px 18px rgba(222, 122, 104, 0.16);
   }
   @media (prefers-color-scheme: dark) {
     html:not([data-theme="light"]) .itab-search-wrap {
@@ -87,12 +85,11 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
       --ink-2: #a09689;
       --faint: #7f7569;
       --line: #38322b;
+      --line-focus: #de7a68;
       --card: #26221e;
       --btn-bg: #332e28;
       --btn-border: #4c443b;
       --btn-text: #d8d1c7;
-      --search-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
-      --search-focus-shadow: 0 4px 18px rgba(222, 122, 104, 0.16);
     }
   }
   .itab-search-wrap *,
@@ -108,13 +105,13 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
     padding: 0 6px 0 10px;
     background: var(--card) !important;
     border: 1px solid var(--line) !important;
-    border-radius: 12px;
-    box-shadow: var(--search-shadow);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    border-radius: 10px;
+    box-shadow: none !important;
+    transition: border-color 0.16s ease, background 0.16s ease;
   }
   .itab-search-wrap .search:focus-within {
-    border-color: var(--accent) !important;
-    box-shadow: var(--search-focus-shadow);
+    border-color: var(--line-focus) !important;
+    box-shadow: none !important;
     background: var(--card) !important;
   }
   .itab-search-wrap .mode-btn {
@@ -130,10 +127,11 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
     line-height: 1;
     cursor: pointer;
     white-space: nowrap;
-    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    box-shadow: none;
+    transition: background 0.15s ease, color 0.15s ease;
   }
   .itab-search-wrap .mode-btn:hover {
-    filter: brightness(1.08);
+    filter: brightness(1.06);
   }
   .itab-search-wrap .mode-btn.is-site {
     background: var(--site-accent-soft);
@@ -176,6 +174,7 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
     cursor: pointer;
     border-radius: 6px;
     white-space: nowrap;
+    box-shadow: none;
     transition: background 0.15s ease, color 0.15s ease;
   }
   .itab-search-wrap .engine:hover {
@@ -200,7 +199,7 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
     letter-spacing: -0.01em;
     cursor: pointer;
     box-shadow: none !important;
-    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     white-space: nowrap;
   }
   .itab-search-wrap .search-btn:hover {
@@ -208,7 +207,7 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
     color: var(--accent) !important;
   }
   .itab-search-wrap .search-btn:active {
-    transform: translateY(1px);
+    background: var(--line) !important;
   }
   @media (max-width: 768px) {
     .itab-search-wrap {
@@ -216,7 +215,7 @@ description: "极简双语 Hugo 写作模板，为长读、慢写而生"
     }
     .itab-search-wrap .search {
       height: 38px;
-      border-radius: 10px;
+      border-radius: 8px;
       padding: 0 5px 0 7px;
     }
     .itab-search-wrap .search input {
